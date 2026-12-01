@@ -3,6 +3,11 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Logger } from '@/utils/logger';
 import { rememberSearch } from '@/components/stories/catalogue/story-search';
+import { onSessionLapse } from '@/services/session-lapse';
+import type { LearningPlanProgress } from '@/constants/learning-plan';
+import type { PlanGoal, PlanLaunch } from '@/types/learning-plan';
+import type { EngineSave } from '@/types/game-pack';
+import { normaliseGoals } from '@/services/plan-builder';
 
 const log = Logger.create('Store');
 
@@ -21,6 +26,47 @@ export const BASIC_TIER_INSTRUMENTS = ['flute', 'recorder', 'ocarina'] as const;
 
 export type StoryViewMode = 'carousel' | 'grid';
 
+export type ChallengeKind = 'music' | 'mission' | 'learning';
+
+export interface SandboxRequest {
+  url: string;
+  page: number;
+}
+
+function unite(existing: string[], added: string[]): string[] {
+  const fresh = added.filter((id) => !existing.includes(id));
+  return fresh.length === 0 ? existing : [...existing, ...fresh];
+}
+
+export function migrateAppState(persisted: Record<string, any>, fromVersion: number): Record<string, any> {
+  if (fromVersion >= 1) return persisted;
+  const progress: Record<string, StoryProgress> = persisted.storyProgress ?? {};
+  const finished = Object.entries(progress)
+    .filter(([, entry]) => (entry?.completedCount ?? 0) > 0)
+    .map(([id]) => id);
+  return { ...persisted, finishedStoryIds: unite(persisted.finishedStoryIds ?? [], finished) };
+}
+
+export interface PlanRun {
+  planId: string;
+  stepId: string;
+  launch: PlanLaunch;
+}
+
+function savesKey(childId: string | null): string {
+  return childId ?? 'guest';
+}
+
+function stepTickedOff(state: Pick<AppState, 'learningPlanProgress' | 'planRun'>, finished: (launch: PlanLaunch) => boolean) {
+  const run = state.planRun;
+  if (!run || !finished(run.launch)) return {};
+
+  const kept = state.learningPlanProgress?.planId === run.planId ? state.learningPlanProgress.completed : {};
+  const completed = kept[run.stepId] ? kept : { ...kept, [run.stepId]: new Date().toISOString() };
+
+  return { planRun: null, learningPlanProgress: { planId: run.planId, completed } };
+}
+
 export interface StoryProgress {
   pageIndex: number;
   totalPages: number;
@@ -36,6 +82,7 @@ export interface AppState {
   hasCompletedLogin: boolean;
   showLoginAfterOnboarding: boolean;
   isGuestMode: boolean; // User continued without signing in
+  sessionLapsed: boolean; // Signed in once, but the app could not refresh the session
 
   // Subscription
   subscriptionTier: SubscriptionTier; // Current active subscription tier
@@ -48,6 +95,7 @@ export interface AppState {
 
   // User profile (synced from backend)
   userNickname: string | null;
+  childGoals: PlanGoal[];
   userAvatarType: 'boy' | 'girl' | null;
   userAvatarId: string | null;
 
@@ -58,6 +106,8 @@ export interface AppState {
   // UI state
   currentScreen: string;
   isLoading: boolean;
+  /** The dev-only game sandbox: a laptop server whose concept the reader plays. Never persisted. */
+  sandboxRequest: SandboxRequest | null;
 
   // Navigation state
   shouldReturnToMainMenu: boolean;
@@ -104,11 +154,19 @@ export interface AppState {
   learningViewMode: StoryViewMode;
 
   storyProgress: Record<string, StoryProgress>;
+  finishedStoryIds: string[];
+  challengeCounts: Record<string, number>;
+  earnedAchievementIds: string[];
+  consentRecordedVersion: string | null;
   useHomeScene: boolean;
 
   lastHomeVisitAt: string | null;
   achievementUnlockedAt: Record<string, string>;
   lastStoryCompletedAt: string | null;
+
+  learningPlanProgress: LearningPlanProgress | null;
+  planRun: PlanRun | null;
+  gameSaves: Record<string, Record<string, EngineSave>>;
 
   // Background animation state persistence
   backgroundAnimationState: {
@@ -125,13 +183,18 @@ export interface AppState {
   setLoginComplete: (complete: boolean) => void;
   setShowLoginAfterOnboarding: (show: boolean) => void;
   setGuestMode: (isGuest: boolean) => void;
+  markSessionLapsed: () => void;
+  markSignedIn: () => void;
+  resetToFreshInstall: () => void;
   resetAppForTesting: () => void; // Temporary function to reset app state
   setUserProfile: (nickname: string, avatarType: 'boy' | 'girl', avatarId: string) => void;
+  setChildGoals: (goals: readonly PlanGoal[]) => void;
   clearUserProfile: () => void;
   setCurrentChild: (childId: string | null) => void;
   setChildAge: (ageInMonths: number) => void;
   setCurrentScreen: (screen: string) => void;
   setLoading: (loading: boolean) => void;
+  setSandboxRequest: (request: SandboxRequest | null) => void;
   requestReturnToMainMenu: () => void;
   clearReturnToMainMenu: () => void;
   setScreenTimeEnabled: (enabled: boolean) => void;
@@ -163,6 +226,17 @@ export interface AppState {
   markStoryCompleted: (storyId: string) => void;
   recordHomeVisit: (at: string) => void;
   recordAchievementUnlocks: (badgeIds: string[], at: string) => void;
+  recordChallengeCompleted: (kind: ChallengeKind) => void;
+  beginPlanStep: (run: PlanRun) => void;
+  leavePlanStep: () => void;
+  setLearningPlanProgress: (progress: LearningPlanProgress | null) => void;
+  recordActivityFinished: (activityId: string) => void;
+  recordMissionFinished: (packId: string, missionId: string) => void;
+  saveGame: (packId: string, save: EngineSave) => void;
+  clearGameSave: (packId: string) => void;
+  clearAllGameSaves: () => void;
+  gameSaveFor: (packId: string) => EngineSave | null;
+  grantAchievements: (achievementIds: string[]) => void;
   clearStoryProgress: (storyId: string) => void;
   getContinueReadingStoryId: () => string | null;
   setUseHomeScene: (enabled: boolean) => void;
@@ -178,7 +252,7 @@ export interface AppState {
 
 export const useAppStore = create<AppState>()(
   persist(
-    (set, get) => ({
+    (set, get, api) => ({
       // Initial state
       isAppReady: false,
       hasHydrated: false, // Will be set to true after AsyncStorage loads
@@ -186,16 +260,19 @@ export const useAppStore = create<AppState>()(
       hasCompletedLogin: false,
       showLoginAfterOnboarding: false,
       isGuestMode: false,
+      sessionLapsed: false,
       subscriptionTier: 'free' as SubscriptionTier,
       _devSubscriptionOverride: null,
       trialEndPromptSeenFor: null,
       userNickname: null,
+      childGoals: [],
       userAvatarType: null,
       userAvatarId: null,
       currentChildId: null,
       childAgeInMonths: 24, // Default to 24 months (2 years)
       currentScreen: 'splash',
       isLoading: false,
+      sandboxRequest: null,
       shouldReturnToMainMenu: false,
       screenTimeEnabled: true,
       notificationsEnabled: false,
@@ -217,10 +294,17 @@ export const useAppStore = create<AppState>()(
       storyViewMode: 'carousel' as StoryViewMode,
       learningViewMode: 'carousel' as StoryViewMode,
       storyProgress: {},
+      finishedStoryIds: [],
+      challengeCounts: {},
+      earnedAchievementIds: [],
+      consentRecordedVersion: null,
       useHomeScene: true,
       lastHomeVisitAt: null,
       achievementUnlockedAt: {},
       lastStoryCompletedAt: null,
+      learningPlanProgress: null,
+      planRun: null,
+      gameSaves: {},
 
       backgroundAnimationState: {
         cloudFloat1: -200,
@@ -233,9 +317,12 @@ export const useAppStore = create<AppState>()(
       setAppReady: (ready) => set({ isAppReady: ready }),
       setHasHydrated: (hydrated) => set({ hasHydrated: hydrated }),
       setOnboardingComplete: (complete) => set({ hasCompletedOnboarding: complete }),
-      setLoginComplete: (complete) => set({ hasCompletedLogin: complete }),
+      setLoginComplete: (complete) => set(complete ? { hasCompletedLogin: true, sessionLapsed: false } : { hasCompletedLogin: false }),
       setShowLoginAfterOnboarding: (show) => set({ showLoginAfterOnboarding: show }),
       setGuestMode: (isGuest) => set({ isGuestMode: isGuest }),
+      markSessionLapsed: () => set({ sessionLapsed: true }),
+      markSignedIn: () => set({ isGuestMode: false, sessionLapsed: false, hasCompletedLogin: true }),
+      resetToFreshInstall: () => set({ ...api.getInitialState(), hasHydrated: true, isAppReady: false }),
       resetAppForTesting: () => set({
         hasCompletedOnboarding: false,
         hasCompletedLogin: false,
@@ -249,8 +336,11 @@ export const useAppStore = create<AppState>()(
         userAvatarType: avatarType,
         userAvatarId: avatarId
       }),
+      setChildGoals: (goals) => set({ childGoals: normaliseGoals(goals) }),
       clearUserProfile: () => set({
         userNickname: null,
+        childGoals: [],
+        gameSaves: {},
         userAvatarType: null,
         userAvatarId: null
       }),
@@ -258,6 +348,7 @@ export const useAppStore = create<AppState>()(
       setChildAge: (ageInMonths) => set({ childAgeInMonths: ageInMonths }),
       setCurrentScreen: (screen) => set({ currentScreen: screen }),
       setLoading: (loading) => set({ isLoading: loading }),
+      setSandboxRequest: (request) => set({ sandboxRequest: request }),
       setScreenTimeEnabled: (enabled) => set({ screenTimeEnabled: enabled }),
       setNotificationsEnabled: (enabled) => set({ notificationsEnabled: enabled }),
       setNotificationPermissionRequested: (requested) => set({ hasRequestedNotificationPermission: requested }),
@@ -370,7 +461,9 @@ export const useAppStore = create<AppState>()(
         const existing = state.storyProgress[storyId];
         const completedAt = new Date().toISOString();
         return {
+          ...stepTickedOff(state, (launch) => launch.kind === 'story' && launch.storyId === storyId),
           lastStoryCompletedAt: completedAt,
+          finishedStoryIds: unite(state.finishedStoryIds, [storyId]),
           storyProgress: {
             ...state.storyProgress,
             [storyId]: {
@@ -392,7 +485,37 @@ export const useAppStore = create<AppState>()(
         unseen.forEach((id) => {
           stamped[id] = at;
         });
-        return { achievementUnlockedAt: stamped };
+        return { achievementUnlockedAt: stamped, earnedAchievementIds: unite(state.earnedAchievementIds, unseen) };
+      }),
+      beginPlanStep: (run: PlanRun) => set({ planRun: run }),
+      leavePlanStep: () => set({ planRun: null }),
+      setLearningPlanProgress: (progress) => set({ learningPlanProgress: progress }),
+      recordActivityFinished: (activityId: string) => set((state) =>
+        stepTickedOff(state, (launch) => launch.kind === 'music' && launch.activityId === activityId)
+      ),
+      recordMissionFinished: (packId: string, missionId: string) => set((state) => ({
+        ...stepTickedOff(state, (launch) => launch.kind === 'game' && launch.packId === packId && launch.missionId === missionId),
+        challengeCounts: { ...state.challengeCounts, mission: (state.challengeCounts.mission ?? 0) + 1 },
+      })),
+      saveGame: (packId: string, save: EngineSave) => set((state) => {
+        const child = savesKey(state.currentChildId);
+        return { gameSaves: { ...state.gameSaves, [child]: { ...(state.gameSaves[child] ?? {}), [packId]: save } } };
+      }),
+      clearGameSave: (packId: string) => set((state) => {
+        const child = savesKey(state.currentChildId);
+        const mine = state.gameSaves[child];
+        if (!mine || !(packId in mine)) return state;
+        const { [packId]: _gone, ...kept } = mine;
+        return { gameSaves: { ...state.gameSaves, [child]: kept } };
+      }),
+      gameSaveFor: (packId: string) => get().gameSaves[savesKey(get().currentChildId)]?.[packId] ?? null,
+      clearAllGameSaves: () => set({ gameSaves: {} }),
+      recordChallengeCompleted: (kind: ChallengeKind) => set((state) => ({
+        challengeCounts: { ...state.challengeCounts, [kind]: (state.challengeCounts[kind] ?? 0) + 1 },
+      })),
+      grantAchievements: (achievementIds: string[]) => set((state) => {
+        const earned = unite(state.earnedAchievementIds, achievementIds);
+        return earned === state.earnedAchievementIds ? state : { earnedAchievementIds: earned };
       }),
       clearStoryProgress: (storyId: string) => set((state) => {
         if (!state.storyProgress[storyId]) {
@@ -422,6 +545,8 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: 'app-storage',
+      version: 1,
+      migrate: (persisted, fromVersion) => migrateAppState(persisted as Record<string, any>, fromVersion) as AppState,
       storage: createJSONStorage(() => safeAsyncStorage),
       // Persist important app state including background animation positions
       // Note: isAppReady and hasHydrated are NOT persisted
@@ -433,6 +558,7 @@ export const useAppStore = create<AppState>()(
         subscriptionTier: state.subscriptionTier,
         trialEndPromptSeenFor: state.trialEndPromptSeenFor,
         userNickname: state.userNickname,
+        childGoals: state.childGoals,
         userAvatarType: state.userAvatarType,
         userAvatarId: state.userAvatarId,
         currentChildId: state.currentChildId,
@@ -457,9 +583,15 @@ export const useAppStore = create<AppState>()(
         storyViewMode: state.storyViewMode,
         learningViewMode: state.learningViewMode,
         storyProgress: state.storyProgress,
+        finishedStoryIds: state.finishedStoryIds,
+        challengeCounts: state.challengeCounts,
+        earnedAchievementIds: state.earnedAchievementIds,
+        consentRecordedVersion: state.consentRecordedVersion,
         lastHomeVisitAt: state.lastHomeVisitAt,
         achievementUnlockedAt: state.achievementUnlockedAt,
         lastStoryCompletedAt: state.lastStoryCompletedAt,
+        learningPlanProgress: state.learningPlanProgress,
+        gameSaves: state.gameSaves,
         backgroundAnimationState: state.backgroundAnimationState,
       }),
       onRehydrateStorage: () => (state, error) => {
@@ -475,3 +607,5 @@ export const useAppStore = create<AppState>()(
     }
   )
 );
+
+onSessionLapse(() => useAppStore.getState().markSessionLapsed());
