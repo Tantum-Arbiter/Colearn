@@ -30,6 +30,11 @@ function seedAccessToken(): string {
   return `${header}.${payload}.e2e`;
 }
 
+export interface E2eSandbox {
+  url: string;
+  page?: number;
+}
+
 export interface E2eState {
   reset?: boolean;
   onboarded?: boolean;
@@ -44,6 +49,7 @@ export interface E2eState {
   nickname?: string;
   planDone?: number;
   goals?: PlanGoal[];
+  sandbox?: E2eSandbox;
 }
 
 /** The gateways a development build may talk to while it also answers seed links; the same shape app.config.js enforces for E2E builds. */
@@ -119,6 +125,14 @@ export function parseE2eLink(link: string): E2eState | null {
 
   const goals = params.get('goals');
   if (goals !== null) state.goals = normaliseGoals(goals.split(',').filter(Boolean) as PlanGoal[]);
+
+  // The game sandbox: a dev server on the laptop whose concept the reader plays.
+  const sandbox = params.get('sandbox');
+  if (sandbox !== null && /^https?:\/\//i.test(sandbox)) {
+    state.sandbox = { url: sandbox.replace(/\/+$/, '') };
+    const page = Number(params.get('page'));
+    if (params.get('page') !== null && Number.isInteger(page) && page >= 1) state.sandbox.page = page;
+  }
 
   return state;
 }
@@ -209,6 +223,10 @@ export async function applyE2eState(state: E2eState, allowed: boolean): Promise<
 
   if (state.planDone !== undefined) {
     store.setLearningPlanProgress(state.planDone === 0 ? null : daysDoneYesterday(state.planDone, store.childGoals ?? []));
+  }
+
+  if (state.sandbox) {
+    store.setSandboxRequest({ url: state.sandbox.url, page: state.sandbox.page ?? 1 });
   }
 }
 

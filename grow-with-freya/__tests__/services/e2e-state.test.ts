@@ -27,6 +27,7 @@ const mockStore = {
   storyProgress: { 'wombat': { pageIndex: 3, totalPages: 9, updatedAt: '2026-09-20T10:00:00Z' } },
   clearStoryProgress: jest.fn(),
   clearAllGameSaves: jest.fn(),
+  setSandboxRequest: jest.fn(),
 };
 
 jest.mock('@/store/app-store', () => ({
@@ -132,6 +133,23 @@ describe('parseE2eLink', () => {
     expect(parseE2eLink('growwithfreya://?e2e=1&goals=nothing-of-the-sort')).toEqual({ goals: [] });
   });
 
+  it.each([
+    ['an http sandbox server with a page', 'growwithfreya://e2e?e2e=1&sandbox=http%3A%2F%2F192.168.1.20%3A8765&page=2', { url: 'http://192.168.1.20:8765', page: 2 }],
+    ['a sandbox server with no page', 'growwithfreya://e2e?e2e=1&sandbox=http%3A%2F%2Flocalhost%3A8765', { url: 'http://localhost:8765' }],
+    ['a trailing slash trimmed away', 'growwithfreya://e2e?e2e=1&sandbox=http%3A%2F%2Flocalhost%3A8765%2F', { url: 'http://localhost:8765' }],
+    ['a page below one ignored', 'growwithfreya://e2e?e2e=1&sandbox=http%3A%2F%2Flocalhost%3A8765&page=0', { url: 'http://localhost:8765' }],
+    ['a page that is not a number ignored', 'growwithfreya://e2e?e2e=1&sandbox=http%3A%2F%2Flocalhost%3A8765&page=two', { url: 'http://localhost:8765' }],
+  ])('reads %s', (_name, link, sandbox) => {
+    expect(parseE2eLink(link)).toEqual({ sandbox });
+  });
+
+  it.each([
+    ['a scheme that is not http', 'growwithfreya://e2e?e2e=1&sandbox=javascript%3Aalert(1)'],
+    ['a bare host with no scheme', 'growwithfreya://e2e?e2e=1&sandbox=192.168.1.20%3A8765'],
+  ])('refuses %s as a sandbox server', (_name, link) => {
+    expect(parseE2eLink(link)).toEqual({});
+  });
+
   it('reads how many days of the plan are done, within the week, and ignores anything else', () => {
     expect(parseE2eLink('growwithfreya://?e2e=1&planDone=0')).toEqual({ planDone: 0 });
     expect(parseE2eLink('growwithfreya://?e2e=1&planDone=7')).toEqual({ planDone: 7 });
@@ -183,6 +201,20 @@ describe('applyE2eState', () => {
 
     expect(mockStore.setOnboardingComplete).not.toHaveBeenCalled();
     expect(AsyncStorage.setItem).not.toHaveBeenCalled();
+  });
+
+  it('hands a sandbox request to the store, defaulting to the first page', async () => {
+    await applyE2eState({ sandbox: { url: 'http://192.168.1.20:8765', page: 2 } }, true);
+    await applyE2eState({ sandbox: { url: 'http://localhost:8765' } }, true);
+
+    expect(mockStore.setSandboxRequest).toHaveBeenNthCalledWith(1, { url: 'http://192.168.1.20:8765', page: 2 });
+    expect(mockStore.setSandboxRequest).toHaveBeenNthCalledWith(2, { url: 'http://localhost:8765', page: 1 });
+  });
+
+  it('leaves the sandbox alone when the link says nothing about it', async () => {
+    await applyE2eState({ onboarded: true }, true);
+
+    expect(mockStore.setSandboxRequest).not.toHaveBeenCalled();
   });
 
   it('takes the app past onboarding as a guest', async () => {

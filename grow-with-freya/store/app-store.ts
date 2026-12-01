@@ -28,6 +28,11 @@ export type StoryViewMode = 'carousel' | 'grid';
 
 export type ChallengeKind = 'music' | 'mission' | 'learning';
 
+export interface SandboxRequest {
+  url: string;
+  page: number;
+}
+
 function unite(existing: string[], added: string[]): string[] {
   const fresh = added.filter((id) => !existing.includes(id));
   return fresh.length === 0 ? existing : [...existing, ...fresh];
@@ -101,6 +106,8 @@ export interface AppState {
   // UI state
   currentScreen: string;
   isLoading: boolean;
+  /** The dev-only game sandbox: a laptop server whose concept the reader plays. Never persisted. */
+  sandboxRequest: SandboxRequest | null;
 
   // Navigation state
   shouldReturnToMainMenu: boolean;
@@ -187,6 +194,7 @@ export interface AppState {
   setChildAge: (ageInMonths: number) => void;
   setCurrentScreen: (screen: string) => void;
   setLoading: (loading: boolean) => void;
+  setSandboxRequest: (request: SandboxRequest | null) => void;
   requestReturnToMainMenu: () => void;
   clearReturnToMainMenu: () => void;
   setScreenTimeEnabled: (enabled: boolean) => void;
@@ -264,6 +272,7 @@ export const useAppStore = create<AppState>()(
       childAgeInMonths: 24, // Default to 24 months (2 years)
       currentScreen: 'splash',
       isLoading: false,
+      sandboxRequest: null,
       shouldReturnToMainMenu: false,
       screenTimeEnabled: true,
       notificationsEnabled: false,
@@ -339,6 +348,7 @@ export const useAppStore = create<AppState>()(
       setChildAge: (ageInMonths) => set({ childAgeInMonths: ageInMonths }),
       setCurrentScreen: (screen) => set({ currentScreen: screen }),
       setLoading: (loading) => set({ isLoading: loading }),
+      setSandboxRequest: (request) => set({ sandboxRequest: request }),
       setScreenTimeEnabled: (enabled) => set({ screenTimeEnabled: enabled }),
       setNotificationsEnabled: (enabled) => set({ notificationsEnabled: enabled }),
       setNotificationPermissionRequested: (requested) => set({ hasRequestedNotificationPermission: requested }),

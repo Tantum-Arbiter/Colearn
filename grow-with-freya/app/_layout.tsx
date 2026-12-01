@@ -36,6 +36,7 @@ import { SecureStorage } from '@/services/secure-storage';
 import { SimpleStoryScreen } from '@/components/stories/simple-story-screen';
 import type { CatalogueSectionRequest } from '@/components/stories/catalogue/story-catalogue-screen';
 import { catalogueSectionFor, type DestinationFocus } from '@/constants/catalogue-destinations';
+import { SandboxLayer } from '@/components/sandbox/sandbox-layer';
 import { StoryBookReader } from '@/components/stories/story-book-reader';
 import { PractiseScreen } from '@/components/music/practise-screen';
 import { ExperiencePage, type GameLaunch } from '@/components/experience/experience-page';
@@ -123,7 +124,8 @@ export default function RootLayout() {
 
 // Main app content that can access the story transition context
 function AppContent() {
-  useE2eLinks(isE2eAllowed(__DEV__, Constants.expoConfig?.extra));
+  const e2eAllowed = isE2eAllowed(__DEV__, Constants.expoConfig?.extra);
+  useE2eLinks(e2eAllowed);
 
   useEffect(() => {
     SystemUI.setBackgroundColorAsync(ROOT_BACKGROUND).catch(() => undefined);
@@ -994,6 +996,9 @@ function AppContent() {
             />
           </Animated.View>
         )}
+
+        {/* The game sandbox, above everything: a seed link opens a concept served from the laptop */}
+        <SandboxLayer allowed={e2eAllowed} />
 
         <StatusBar style="auto" />
       </ThemeProvider>
