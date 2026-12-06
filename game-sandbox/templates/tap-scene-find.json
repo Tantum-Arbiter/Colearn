@@ -1,0 +1,26 @@
+{
+  "id": "my-find-concept",
+  "title": "Find the right one",
+  "category": "learning",
+  "pages": [
+    { "image": "art/before.webp", "text": "The page before the game sets the scene." },
+    {
+      "image": "art/game.webp",
+      "text": "The narration for the game page.",
+      "challenge": {
+        "mechanicId": "M08",
+        "instruction": "Tap the group of two",
+        "setupLine": "What the host says before the first tap.",
+        "successLine": "That is the one.",
+        "parentPrompt": "A question the grown-up can ask.",
+        "hints": ["Look at each group in turn.", "Count the group before you tap."],
+        "target": "group-of-two",
+        "items": [
+          { "id": "group-of-two", "label": "two together", "hotspot": { "position": { "x": 0.35, "y": 0.55 }, "size": { "width": 0.14, "height": 0.14 } } },
+          { "id": "group-of-three", "label": "three together", "hotspot": { "position": { "x": 0.6, "y": 0.55 }, "size": { "width": 0.14, "height": 0.14 } } }
+        ]
+      }
+    },
+    { "image": "art/after.webp", "text": "The story carries on." }
+  ]
+}

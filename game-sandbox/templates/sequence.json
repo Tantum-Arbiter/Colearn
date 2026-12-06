@@ -1,0 +1,50 @@
+{
+  "id": "my-sequence-concept",
+  "title": "Put the story in order",
+  "category": "learning",
+  "pages": [
+    { "image": "art/before.webp", "text": "The page before the game shows the story happening." },
+    {
+      "image": "art/game.webp",
+      "text": "The narration for the ordering page.",
+      "challenge": {
+        "mechanicId": "L04",
+        "skillId": "lang.retell-order",
+        "instruction": "What happened first? Put the story back in order",
+        "setupLine": "The host remembers the first moment out loud, slowly.",
+        "parentPrompt": "Ask: what happened first? And then?",
+        "hints": ["What happened before everything else?", "The first picture goes under number 1."],
+        "target": "first-step",
+        "items": [
+          {
+            "id": "first-step",
+            "label": "the first moment",
+            "image": "art/card-first.webp",
+            "hotspot": { "position": { "x": 0.3, "y": 0.42 }, "size": { "width": 0.11, "height": 0.14 } },
+            "outcome": { "stateAfter": { "image": "art/placed-first.webp", "position": { "x": 0.3, "y": 0.42 }, "size": { "width": 0.11, "height": 0.14 } } }
+          },
+          {
+            "id": "second-step",
+            "label": "the next moment",
+            "image": "art/card-second.webp",
+            "hotspot": { "position": { "x": 0.455, "y": 0.42 }, "size": { "width": 0.11, "height": 0.14 } },
+            "outcome": { "stateAfter": { "image": "art/placed-second.webp", "position": { "x": 0.455, "y": 0.42 }, "size": { "width": 0.11, "height": 0.14 } } }
+          },
+          {
+            "id": "third-step",
+            "label": "the last moment",
+            "image": "art/card-third.webp",
+            "hotspot": { "position": { "x": 0.61, "y": 0.42 }, "size": { "width": 0.11, "height": 0.14 } },
+            "outcome": { "stateAfter": { "image": "art/placed-third.webp", "position": { "x": 0.61, "y": 0.42 }, "size": { "width": 0.11, "height": 0.14 } } }
+          }
+        ],
+        "byAge": {
+          "1-2": { "gesture": "tap", "items": ["first-step"] },
+          "2-4": { "gesture": "tap-place", "items": ["first-step", "second-step", "third-step"] },
+          "4+": { "gesture": "tap-place", "items": ["first-step", "second-step", "third-step"] }
+        }
+      }
+    },
+    { "image": "art/after.webp", "text": "The story carries on, remembered in order." }
+  ]
+}

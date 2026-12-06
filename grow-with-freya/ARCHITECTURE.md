@@ -1876,8 +1876,8 @@ pulsing `interactive_object` as a second way in, the Maestro flow, rendered art 
 ### The game sandbox (dev only)
 
 A seed link (`…?e2e=1&sandbox=<laptop server url>&page=N`) mounts `components/sandbox/sandbox-layer.tsx`
-over everything: it fetches a concept from the **`game-sandbox` module in the sibling `ai-tools`
-repository** (`ai-tools/game-sandbox/serve.js`) and plays
+over everything: it fetches a concept from the repository's **`game-sandbox` module**
+(`game-sandbox/serve.js` at the repo root) and plays
 it through the **real** `StoryBookReader` and engines, so a mock picture plus a short
 `concept.json` becomes a playable page game with no rebuild — edit the JSON, tap Reload. The chip
 row offers Reload, a Measure overlay (taps and drags come back as master fractions, the space
@@ -1886,8 +1886,9 @@ hotspots and `stateAfter` patches are written in, and are appended to the concep
 (`scripts/lib/learning-challenges.js` findings plus any family with no engine yet). The request
 lives in a transient store field (`sandboxRequest`, never persisted) that only
 `applyE2eState` sets, so a shipped build renders nothing here. The app carries only this thin
-socket; the server, concept format, templates and authoring loop live outside the product repo in
-`ai-tools/game-sandbox/` (see its README).
+socket; the server, concept format, templates and authoring loop live outside the app, in the
+root `game-sandbox/` module (see its README and AGENTS.md; moved there from ai-tools on
+2026-12-06).
 
 ## Story Garden (feature-flagged)
 

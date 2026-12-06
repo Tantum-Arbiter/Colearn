@@ -1,0 +1,730 @@
+{
+  "id": "five-little-ducks",
+  "version": 1,
+  "checksum": "dev",
+  "engine": "place",
+  "world": "pond",
+  "minAppVersion": "1.0.0",
+  "cover": "cover.webp",
+  "art": {
+    "tablet": {
+      "width": 1448,
+      "height": 1086,
+      "sky": "#121842",
+      "layers": [
+        {
+          "id": "sky",
+          "file": "art/tablet/sky.webp",
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 1448,
+            "h": 1086
+          },
+          "z": 0
+        },
+        {
+          "id": "stars-1",
+          "file": "art/tablet/stars-1.webp",
+          "frame": {
+            "x": 60,
+            "y": 24,
+            "w": 1300,
+            "h": 330
+          },
+          "z": 1,
+          "clock": "twinkle"
+        },
+        {
+          "id": "stars-2",
+          "file": "art/tablet/stars-2.webp",
+          "frame": {
+            "x": 140,
+            "y": 90,
+            "w": 1240,
+            "h": 320
+          },
+          "z": 1,
+          "clock": "twinkle"
+        },
+        {
+          "id": "hill",
+          "file": "art/tablet/hill.webp",
+          "frame": {
+            "x": 0,
+            "y": 210,
+            "w": 760,
+            "h": 560
+          },
+          "z": 2
+        },
+        {
+          "id": "meadow",
+          "file": "art/tablet/meadow.webp",
+          "frame": {
+            "x": 0,
+            "y": 690,
+            "w": 1448,
+            "h": 396
+          },
+          "z": 2
+        },
+        {
+          "id": "pond",
+          "file": "art/tablet/pond.webp",
+          "frame": {
+            "x": 430,
+            "y": 660,
+            "w": 960,
+            "h": 380
+          },
+          "z": 3
+        },
+        {
+          "id": "duckling",
+          "file": "art/tablet/duckling.webp",
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 110,
+            "h": 110
+          },
+          "z": 4
+        },
+        {
+          "id": "mama",
+          "file": "art/tablet/mama.webp",
+          "frame": {
+            "x": 150,
+            "y": 640,
+            "w": 250,
+            "h": 270
+          },
+          "z": 5
+        },
+        {
+          "id": "mama-calling",
+          "file": "art/tablet/mama-calling.webp",
+          "frame": {
+            "x": 150,
+            "y": 640,
+            "w": 250,
+            "h": 270
+          },
+          "z": 5
+        },
+        {
+          "id": "family",
+          "file": "art/tablet/family.webp",
+          "frame": {
+            "x": 470,
+            "y": 700,
+            "w": 600,
+            "h": 260
+          },
+          "z": 5
+        },
+        {
+          "id": "clear",
+          "file": "art/tablet/clear.webp",
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 8,
+            "h": 8
+          },
+          "z": 4
+        },
+        {
+          "id": "reeds",
+          "file": "art/tablet/reeds.webp",
+          "frame": {
+            "x": 1216,
+            "y": 530,
+            "w": 232,
+            "h": 530
+          },
+          "z": 6
+        }
+      ],
+      "starts": {
+        "duck-1": {
+          "x": 540,
+          "y": 760,
+          "w": 104,
+          "h": 104
+        },
+        "duck-2": {
+          "x": 700,
+          "y": 830,
+          "w": 96,
+          "h": 96
+        },
+        "duck-3": {
+          "x": 850,
+          "y": 740,
+          "w": 108,
+          "h": 108
+        },
+        "duck-4": {
+          "x": 1000,
+          "y": 830,
+          "w": 96,
+          "h": 96
+        },
+        "duck-5": {
+          "x": 1110,
+          "y": 742,
+          "w": 102,
+          "h": 102
+        }
+      },
+      "zones": {
+        "over-the-hill": {
+          "x": 90,
+          "y": 285,
+          "w": 430,
+          "h": 135
+        }
+      }
+    },
+    "phone": {
+      "width": 1086,
+      "height": 1448,
+      "sky": "#121842",
+      "layers": [
+        {
+          "id": "sky",
+          "file": "art/phone/sky.webp",
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 1086,
+            "h": 1448
+          },
+          "z": 0
+        },
+        {
+          "id": "stars-1",
+          "file": "art/phone/stars-1.webp",
+          "frame": {
+            "x": 40,
+            "y": 30,
+            "w": 1000,
+            "h": 300
+          },
+          "z": 1,
+          "clock": "twinkle"
+        },
+        {
+          "id": "stars-2",
+          "file": "art/phone/stars-2.webp",
+          "frame": {
+            "x": 100,
+            "y": 110,
+            "w": 940,
+            "h": 280
+          },
+          "z": 1,
+          "clock": "twinkle"
+        },
+        {
+          "id": "hill",
+          "file": "art/phone/hill.webp",
+          "frame": {
+            "x": 0,
+            "y": 300,
+            "w": 700,
+            "h": 500
+          },
+          "z": 2
+        },
+        {
+          "id": "meadow",
+          "file": "art/phone/meadow.webp",
+          "frame": {
+            "x": 0,
+            "y": 880,
+            "w": 1086,
+            "h": 568
+          },
+          "z": 2
+        },
+        {
+          "id": "pond",
+          "file": "art/phone/pond.webp",
+          "frame": {
+            "x": 120,
+            "y": 900,
+            "w": 920,
+            "h": 400
+          },
+          "z": 3
+        },
+        {
+          "id": "duckling",
+          "file": "art/phone/duckling.webp",
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 110,
+            "h": 110
+          },
+          "z": 4
+        },
+        {
+          "id": "mama",
+          "file": "art/phone/mama.webp",
+          "frame": {
+            "x": 60,
+            "y": 820,
+            "w": 230,
+            "h": 250
+          },
+          "z": 5
+        },
+        {
+          "id": "mama-calling",
+          "file": "art/phone/mama-calling.webp",
+          "frame": {
+            "x": 60,
+            "y": 820,
+            "w": 230,
+            "h": 250
+          },
+          "z": 5
+        },
+        {
+          "id": "family",
+          "file": "art/phone/family.webp",
+          "frame": {
+            "x": 230,
+            "y": 950,
+            "w": 560,
+            "h": 240
+          },
+          "z": 5
+        },
+        {
+          "id": "clear",
+          "file": "art/phone/clear.webp",
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 8,
+            "h": 8
+          },
+          "z": 4
+        },
+        {
+          "id": "reeds",
+          "file": "art/phone/reeds.webp",
+          "frame": {
+            "x": 880,
+            "y": 790,
+            "w": 206,
+            "h": 520
+          },
+          "z": 6
+        }
+      ],
+      "starts": {
+        "duck-1": {
+          "x": 250,
+          "y": 980,
+          "w": 98,
+          "h": 98
+        },
+        "duck-2": {
+          "x": 400,
+          "y": 1060,
+          "w": 92,
+          "h": 92
+        },
+        "duck-3": {
+          "x": 545,
+          "y": 975,
+          "w": 102,
+          "h": 102
+        },
+        "duck-4": {
+          "x": 690,
+          "y": 1060,
+          "w": 92,
+          "h": 92
+        },
+        "duck-5": {
+          "x": 800,
+          "y": 970,
+          "w": 96,
+          "h": 96
+        }
+      },
+      "zones": {
+        "over-the-hill": {
+          "x": 110,
+          "y": 385,
+          "w": 340,
+          "h": 125
+        }
+      }
+    }
+  },
+  "host": {
+    "objectId": "mama",
+    "reactions": {
+      "quack": {
+        "move": "bob",
+        "ms": 480,
+        "sound": "pop"
+      },
+      "splash": {
+        "move": "nod",
+        "ms": 420,
+        "sound": "bloop"
+      },
+      "wonder": {
+        "move": "turn",
+        "ms": 520,
+        "sound": "hum"
+      },
+      "cheer": {
+        "move": "cheer",
+        "ms": 900,
+        "sound": "chime"
+      }
+    }
+  },
+  "objects": [
+    {
+      "id": "mama",
+      "labelKey": "Mama Duck",
+      "layerByState": {
+        "idle": "mama",
+        "calling": "mama-calling"
+      },
+      "initial": "idle"
+    },
+    {
+      "id": "family",
+      "layerByState": {
+        "away": "clear",
+        "back": "family"
+      },
+      "initial": "away"
+    },
+    {
+      "id": "duck-1",
+      "kind": "duckling",
+      "labelKey": "A little duck",
+      "layerByState": {
+        "swimming": "duckling",
+        "home": "clear"
+      },
+      "initial": "swimming",
+      "placeable": {
+        "zones": [
+          "over-the-hill"
+        ]
+      }
+    },
+    {
+      "id": "duck-2",
+      "kind": "duckling",
+      "labelKey": "A little duck",
+      "layerByState": {
+        "swimming": "duckling",
+        "home": "clear"
+      },
+      "initial": "swimming",
+      "placeable": {
+        "zones": [
+          "over-the-hill"
+        ]
+      }
+    },
+    {
+      "id": "duck-3",
+      "kind": "duckling",
+      "labelKey": "A little duck",
+      "layerByState": {
+        "swimming": "duckling",
+        "home": "clear"
+      },
+      "initial": "swimming",
+      "placeable": {
+        "zones": [
+          "over-the-hill"
+        ]
+      }
+    },
+    {
+      "id": "duck-4",
+      "kind": "duckling",
+      "labelKey": "A little duck",
+      "layerByState": {
+        "swimming": "duckling",
+        "home": "clear"
+      },
+      "initial": "swimming",
+      "placeable": {
+        "zones": [
+          "over-the-hill"
+        ]
+      }
+    },
+    {
+      "id": "duck-5",
+      "kind": "duckling",
+      "labelKey": "A little duck",
+      "layerByState": {
+        "swimming": "duckling",
+        "home": "clear"
+      },
+      "initial": "swimming",
+      "placeable": {
+        "zones": [
+          "over-the-hill"
+        ]
+      }
+    }
+  ],
+  "zones": [
+    {
+      "id": "over-the-hill",
+      "labelKey": "Over the hill",
+      "accepts": [
+        "duckling"
+      ],
+      "capacity": 5
+    }
+  ],
+  "rules": [
+    {
+      "when": {
+        "tap": "mama"
+      },
+      "then": [
+        {
+          "react": "quack"
+        }
+      ]
+    },
+    {
+      "when": {
+        "hold": "mama",
+        "ms": 500
+      },
+      "then": [
+        {
+          "react": "cheer"
+        }
+      ]
+    },
+    {
+      "when": {
+        "dropInto": {
+          "zone": "over-the-hill"
+        }
+      },
+      "then": [
+        {
+          "play": "bloop"
+        }
+      ]
+    },
+    {
+      "when": {
+        "refused": true
+      },
+      "then": [
+        {
+          "react": "wonder"
+        }
+      ]
+    }
+  ],
+  "missions": [
+    {
+      "id": "the-song",
+      "titleKey": "Five Little Ducks",
+      "aimKey": "Sing the song, count the ducks, and quack them all back home.",
+      "promptKey": "Five little ducks went swimming one day…",
+      "grownUpKey": "Sing a verse together each time a duck swims over the hill, then pause and count how many are left on the pond.",
+      "byAge": {
+        "1-2": {
+          "gesture": "tap",
+          "stages": [
+            {
+              "goal": {
+                "duckling": 1
+              },
+              "promptKey": "Tap a little duck — off it swims, over the hill!"
+            },
+            {
+              "goal": {
+                "duckling": 2
+              },
+              "promptKey": "One duck is over the hill! Tap another little duck."
+            },
+            {
+              "goal": {
+                "duckling": 3
+              },
+              "promptKey": "Two ducks over the hill — tap one more!"
+            }
+          ]
+        },
+        "2-4": {
+          "gesture": "tap",
+          "stages": [
+            {
+              "goal": {
+                "duckling": 1
+              },
+              "promptKey": "Five little ducks went swimming one day… tap a duck and over the hill it goes!"
+            },
+            {
+              "goal": {
+                "duckling": 2
+              },
+              "promptKey": "Four little ducks are left on the pond. Count them — then send another over!"
+            },
+            {
+              "goal": {
+                "duckling": 3
+              },
+              "promptKey": "Three little ducks still swimming. Over the hill goes one more…"
+            },
+            {
+              "goal": {
+                "duckling": 4
+              },
+              "promptKey": "Two little ducks left. Count them together — one more over the hill!"
+            },
+            {
+              "goal": {
+                "duckling": 5
+              },
+              "promptKey": "Just one little duck on the pond… the last verse!"
+            }
+          ]
+        },
+        "4+": {
+          "gesture": "tap-place",
+          "stages": [
+            {
+              "goal": {
+                "duckling": 1
+              },
+              "promptKey": "Five ducks are swimming. Tap a duck, then tap the hill — five take away one is…"
+            },
+            {
+              "goal": {
+                "duckling": 2
+              },
+              "promptKey": "Four left! Pick another duck for the hill: four take away one is…"
+            },
+            {
+              "goal": {
+                "duckling": 3
+              },
+              "promptKey": "Three left on the pond. Three take away one is…"
+            },
+            {
+              "goal": {
+                "duckling": 4
+              },
+              "promptKey": "Two little ducks. Two take away one is…"
+            },
+            {
+              "goal": {
+                "duckling": 5
+              },
+              "promptKey": "One take away one leaves none! Send the last little duck over."
+            }
+          ]
+        }
+      },
+      "rules": [
+        {
+          "when": {
+            "stageMet": true
+          },
+          "then": [
+            {
+              "react": "quack"
+            }
+          ]
+        },
+        {
+          "when": {
+            "missionMet": true
+          },
+          "then": [
+            {
+              "set": "mama",
+              "state": "calling"
+            },
+            {
+              "set": "duck-1",
+              "state": "home"
+            },
+            {
+              "set": "duck-2",
+              "state": "home"
+            },
+            {
+              "set": "duck-3",
+              "state": "home"
+            },
+            {
+              "set": "duck-4",
+              "state": "home"
+            },
+            {
+              "set": "duck-5",
+              "state": "home"
+            },
+            {
+              "set": "family",
+              "state": "back"
+            },
+            {
+              "play": "tada"
+            },
+            {
+              "react": "cheer"
+            },
+            {
+              "complete": true
+            }
+          ]
+        }
+      ],
+      "bridgeActivityId": "counting",
+      "minutes": [
+        3,
+        6
+      ]
+    }
+  ],
+  "sounds": {
+    "pop": {
+      "file": "sounds/pop.m4a"
+    },
+    "bloop": {
+      "file": "sounds/bloop.m4a"
+    },
+    "hum": {
+      "file": "sounds/hum.m4a"
+    },
+    "chime": {
+      "file": "sounds/chime.m4a"
+    },
+    "tada": {
+      "file": "sounds/tada.m4a"
+    }
+  },
+  "keys": []
+}

@@ -65,6 +65,7 @@ build/
 lib/
 !scripts/lib/
 !scripts/cms-manager/src/lib/
+!game-sandbox/lib/
 esm/
 
 # Audio/Video files (large binaries) - but allow assets

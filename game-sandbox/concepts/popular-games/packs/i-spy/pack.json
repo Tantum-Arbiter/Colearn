@@ -1,0 +1,855 @@
+{
+  "id": "i-spy",
+  "version": 1,
+  "checksum": "dev",
+  "engine": "place",
+  "world": "garden",
+  "minAppVersion": "1.0.0",
+  "cover": "cover.webp",
+  "art": {
+    "tablet": {
+      "width": 1448,
+      "height": 1086,
+      "sky": "#181a48",
+      "layers": [
+        {
+          "id": "sky",
+          "file": "art/tablet/sky.webp",
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 1448,
+            "h": 1086
+          },
+          "z": 0
+        },
+        {
+          "id": "stars",
+          "file": "art/tablet/stars.webp",
+          "frame": {
+            "x": 60,
+            "y": 20,
+            "w": 1320,
+            "h": 260
+          },
+          "z": 1,
+          "clock": "twinkle"
+        },
+        {
+          "id": "hedge",
+          "file": "art/tablet/hedge.webp",
+          "frame": {
+            "x": 0,
+            "y": 430,
+            "w": 1448,
+            "h": 200
+          },
+          "z": 2
+        },
+        {
+          "id": "ground",
+          "file": "art/tablet/ground.webp",
+          "frame": {
+            "x": 0,
+            "y": 600,
+            "w": 1448,
+            "h": 486
+          },
+          "z": 3
+        },
+        {
+          "id": "flowerbed",
+          "file": "art/tablet/flowerbed.webp",
+          "frame": {
+            "x": 40,
+            "y": 880,
+            "w": 520,
+            "h": 130
+          },
+          "z": 4
+        },
+        {
+          "id": "tree",
+          "file": "art/tablet/tree.webp",
+          "frame": {
+            "x": 980,
+            "y": 120,
+            "w": 468,
+            "h": 640
+          },
+          "z": 5
+        },
+        {
+          "id": "basket",
+          "file": "art/tablet/basket.webp",
+          "frame": {
+            "x": 560,
+            "y": 840,
+            "w": 440,
+            "h": 200
+          },
+          "z": 6
+        },
+        {
+          "id": "basket-sparkle",
+          "file": "art/tablet/basket-sparkle.webp",
+          "frame": {
+            "x": 560,
+            "y": 840,
+            "w": 440,
+            "h": 200
+          },
+          "z": 6
+        },
+        {
+          "id": "owl",
+          "file": "art/tablet/owl.webp",
+          "frame": {
+            "x": 1020,
+            "y": 300,
+            "w": 150,
+            "h": 170
+          },
+          "z": 7
+        },
+        {
+          "id": "owl-spying",
+          "file": "art/tablet/owl-spying.webp",
+          "frame": {
+            "x": 1020,
+            "y": 300,
+            "w": 150,
+            "h": 170
+          },
+          "z": 7
+        },
+        {
+          "id": "ball",
+          "file": "art/tablet/ball.webp",
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 100,
+            "h": 100
+          },
+          "z": 8
+        },
+        {
+          "id": "kite",
+          "file": "art/tablet/kite.webp",
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 100,
+            "h": 100
+          },
+          "z": 8
+        },
+        {
+          "id": "frog",
+          "file": "art/tablet/frog.webp",
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 100,
+            "h": 100
+          },
+          "z": 8
+        },
+        {
+          "id": "butterfly",
+          "file": "art/tablet/butterfly.webp",
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 100,
+            "h": 100
+          },
+          "z": 8
+        },
+        {
+          "id": "cup",
+          "file": "art/tablet/cup.webp",
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 100,
+            "h": 100
+          },
+          "z": 8
+        },
+        {
+          "id": "flower",
+          "file": "art/tablet/flower.webp",
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 100,
+            "h": 100
+          },
+          "z": 8
+        }
+      ],
+      "starts": {
+        "ball": {
+          "x": 150,
+          "y": 640,
+          "w": 95,
+          "h": 95
+        },
+        "kite": {
+          "x": 1180,
+          "y": 180,
+          "w": 130,
+          "h": 150
+        },
+        "frog": {
+          "x": 760,
+          "y": 700,
+          "w": 95,
+          "h": 85
+        },
+        "butterfly": {
+          "x": 340,
+          "y": 790,
+          "w": 100,
+          "h": 85
+        },
+        "cup": {
+          "x": 1250,
+          "y": 860,
+          "w": 90,
+          "h": 95
+        },
+        "flower": {
+          "x": 120,
+          "y": 850,
+          "w": 90,
+          "h": 120
+        }
+      },
+      "zones": {
+        "basket": {
+          "x": 580,
+          "y": 850,
+          "w": 400,
+          "h": 120
+        }
+      }
+    },
+    "phone": {
+      "width": 1086,
+      "height": 1448,
+      "sky": "#181a48",
+      "layers": [
+        {
+          "id": "sky",
+          "file": "art/phone/sky.webp",
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 1086,
+            "h": 1448
+          },
+          "z": 0
+        },
+        {
+          "id": "stars",
+          "file": "art/phone/stars.webp",
+          "frame": {
+            "x": 40,
+            "y": 30,
+            "w": 1000,
+            "h": 260
+          },
+          "z": 1,
+          "clock": "twinkle"
+        },
+        {
+          "id": "hedge",
+          "file": "art/phone/hedge.webp",
+          "frame": {
+            "x": 0,
+            "y": 560,
+            "w": 1086,
+            "h": 180
+          },
+          "z": 2
+        },
+        {
+          "id": "ground",
+          "file": "art/phone/ground.webp",
+          "frame": {
+            "x": 0,
+            "y": 720,
+            "w": 1086,
+            "h": 728
+          },
+          "z": 3
+        },
+        {
+          "id": "flowerbed",
+          "file": "art/phone/flowerbed.webp",
+          "frame": {
+            "x": 30,
+            "y": 1150,
+            "w": 450,
+            "h": 140
+          },
+          "z": 4
+        },
+        {
+          "id": "tree",
+          "file": "art/phone/tree.webp",
+          "frame": {
+            "x": 680,
+            "y": 260,
+            "w": 406,
+            "h": 640
+          },
+          "z": 5
+        },
+        {
+          "id": "basket",
+          "file": "art/phone/basket.webp",
+          "frame": {
+            "x": 330,
+            "y": 950,
+            "w": 460,
+            "h": 200
+          },
+          "z": 6
+        },
+        {
+          "id": "basket-sparkle",
+          "file": "art/phone/basket-sparkle.webp",
+          "frame": {
+            "x": 330,
+            "y": 950,
+            "w": 460,
+            "h": 200
+          },
+          "z": 6
+        },
+        {
+          "id": "owl",
+          "file": "art/phone/owl.webp",
+          "frame": {
+            "x": 730,
+            "y": 446,
+            "w": 140,
+            "h": 160
+          },
+          "z": 7
+        },
+        {
+          "id": "owl-spying",
+          "file": "art/phone/owl-spying.webp",
+          "frame": {
+            "x": 730,
+            "y": 446,
+            "w": 140,
+            "h": 160
+          },
+          "z": 7
+        },
+        {
+          "id": "ball",
+          "file": "art/phone/ball.webp",
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 100,
+            "h": 100
+          },
+          "z": 8
+        },
+        {
+          "id": "kite",
+          "file": "art/phone/kite.webp",
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 100,
+            "h": 100
+          },
+          "z": 8
+        },
+        {
+          "id": "frog",
+          "file": "art/phone/frog.webp",
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 100,
+            "h": 100
+          },
+          "z": 8
+        },
+        {
+          "id": "butterfly",
+          "file": "art/phone/butterfly.webp",
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 100,
+            "h": 100
+          },
+          "z": 8
+        },
+        {
+          "id": "cup",
+          "file": "art/phone/cup.webp",
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 100,
+            "h": 100
+          },
+          "z": 8
+        },
+        {
+          "id": "flower",
+          "file": "art/phone/flower.webp",
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 100,
+            "h": 100
+          },
+          "z": 8
+        }
+      ],
+      "starts": {
+        "ball": {
+          "x": 90,
+          "y": 770,
+          "w": 92,
+          "h": 92
+        },
+        "kite": {
+          "x": 850,
+          "y": 300,
+          "w": 120,
+          "h": 140
+        },
+        "frog": {
+          "x": 560,
+          "y": 800,
+          "w": 92,
+          "h": 82
+        },
+        "butterfly": {
+          "x": 200,
+          "y": 1000,
+          "w": 95,
+          "h": 80
+        },
+        "cup": {
+          "x": 900,
+          "y": 1000,
+          "w": 88,
+          "h": 92
+        },
+        "flower": {
+          "x": 95,
+          "y": 1130,
+          "w": 88,
+          "h": 118
+        }
+      },
+      "zones": {
+        "basket": {
+          "x": 350,
+          "y": 960,
+          "w": 420,
+          "h": 110
+        }
+      }
+    }
+  },
+  "host": {
+    "objectId": "owl",
+    "reactions": {
+      "hoot": {
+        "move": "bob",
+        "ms": 480,
+        "sound": "hum"
+      },
+      "found": {
+        "move": "nod",
+        "ms": 460,
+        "sound": "chime"
+      },
+      "wonder": {
+        "move": "turn",
+        "ms": 520,
+        "sound": "bloop"
+      },
+      "cheer": {
+        "move": "cheer",
+        "ms": 900,
+        "sound": "chime"
+      }
+    }
+  },
+  "objects": [
+    {
+      "id": "owl",
+      "labelKey": "Olly the Owl",
+      "layerByState": {
+        "idle": "owl",
+        "spying": "owl-spying"
+      },
+      "initial": "idle"
+    },
+    {
+      "id": "basket-art",
+      "labelKey": "The spy basket",
+      "layerByState": {
+        "plain": "basket",
+        "sparkle": "basket-sparkle"
+      },
+      "initial": "plain"
+    },
+    {
+      "id": "ball",
+      "kind": "red",
+      "labelKey": "A red ball",
+      "layerByState": {
+        "waiting": "ball"
+      },
+      "initial": "waiting",
+      "placeable": {
+        "zones": [
+          "basket"
+        ]
+      }
+    },
+    {
+      "id": "kite",
+      "kind": "yellow",
+      "labelKey": "A yellow kite",
+      "layerByState": {
+        "waiting": "kite"
+      },
+      "initial": "waiting",
+      "placeable": {
+        "zones": [
+          "basket"
+        ]
+      }
+    },
+    {
+      "id": "frog",
+      "kind": "green",
+      "labelKey": "A green frog",
+      "layerByState": {
+        "waiting": "frog"
+      },
+      "initial": "waiting",
+      "placeable": {
+        "zones": [
+          "basket"
+        ]
+      }
+    },
+    {
+      "id": "butterfly",
+      "kind": "blue",
+      "labelKey": "A blue butterfly",
+      "layerByState": {
+        "waiting": "butterfly"
+      },
+      "initial": "waiting",
+      "placeable": {
+        "zones": [
+          "basket"
+        ]
+      }
+    },
+    {
+      "id": "cup",
+      "kind": "blue",
+      "labelKey": "A blue cup",
+      "layerByState": {
+        "waiting": "cup"
+      },
+      "initial": "waiting",
+      "placeable": {
+        "zones": [
+          "basket"
+        ]
+      }
+    },
+    {
+      "id": "flower",
+      "kind": "purple",
+      "labelKey": "A purple flower",
+      "layerByState": {
+        "waiting": "flower"
+      },
+      "initial": "waiting",
+      "placeable": {
+        "zones": [
+          "basket"
+        ]
+      }
+    }
+  ],
+  "zones": [
+    {
+      "id": "basket",
+      "labelKey": "The spy basket",
+      "accepts": [
+        "red",
+        "yellow",
+        "green",
+        "blue",
+        "purple"
+      ],
+      "capacity": 6
+    }
+  ],
+  "rules": [
+    {
+      "when": {
+        "tap": "owl"
+      },
+      "then": [
+        {
+          "react": "hoot"
+        }
+      ]
+    },
+    {
+      "when": {
+        "hold": "owl",
+        "ms": 500
+      },
+      "then": [
+        {
+          "react": "cheer"
+        }
+      ]
+    },
+    {
+      "when": {
+        "dropInto": {
+          "zone": "basket"
+        }
+      },
+      "then": [
+        {
+          "play": "pop"
+        }
+      ]
+    },
+    {
+      "when": {
+        "refused": true
+      },
+      "then": [
+        {
+          "react": "wonder"
+        }
+      ]
+    }
+  ],
+  "missions": [
+    {
+      "id": "a-round",
+      "titleKey": "I Spy",
+      "aimKey": "Spy each colour hiding in the garden and pop it in the basket.",
+      "promptKey": "I spy, with my little eye…",
+      "grownUpKey": "Say the rhyme together — \"I spy, with my little eye…\" — and let your child hunt the garden. Name each colour as it lands in the basket.",
+      "byAge": {
+        "1-2": {
+          "gesture": "tap",
+          "stages": [
+            {
+              "goal": {
+                "red": 1
+              },
+              "promptKey": "I spy… a red ball! Can you tap it?"
+            },
+            {
+              "goal": {
+                "red": 1,
+                "yellow": 1
+              },
+              "promptKey": "Hoo! I spy a yellow kite, up in the tree. Tap the kite!"
+            },
+            {
+              "goal": {
+                "red": 1,
+                "yellow": 1,
+                "green": 1
+              },
+              "promptKey": "One more: I spy a little green frog. Tap the frog!"
+            }
+          ]
+        },
+        "2-4": {
+          "gesture": "tap",
+          "stages": [
+            {
+              "goal": {
+                "red": 1
+              },
+              "promptKey": "I spy, with my little eye… something RED!"
+            },
+            {
+              "goal": {
+                "red": 1,
+                "yellow": 1
+              },
+              "promptKey": "Hoo-hoo! Now I spy something YELLOW."
+            },
+            {
+              "goal": {
+                "red": 1,
+                "yellow": 1,
+                "green": 1
+              },
+              "promptKey": "I spy something GREEN — where is it hiding?"
+            },
+            {
+              "goal": {
+                "red": 1,
+                "yellow": 1,
+                "green": 1,
+                "blue": 1
+              },
+              "promptKey": "I spy something BLUE!"
+            },
+            {
+              "goal": {
+                "red": 1,
+                "yellow": 1,
+                "green": 1,
+                "blue": 1,
+                "purple": 1
+              },
+              "promptKey": "Last one: I spy something PURPLE."
+            }
+          ]
+        },
+        "4+": {
+          "gesture": "tap-place",
+          "stages": [
+            {
+              "goal": {
+                "red": 1
+              },
+              "promptKey": "I spy, with my little eye… something red that bounces! Tap it, then tap the basket."
+            },
+            {
+              "goal": {
+                "red": 1,
+                "yellow": 1
+              },
+              "promptKey": "I spy something yellow, flying high in the tree."
+            },
+            {
+              "goal": {
+                "red": 1,
+                "yellow": 1,
+                "green": 1
+              },
+              "promptKey": "I spy something green that hops and says ribbit."
+            },
+            {
+              "goal": {
+                "red": 1,
+                "yellow": 1,
+                "green": 1,
+                "purple": 1
+              },
+              "promptKey": "I spy something purple, growing by the flowerbed."
+            },
+            {
+              "goal": {
+                "red": 1,
+                "yellow": 1,
+                "green": 1,
+                "purple": 1,
+                "blue": 1
+              },
+              "promptKey": "I spy something blue with wings."
+            },
+            {
+              "goal": {
+                "red": 1,
+                "yellow": 1,
+                "green": 1,
+                "purple": 1,
+                "blue": 2
+              },
+              "promptKey": "One blue is in the basket — I spy ANOTHER blue! Can you find two?"
+            }
+          ]
+        }
+      },
+      "rules": [
+        {
+          "when": {
+            "stageMet": true
+          },
+          "then": [
+            {
+              "react": "found"
+            }
+          ]
+        },
+        {
+          "when": {
+            "missionMet": true
+          },
+          "then": [
+            {
+              "set": "basket-art",
+              "state": "sparkle"
+            },
+            {
+              "set": "owl",
+              "state": "spying"
+            },
+            {
+              "play": "tada"
+            },
+            {
+              "react": "cheer"
+            },
+            {
+              "complete": true
+            }
+          ]
+        }
+      ],
+      "bridgeActivityId": "counting",
+      "minutes": [
+        3,
+        6
+      ]
+    }
+  ],
+  "sounds": {
+    "pop": {
+      "file": "sounds/pop.m4a"
+    },
+    "bloop": {
+      "file": "sounds/bloop.m4a"
+    },
+    "hum": {
+      "file": "sounds/hum.m4a"
+    },
+    "chime": {
+      "file": "sounds/chime.m4a"
+    },
+    "tada": {
+      "file": "sounds/tada.m4a"
+    }
+  },
+  "keys": []
+}

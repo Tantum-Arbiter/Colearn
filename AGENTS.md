@@ -37,6 +37,7 @@ colearn/
 ├── nft/                      # Load / performance tests — Gatling 3 / Scala      · see AGENTS.md
 ├── website/                  # Marketing + legal site — Next.js 15 (earlyroots.co.uk) · see AGENTS.md
 ├── scripts/                  # CMS pipeline, uploads, Firestore schema, i18n      · see AGENTS.md
+├── game-sandbox/             # Dev-only story-game sandbox: concepts + server for the app's sandbox · see AGENTS.md
 ├── .ai/                      # Local multi-model review orchestrator (`ai doctor`) · see .ai/README.md
 ├── security/                 # Penetration / security test suite (pytest)        · see AGENTS.md
 ├── TESTING-STANDARD.md       # ⭐ What every change must prove: layers, edge-case checklist, done list
@@ -77,6 +78,7 @@ colearn/
 | Load / performance tests | [`nft/AGENTS.md`](nft/AGENTS.md) |
 | Marketing / legal website | [`website/AGENTS.md`](website/AGENTS.md) |
 | CMS pipeline / story uploads / i18n | [`scripts/AGENTS.md`](scripts/AGENTS.md) (+ [`grow-with-freya/scripts/TRANSLATIONS.md`](grow-with-freya/scripts/TRANSLATIONS.md)) |
+| Story-game sandbox: concepts, dev server, game picker | [`game-sandbox/AGENTS.md`](game-sandbox/AGENTS.md) + [`game-sandbox/README.md`](game-sandbox/README.md) |
 | AI review orchestrator / reviewer accounts | [`.ai/README.md`](.ai/README.md) |
 | Security / pen-test suite | [`security/AGENTS.md`](security/AGENTS.md) |
 | DPIA, privacy-policy changes | [`compliance/DPIA.md`](compliance/DPIA.md), [`compliance/PRIVACY-POLICY-CHANGES.md`](compliance/PRIVACY-POLICY-CHANGES.md) |

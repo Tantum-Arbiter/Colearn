@@ -1,0 +1,114 @@
+{
+  "id": "demo-lanterns",
+  "title": "Demo: hang the lanterns",
+  "category": "learning",
+  "pages": [
+    {
+      "image": "repo-art/the-lantern-bridge/page-6/background.webp",
+      "text": "Nori walks the stream path.\nThree posts stand bare in the dark."
+    },
+    {
+      "image": "repo-art/the-lantern-bridge/page-7/background.webp",
+      "text": "Each hook is waiting for a light.",
+      "challenge": {
+        "mechanicId": "M01",
+        "skillId": "math.count-to-3",
+        "instruction": "Tap each hook to hang a lantern",
+        "setupLine": "Three empty hooks wait by the path.",
+        "parentPrompt": "How many hooks are left to fill?",
+        "hints": [
+          "Find a hook with no lantern yet.",
+          "There are three hooks in all."
+        ],
+        "advanceOnComplete": true,
+        "items": [
+          {
+            "id": "first-hook",
+            "label": "first hook",
+            "hotspot": {
+              "position": {
+                "x": 0.44,
+                "y": 0.27
+              },
+              "size": {
+                "width": 0.11,
+                "height": 0.11
+              }
+            },
+            "outcome": {
+              "stateAfter": {
+                "image": "repo-art/the-lantern-bridge/page-7/outcomes/first-hook.webp",
+                "position": {
+                  "x": 0.3826,
+                  "y": 0.2818
+                },
+                "size": {
+                  "width": 0.1554,
+                  "height": 0.2219
+                }
+              }
+            }
+          },
+          {
+            "id": "second-hook",
+            "label": "second hook",
+            "hotspot": {
+              "position": {
+                "x": 0.585,
+                "y": 0.27
+              },
+              "size": {
+                "width": 0.11,
+                "height": 0.11
+              }
+            },
+            "outcome": {
+              "stateAfter": {
+                "image": "repo-art/the-lantern-bridge/page-7/outcomes/second-hook.webp",
+                "position": {
+                  "x": 0.529,
+                  "y": 0.2808
+                },
+                "size": {
+                  "width": 0.1526,
+                  "height": 0.2164
+                }
+              }
+            }
+          },
+          {
+            "id": "third-hook",
+            "label": "third hook",
+            "hotspot": {
+              "position": {
+                "x": 0.73,
+                "y": 0.27
+              },
+              "size": {
+                "width": 0.115,
+                "height": 0.11
+              }
+            },
+            "outcome": {
+              "stateAfter": {
+                "image": "repo-art/the-lantern-bridge/page-7/outcomes/third-hook.webp",
+                "position": {
+                  "x": 0.73,
+                  "y": 0.2606
+                },
+                "size": {
+                  "width": 0.1521,
+                  "height": 0.2233
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "image": "repo-art/the-lantern-bridge/page-8/background.webp",
+      "text": "Every lantern glows along the way."
+    }
+  ]
+}

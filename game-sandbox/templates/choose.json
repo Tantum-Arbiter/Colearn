@@ -1,0 +1,40 @@
+{
+  "id": "my-choose-concept",
+  "title": "A gentle choice",
+  "category": "learning",
+  "pages": [
+    { "image": "art/before.webp", "text": "The page before the choice sets the scene." },
+    {
+      "image": "art/game.webp",
+      "text": "The narration for the choice page.",
+      "challenge": {
+        "mechanicId": "E06",
+        "instruction": "How should we help?",
+        "setupLine": "What the host says before the choices appear.",
+        "parentPrompt": "Which would you choose, and why?",
+        "hints": ["Every way of helping here is a kind one."],
+        "items": [
+          {
+            "id": "first-way",
+            "label": "First way",
+            "image": "art/choice-first.webp",
+            "outcome": {
+              "successLine": "What happens when this is chosen.",
+              "tips": ["Something to do together.", "A second thing to try."]
+            }
+          },
+          {
+            "id": "second-way",
+            "label": "Second way",
+            "image": "art/choice-second.webp",
+            "outcome": {
+              "successLine": "A different, equally good outcome.",
+              "tips": ["Something to do together."]
+            }
+          }
+        ]
+      }
+    },
+    { "image": "art/after.webp", "text": "The story carries on." }
+  ]
+}

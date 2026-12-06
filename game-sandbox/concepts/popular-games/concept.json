@@ -1,0 +1,1363 @@
+{
+  "id": "popular-games",
+  "title": "The Classics Gallery",
+  "category": "learning",
+  "pages": [
+    {
+      "image": "art/intro.webp",
+      "text": "Classic children's games, each mapped to a learning-spec mechanic.\nTap Games on any page to swap or refine the game."
+    },
+    {
+      "image": "art/ducks.webp",
+      "text": "Five Little Ducks · played as M01 Count and tap\nTouch each duck once as you sing the number.",
+      "challenge": {
+        "mechanicId": "M01",
+        "instruction": "Five little ducks went swimming one day — touch each duck as you count.",
+        "setupLine": "The character needs to know how many.",
+        "parentPrompt": "Together: say how many.",
+        "hints": [
+          "Point and say.",
+          "Touch each one once."
+        ],
+        "successLine": "One, two, three, four, five — all five little ducks, counted!",
+        "items": [
+          {
+            "id": "duck-1",
+            "label": "duck 1",
+            "hotspot": {
+              "position": {
+                "x": 0.28,
+                "y": 0.44
+              },
+              "size": {
+                "width": 0.08,
+                "height": 0.16
+              }
+            }
+          },
+          {
+            "id": "duck-2",
+            "label": "duck 2",
+            "hotspot": {
+              "position": {
+                "x": 0.3625,
+                "y": 0.44
+              },
+              "size": {
+                "width": 0.08,
+                "height": 0.16
+              }
+            }
+          },
+          {
+            "id": "duck-3",
+            "label": "duck 3",
+            "hotspot": {
+              "position": {
+                "x": 0.445,
+                "y": 0.44
+              },
+              "size": {
+                "width": 0.08,
+                "height": 0.16
+              }
+            }
+          },
+          {
+            "id": "duck-4",
+            "label": "duck 4",
+            "hotspot": {
+              "position": {
+                "x": 0.5275,
+                "y": 0.44
+              },
+              "size": {
+                "width": 0.08,
+                "height": 0.16
+              }
+            }
+          },
+          {
+            "id": "duck-5",
+            "label": "duck 5",
+            "hotspot": {
+              "position": {
+                "x": 0.61,
+                "y": 0.44
+              },
+              "size": {
+                "width": 0.08,
+                "height": 0.16
+              }
+            }
+          }
+        ],
+        "target": "",
+        "byAge": {
+          "2-4": {
+            "gesture": "tap",
+            "items": [
+              "duck-1",
+              "duck-2",
+              "duck-3",
+              "duck-4",
+              "duck-5"
+            ]
+          },
+          "4+": {
+            "gesture": "tap",
+            "items": [
+              "duck-1",
+              "duck-2",
+              "duck-3",
+              "duck-4",
+              "duck-5"
+            ]
+          },
+          "1-2": {
+            "gesture": "tap",
+            "items": [
+              "duck-1",
+              "duck-2",
+              "duck-3"
+            ]
+          }
+        },
+        "skillId": "math.count-to-3"
+      }
+    },
+    {
+      "image": "art/ispy.webp",
+      "text": "I Spy · played as M07 Number spot\nI spy, with my little eye... the number five.",
+      "challenge": {
+        "mechanicId": "M07",
+        "instruction": "I spy, with my little eye... the number 5. Can you find it?",
+        "setupLine": "A numeral is somewhere in the scene (a gate, a door, a bus) and the story needs it.",
+        "parentPrompt": "Together: say one more.",
+        "hints": [
+          "Find the numeral.",
+          "Match it to a set."
+        ],
+        "successLine": "There it is — 5! Your eye spied it.",
+        "items": [
+          {
+            "id": "numeral-five",
+            "label": "the numeral five",
+            "hotspot": {
+              "position": {
+                "x": 0.44,
+                "y": 0.34
+              },
+              "size": {
+                "width": 0.09,
+                "height": 0.2
+              }
+            }
+          }
+        ],
+        "target": "numeral-five",
+        "byAge": {
+          "2-4": {
+            "gesture": "tap",
+            "items": [
+              "numeral-five"
+            ]
+          },
+          "4+": {
+            "gesture": "tap",
+            "items": [
+              "numeral-five"
+            ]
+          },
+          "1-2": {
+            "gesture": "tap",
+            "items": [
+              "numeral-five"
+            ]
+          }
+        },
+        "skillId": "math.number-recognise"
+      }
+    },
+    {
+      "image": "art/necklace.webp",
+      "text": "Threading beads · played as M04 Pattern next\nYellow, green, yellow, green... thread what comes next.",
+      "challenge": {
+        "mechanicId": "M04",
+        "instruction": "Yellow, green, yellow, green... say it aloud — which beads come next on the necklace?",
+        "setupLine": "Something in the world repeats (red, blue, red, blue) and has a gap.",
+        "parentPrompt": "Together: make your own.",
+        "hints": [
+          "Say the pattern aloud.",
+          "Choose what comes next."
+        ],
+        "successLine": "Yellow then green — the necklace pattern goes on and on. Wear it proudly!",
+        "items": [
+          {
+            "id": "yellow-bead",
+            "label": "a yellow bead",
+            "image": "art/necklace-yellow-bead.webp",
+            "hotspot": {
+              "position": {
+                "x": 0.52,
+                "y": 0.4
+              },
+              "size": {
+                "width": 0.09,
+                "height": 0.12
+              }
+            }
+          },
+          {
+            "id": "green-bead",
+            "label": "a green bead",
+            "image": "art/necklace-green-bead.webp",
+            "hotspot": {
+              "position": {
+                "x": 0.63,
+                "y": 0.4
+              },
+              "size": {
+                "width": 0.09,
+                "height": 0.12
+              }
+            }
+          }
+        ],
+        "target": "yellow-bead",
+        "byAge": {
+          "1-2": {
+            "gesture": "tap",
+            "items": [
+              "yellow-bead"
+            ]
+          },
+          "2-4": {
+            "gesture": "tap-place",
+            "items": [
+              "yellow-bead",
+              "green-bead"
+            ]
+          },
+          "4+": {
+            "gesture": "tap-place",
+            "items": [
+              "yellow-bead",
+              "green-bead"
+            ]
+          }
+        },
+        "skillId": "math.pattern-ab"
+      }
+    },
+    {
+      "image": "art/cups.webp",
+      "text": "Stacking cups · played as M06 Size order\nLine the nesting cups up, littlest first.",
+      "challenge": {
+        "mechanicId": "M06",
+        "instruction": "The stacking cups tipped over! Line them up: littlest first, biggest last.",
+        "setupLine": "Three things must go in order of size or height for the story to work (smallest in front, tallest at the back).",
+        "parentPrompt": "Together: order three.",
+        "hints": [
+          "Big and small.",
+          "Biggest/smallest."
+        ],
+        "successLine": "Little, middle, big — now they nest inside each other, clack clack clack.",
+        "items": [
+          {
+            "id": "small-cup",
+            "label": "the little cup",
+            "image": "art/cups-small-cup.webp",
+            "hotspot": {
+              "position": {
+                "x": 0.28,
+                "y": 0.4
+              },
+              "size": {
+                "width": 0.11,
+                "height": 0.16
+              }
+            }
+          },
+          {
+            "id": "middle-cup",
+            "label": "the middle cup",
+            "image": "art/cups-middle-cup.webp",
+            "hotspot": {
+              "position": {
+                "x": 0.445,
+                "y": 0.4
+              },
+              "size": {
+                "width": 0.11,
+                "height": 0.16
+              }
+            }
+          },
+          {
+            "id": "big-cup",
+            "label": "the big cup",
+            "image": "art/cups-big-cup.webp",
+            "hotspot": {
+              "position": {
+                "x": 0.61,
+                "y": 0.4
+              },
+              "size": {
+                "width": 0.11,
+                "height": 0.16
+              }
+            }
+          }
+        ],
+        "target": "small-cup",
+        "byAge": {
+          "1-2": {
+            "gesture": "tap",
+            "items": [
+              "small-cup"
+            ]
+          },
+          "2-4": {
+            "gesture": "tap-place",
+            "items": [
+              "small-cup",
+              "middle-cup",
+              "big-cup"
+            ]
+          },
+          "4+": {
+            "gesture": "tap-place",
+            "items": [
+              "small-cup",
+              "middle-cup",
+              "big-cup"
+            ]
+          }
+        },
+        "skillId": "math.size-order"
+      }
+    },
+    {
+      "image": "art/picnic.webp",
+      "text": "Teddy's picnic · played as M03 More, fewer or same\nLook at both plates — which has more?",
+      "challenge": {
+        "mechanicId": "M03",
+        "instruction": "Two plates at the picnic — which plate has more berries?",
+        "setupLine": "Two visible sets; the story needs the bigger (or smaller, or equal) one.",
+        "parentPrompt": "Together: explain how you know.",
+        "hints": [
+          "See the bigger pile.",
+          "Say more/fewer."
+        ],
+        "successLine": "Four is more than one. Teddy shares them out so everyone gets some.",
+        "items": [
+          {
+            "id": "four-berries",
+            "label": "four berries",
+            "image": "art/picnic-four-berries.webp"
+          },
+          {
+            "id": "one-berry",
+            "label": "one berry",
+            "image": "art/picnic-one-berry.webp",
+            "outcome": {
+              "successLine": "That plate has just one. Peek at both plates again."
+            }
+          }
+        ],
+        "target": "four-berries",
+        "byAge": {
+          "2-4": {
+            "gesture": "tap",
+            "items": [
+              "four-berries",
+              "one-berry"
+            ]
+          },
+          "4+": {
+            "gesture": "tap",
+            "items": [
+              "four-berries",
+              "one-berry"
+            ]
+          },
+          "1-2": {
+            "gesture": "tap",
+            "items": [
+              "four-berries",
+              "one-berry"
+            ]
+          }
+        },
+        "skillId": "math.compare-more-fewer"
+      }
+    },
+    {
+      "image": "art/rhyme.webp",
+      "text": "Rhyme time · played as L02 Rhyme pick\nFrog... log! Find the picture that rhymes.",
+      "challenge": {
+        "mechanicId": "L02",
+        "instruction": "Frog sits on something that rhymes with “frog”. Which is it?",
+        "setupLine": "A story word is said; the child picks the scene picture whose name rhymes with it, and the characters say the pair together.",
+        "parentPrompt": "Together: offer another rhyme.",
+        "hints": [
+          "Hear the rhyme.",
+          "Pick the rhyming picture."
+        ],
+        "successLine": "Frog on a log — they rhyme! Say the pair in a bouncy voice.",
+        "items": [
+          {
+            "id": "the-log",
+            "label": "the log",
+            "image": "art/rhyme-the-log.webp"
+          },
+          {
+            "id": "the-sun",
+            "label": "the sun",
+            "image": "art/rhyme-the-sun.webp",
+            "outcome": {
+              "successLine": "Frog... sun? Listen to the endings: og, un."
+            }
+          },
+          {
+            "id": "the-fish",
+            "label": "the fish",
+            "image": "art/rhyme-the-fish.webp"
+          }
+        ],
+        "target": "the-log",
+        "byAge": {
+          "2-4": {
+            "gesture": "tap",
+            "items": [
+              "the-log",
+              "the-sun",
+              "the-fish"
+            ]
+          },
+          "4+": {
+            "gesture": "tap",
+            "items": [
+              "the-log",
+              "the-sun",
+              "the-fish"
+            ]
+          },
+          "1-2": {
+            "gesture": "tap",
+            "items": [
+              "the-log",
+              "the-sun"
+            ]
+          }
+        },
+        "skillId": "lang.rhyme-match"
+      }
+    },
+    {
+      "image": "art/storycards.webp",
+      "text": "Story cards · played as L04 Story order\nLay the day out: morning, bath time, bedtime.",
+      "challenge": {
+        "mechanicId": "L04",
+        "instruction": "Shuffle-whoops! Put the day back in order: what came first, next and last?",
+        "setupLine": "Three small pictures from earlier pages are mixed up; the child puts them back in order and the character retells what happened.",
+        "parentPrompt": "Together: tell it in your words.",
+        "hints": [
+          "What happened first.",
+          "Order three."
+        ],
+        "successLine": "Morning, splashy bath, then sleepy moon — a whole day, told in cards.",
+        "items": [
+          {
+            "id": "morning-sun",
+            "label": "the sun comes up",
+            "image": "art/storycards-morning-sun.webp",
+            "hotspot": {
+              "position": {
+                "x": 0.28,
+                "y": 0.4
+              },
+              "size": {
+                "width": 0.11,
+                "height": 0.16
+              }
+            }
+          },
+          {
+            "id": "bath-time",
+            "label": "a splashy bath",
+            "image": "art/storycards-bath-time.webp",
+            "hotspot": {
+              "position": {
+                "x": 0.445,
+                "y": 0.4
+              },
+              "size": {
+                "width": 0.11,
+                "height": 0.16
+              }
+            }
+          },
+          {
+            "id": "bedtime-moon",
+            "label": "off to sleep",
+            "image": "art/storycards-bedtime-moon.webp",
+            "hotspot": {
+              "position": {
+                "x": 0.61,
+                "y": 0.4
+              },
+              "size": {
+                "width": 0.11,
+                "height": 0.16
+              }
+            }
+          }
+        ],
+        "target": "morning-sun",
+        "byAge": {
+          "1-2": {
+            "gesture": "tap",
+            "items": [
+              "morning-sun"
+            ]
+          },
+          "2-4": {
+            "gesture": "tap-place",
+            "items": [
+              "morning-sun",
+              "bath-time",
+              "bedtime-moon"
+            ]
+          },
+          "4+": {
+            "gesture": "tap-place",
+            "items": [
+              "morning-sun",
+              "bath-time",
+              "bedtime-moon"
+            ]
+          }
+        },
+        "skillId": "lang.retell-order"
+      }
+    },
+    {
+      "image": "art/letters.webp",
+      "text": "Fridge letters · played as L05 Word build\nSay each sound, then line the letters up: c-a-t.",
+      "challenge": {
+        "mechanicId": "L05",
+        "instruction": "The letter tiles slid off the fridge! Say the sounds and build the word: /c/ /a/ /t/.",
+        "setupLine": "A short story word (two or three sounds) is built from its letters in order; the word then appears on the thing it names.",
+        "parentPrompt": "Together: read it back.",
+        "hints": [
+          "Say the sounds.",
+          "Tap the letters in order."
+        ],
+        "successLine": "c-a-t spells cat — and a little cat curls up on the mat to listen.",
+        "items": [
+          {
+            "id": "tile-c",
+            "label": "c",
+            "image": "art/letters-tile-c.webp",
+            "hotspot": {
+              "position": {
+                "x": 0.28,
+                "y": 0.4
+              },
+              "size": {
+                "width": 0.11,
+                "height": 0.16
+              }
+            }
+          },
+          {
+            "id": "tile-a",
+            "label": "a",
+            "image": "art/letters-tile-a.webp",
+            "hotspot": {
+              "position": {
+                "x": 0.445,
+                "y": 0.4
+              },
+              "size": {
+                "width": 0.11,
+                "height": 0.16
+              }
+            }
+          },
+          {
+            "id": "tile-t",
+            "label": "t",
+            "image": "art/letters-tile-t.webp",
+            "hotspot": {
+              "position": {
+                "x": 0.61,
+                "y": 0.4
+              },
+              "size": {
+                "width": 0.11,
+                "height": 0.16
+              }
+            }
+          }
+        ],
+        "target": "tile-c",
+        "byAge": {
+          "1-2": {
+            "gesture": "tap",
+            "items": [
+              "tile-c"
+            ]
+          },
+          "2-4": {
+            "gesture": "tap-place",
+            "items": [
+              "tile-c",
+              "tile-a",
+              "tile-t"
+            ]
+          },
+          "4+": {
+            "gesture": "tap-place",
+            "items": [
+              "tile-c",
+              "tile-a",
+              "tile-t"
+            ]
+          }
+        },
+        "skillId": "lang.word-complete"
+      }
+    },
+    {
+      "image": "art/bingo.webp",
+      "text": "Picture bingo · played as L06 Word to picture\nThe caller says a word — tap it on your card.",
+      "challenge": {
+        "mechanicId": "L06",
+        "instruction": "The bingo caller sings out: “the DUCK!” Tap it on your card.",
+        "setupLine": "A word from the story is said aloud and the child points to the thing it names in the scene; the character uses it straight away.",
+        "parentPrompt": "Together: use it in the refrain.",
+        "hints": [
+          "Point to it.",
+          "Name it."
+        ],
+        "successLine": "Duck — that is the one! Pop a counter on it. Bingo soon?",
+        "items": [
+          {
+            "id": "the-duck",
+            "label": "the duck",
+            "image": "art/bingo-the-duck.webp"
+          },
+          {
+            "id": "the-fish",
+            "label": "the fish",
+            "image": "art/bingo-the-fish.webp"
+          },
+          {
+            "id": "the-bird",
+            "label": "the bird",
+            "image": "art/bingo-the-bird.webp"
+          }
+        ],
+        "target": "the-duck",
+        "byAge": {
+          "2-4": {
+            "gesture": "tap",
+            "items": [
+              "the-duck",
+              "the-fish",
+              "the-bird"
+            ]
+          },
+          "4+": {
+            "gesture": "tap",
+            "items": [
+              "the-duck",
+              "the-fish",
+              "the-bird"
+            ]
+          },
+          "1-2": {
+            "gesture": "tap",
+            "items": [
+              "the-duck",
+              "the-fish"
+            ]
+          }
+        },
+        "skillId": "lang.vocabulary-picture"
+      }
+    },
+    {
+      "image": "art/riddle.webp",
+      "text": "What am I? · played as L07 Listen to the clue\nListen to every part of the riddle before you choose.",
+      "challenge": {
+        "mechanicId": "L07",
+        "instruction": "What am I? I am little and green, I hop, and I say “ribbit”.",
+        "setupLine": "A character gives a spoken or captioned clue and the child picks the picture it describes.",
+        "parentPrompt": "Together: a character gives a spoken or captioned clue and the child picks the picture it describes.",
+        "hints": [
+          "What am I? I am little and green, I hop, and I say “ribbit”."
+        ],
+        "successLine": "Little, green, hoppy, ribbit — a frog fits every single clue!",
+        "items": [
+          {
+            "id": "the-frog",
+            "label": "the frog",
+            "image": "art/riddle-the-frog.webp"
+          },
+          {
+            "id": "the-bird",
+            "label": "the bird",
+            "image": "art/riddle-the-bird.webp",
+            "outcome": {
+              "successLine": "A bird is little and it hops — but does a bird say ribbit?"
+            }
+          },
+          {
+            "id": "the-fish",
+            "label": "the fish",
+            "image": "art/riddle-the-fish.webp"
+          }
+        ],
+        "target": "the-frog",
+        "byAge": {
+          "2-4": {
+            "gesture": "tap",
+            "items": [
+              "the-frog",
+              "the-bird",
+              "the-fish"
+            ]
+          },
+          "4+": {
+            "gesture": "tap",
+            "items": [
+              "the-frog",
+              "the-bird",
+              "the-fish"
+            ]
+          },
+          "1-2": {
+            "gesture": "tap",
+            "items": [
+              "the-frog",
+              "the-bird"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "image": "art/missing.webp",
+      "text": "What's missing? · played as C04 Spot what changed\nLook hard at the tray — two things are different.",
+      "challenge": {
+        "mechanicId": "C04",
+        "instruction": "Eyes closed... eyes open! Two things on the tray changed — tap what is different.",
+        "setupLine": "Spot what changed between two moments in the scene; the change matters to the story.",
+        "parentPrompt": "Together: spot what changed between two moments in the scene; the change matters to the story.",
+        "hints": [
+          "Eyes closed... eyes open! Two things on the tray changed — tap what is different."
+        ],
+        "successLine": "The flower opened and a mug arrived. Nothing sneaks past you.",
+        "items": [
+          {
+            "id": "flower-open",
+            "label": "the flower, now open",
+            "hotspot": {
+              "position": {
+                "x": 0.28,
+                "y": 0.4
+              },
+              "size": {
+                "width": 0.11,
+                "height": 0.16
+              }
+            }
+          },
+          {
+            "id": "new-mug",
+            "label": "the mug, just arrived",
+            "hotspot": {
+              "position": {
+                "x": 0.61,
+                "y": 0.4
+              },
+              "size": {
+                "width": 0.11,
+                "height": 0.16
+              }
+            }
+          }
+        ],
+        "target": "",
+        "byAge": {
+          "2-4": {
+            "gesture": "tap",
+            "items": [
+              "flower-open",
+              "new-mug"
+            ]
+          },
+          "4+": {
+            "gesture": "tap",
+            "items": [
+              "flower-open",
+              "new-mug"
+            ]
+          },
+          "1-2": {
+            "gesture": "tap",
+            "items": [
+              "flower-open",
+              "new-mug"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "image": "art/shadows.webp",
+      "text": "Shadow puppets · played as S04 Shadow match\nThe lantern throws a shadow — whose shape is it?",
+      "challenge": {
+        "mechanicId": "S04",
+        "instruction": "The lantern show begins! A shadow with a round beaky head... whose is it?",
+        "setupLine": "Match an object to the shadow it would cast from where the light is.",
+        "parentPrompt": "Together: match an object to the shadow it would cast from where the light is.",
+        "hints": [
+          "The lantern show begins! A shadow with a round beaky head... whose is it?"
+        ],
+        "successLine": "The duck! Round head, little beak — the shadow matches exactly.",
+        "items": [
+          {
+            "id": "duck-shadow",
+            "label": "the duck shadow",
+            "image": "art/shadows-duck-shadow.webp"
+          },
+          {
+            "id": "ball-shadow",
+            "label": "the round shadow",
+            "image": "art/shadows-ball-shadow.webp",
+            "outcome": {
+              "successLine": "All round, no beak — a ball makes that one."
+            }
+          },
+          {
+            "id": "fish-shadow",
+            "label": "the fish shadow",
+            "image": "art/shadows-fish-shadow.webp"
+          }
+        ],
+        "target": "duck-shadow",
+        "byAge": {
+          "2-4": {
+            "gesture": "tap",
+            "items": [
+              "duck-shadow",
+              "ball-shadow",
+              "fish-shadow"
+            ]
+          },
+          "4+": {
+            "gesture": "tap",
+            "items": [
+              "duck-shadow",
+              "ball-shadow",
+              "fish-shadow"
+            ]
+          },
+          "1-2": {
+            "gesture": "tap",
+            "items": [
+              "duck-shadow",
+              "ball-shadow"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "image": "art/dressup.webp",
+      "text": "Dress-up · played as S05 Dress for the weather\nPick what fits the weather outside.",
+      "challenge": {
+        "mechanicId": "S05",
+        "instruction": "Puddles everywhere! What should Teddy wear to go splashing?",
+        "setupLine": "Choose what a character should wear or bring for the weather shown; the character is comfortable outside.",
+        "parentPrompt": "Together: choose what a character should wear or bring for the weather shown; the character is comfortable outside.",
+        "hints": [
+          "Puddles everywhere! What should Teddy wear to go splashing?"
+        ],
+        "successLine": "Wellie boots! Teddy splashes in every puddle and stays warm and dry.",
+        "items": [
+          {
+            "id": "the-boots",
+            "label": "the wellie boots",
+            "image": "art/dressup-the-boots.webp"
+          },
+          {
+            "id": "the-sun-hat",
+            "label": "the sun hat",
+            "image": "art/dressup-the-sun-hat.webp",
+            "outcome": {
+              "successLine": "A sun hat is for sunshine — look at those puddles!"
+            }
+          },
+          {
+            "id": "the-scarf",
+            "label": "the thin scarf",
+            "image": "art/dressup-the-scarf.webp"
+          }
+        ],
+        "target": "the-boots",
+        "byAge": {
+          "2-4": {
+            "gesture": "tap",
+            "items": [
+              "the-boots",
+              "the-sun-hat",
+              "the-scarf"
+            ]
+          },
+          "4+": {
+            "gesture": "tap",
+            "items": [
+              "the-boots",
+              "the-sun-hat",
+              "the-scarf"
+            ]
+          },
+          "1-2": {
+            "gesture": "tap",
+            "items": [
+              "the-boots",
+              "the-sun-hat"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "image": "art/bathfloat.webp",
+      "text": "Sink or float · played as S01 Predict and discover\nGuess first — then watch what the water says.",
+      "challenge": {
+        "mechanicId": "S01",
+        "instruction": "Bath time! The little toy duck is about to go in. What do you predict?",
+        "setupLine": "Predict what will happen, then watch the reviewed result; the story compares guess and result without judging.",
+        "parentPrompt": "Together: predict what will happen, then watch the reviewed result; the story compares guess and result without judging.",
+        "hints": [
+          "Bath time! The little toy duck is about to go in. What do you predict?"
+        ],
+        "successLine": "Just what the story needed.",
+        "items": [
+          {
+            "id": "it-floats",
+            "label": "it will float",
+            "image": "art/bathfloat-it-floats.webp",
+            "outcome": {
+              "successLine": "Bob! The duck sits proudly on top of the water. Was that your guess?"
+            }
+          },
+          {
+            "id": "it-sinks",
+            "label": "it will sink",
+            "image": "art/bathfloat-it-sinks.webp",
+            "outcome": {
+              "successLine": "Down...? No — up it pops! Toy ducks are full of air. Lovely guess to test."
+            }
+          }
+        ],
+        "target": "",
+        "byAge": {
+          "2-4": {
+            "gesture": "tap",
+            "items": [
+              "it-floats",
+              "it-sinks"
+            ]
+          },
+          "4+": {
+            "gesture": "tap",
+            "items": [
+              "it-floats",
+              "it-sinks"
+            ]
+          },
+          "1-2": {
+            "gesture": "tap",
+            "items": [
+              "it-floats",
+              "it-sinks"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "image": "art/hideseek.webp",
+      "text": "Hide and seek · played as S07 Follow the clues\nPip is hiding — look for what gives Pip away.",
+      "challenge": {
+        "mechanicId": "S07",
+        "instruction": "Ten... nine... coming, ready or not! Tap a clue that shows where Pip hides.",
+        "setupLine": "Look closely at clues in the scene (tracks, crumbs, feathers) to work out what happened; more than one clue can be useful.",
+        "parentPrompt": "Together: look closely at clues in the scene (tracks, crumbs, feathers) to work out what happened; more than one clue can be useful.",
+        "hints": [
+          "Ten... nine... coming, ready or not! Tap a clue that shows where Pip hides."
+        ],
+        "successLine": "Just what the story needed.",
+        "items": [
+          {
+            "id": "wiggly-leaf",
+            "label": "the wiggling bush",
+            "hotspot": {
+              "position": {
+                "x": 0.28,
+                "y": 0.4
+              },
+              "size": {
+                "width": 0.11,
+                "height": 0.16
+              }
+            },
+            "outcome": {
+              "successLine": "That bush is giggling and wiggling... someone is behind it!"
+            }
+          },
+          {
+            "id": "poking-tail",
+            "label": "a tail poking out",
+            "hotspot": {
+              "position": {
+                "x": 0.445,
+                "y": 0.4
+              },
+              "size": {
+                "width": 0.11,
+                "height": 0.16
+              }
+            },
+            "outcome": {
+              "successLine": "A fluffy tail, poking out from the pot. Found you, Pip!"
+            }
+          },
+          {
+            "id": "little-tracks",
+            "label": "little footprints",
+            "hotspot": {
+              "position": {
+                "x": 0.61,
+                "y": 0.4
+              },
+              "size": {
+                "width": 0.11,
+                "height": 0.16
+              }
+            },
+            "outcome": {
+              "successLine": "Tiny footprints, running towards the washing line..."
+            }
+          }
+        ],
+        "target": "",
+        "byAge": {
+          "2-4": {
+            "gesture": "tap",
+            "items": [
+              "wiggly-leaf",
+              "poking-tail",
+              "little-tracks"
+            ]
+          },
+          "4+": {
+            "gesture": "tap",
+            "items": [
+              "wiggly-leaf",
+              "poking-tail",
+              "little-tracks"
+            ]
+          },
+          "1-2": {
+            "gesture": "tap",
+            "items": [
+              "wiggly-leaf",
+              "poking-tail"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "image": "art/parcel.webp",
+      "text": "Pass the parcel · played as E05 Take turns together\nThe music stops — unwrap only on your turn.",
+      "challenge": {
+        "mechanicId": "E05",
+        "instruction": "The music stops — it is YOUR turn! Tap your parcel, the one with the golden ribbon.",
+        "setupLine": "The child and a character take turns placing or doing something together until the job is done.",
+        "parentPrompt": "Together: the child and a character take turns placing or doing something together until the job is done.",
+        "hints": [
+          "The music stops — it is YOUR turn! Tap your parcel, the one with the golden ribbon."
+        ],
+        "successLine": "One layer off! Inside... another layer. Pass it on — “my turn next!” says Juni.",
+        "items": [
+          {
+            "id": "junis-parcel",
+            "label": "Juni's parcel",
+            "hotspot": {
+              "position": {
+                "x": 0.28,
+                "y": 0.4
+              },
+              "size": {
+                "width": 0.11,
+                "height": 0.16
+              }
+            },
+            "outcome": {
+              "successLine": "That one is Juni's to unwrap. Yours has the golden ribbon."
+            }
+          },
+          {
+            "id": "your-parcel",
+            "label": "your parcel, golden ribbon",
+            "hotspot": {
+              "position": {
+                "x": 0.39,
+                "y": 0.4
+              },
+              "size": {
+                "width": 0.11,
+                "height": 0.16
+              }
+            }
+          },
+          {
+            "id": "pips-parcel",
+            "label": "Pip's parcel",
+            "hotspot": {
+              "position": {
+                "x": 0.5,
+                "y": 0.4
+              },
+              "size": {
+                "width": 0.11,
+                "height": 0.16
+              }
+            }
+          },
+          {
+            "id": "nibs-parcel",
+            "label": "Nib's parcel",
+            "hotspot": {
+              "position": {
+                "x": 0.61,
+                "y": 0.4
+              },
+              "size": {
+                "width": 0.11,
+                "height": 0.16
+              }
+            }
+          }
+        ],
+        "target": "your-parcel",
+        "byAge": {
+          "2-4": {
+            "gesture": "tap",
+            "items": [
+              "junis-parcel",
+              "your-parcel",
+              "pips-parcel",
+              "nibs-parcel"
+            ]
+          },
+          "4+": {
+            "gesture": "tap",
+            "items": [
+              "junis-parcel",
+              "your-parcel",
+              "pips-parcel",
+              "nibs-parcel"
+            ]
+          },
+          "1-2": {
+            "gesture": "tap",
+            "items": [
+              "your-parcel",
+              "junis-parcel"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "image": "art/feelings.webp",
+      "text": "Feelings faces · played as E01 How might they feel?\nEvery face card is a fine answer — talk about why.",
+      "challenge": {
+        "mechanicId": "E01",
+        "instruction": "The parcel game is over and Pip did not get a turn. How might Pip feel?",
+        "setupLine": "Notice how a character might feel from their face and body; any reasonable feeling is welcome and the story responds.",
+        "parentPrompt": "Together: notice how a character might feel from their face and body; any reasonable feeling is welcome and the story responds.",
+        "hints": [
+          "The parcel game is over and Pip did not get a turn. How might Pip feel?"
+        ],
+        "successLine": "Just what the story needed.",
+        "items": [
+          {
+            "id": "sad",
+            "label": "a bit sad",
+            "image": "art/feelings-sad.webp",
+            "outcome": {
+              "successLine": "Missing a turn can feel sad. A hug helps — and a turn next time."
+            }
+          },
+          {
+            "id": "cross",
+            "label": "a bit cross",
+            "image": "art/feelings-cross.webp",
+            "outcome": {
+              "successLine": "A cross, stampy feeling. Naming it already makes it smaller."
+            }
+          },
+          {
+            "id": "okay",
+            "label": "okay about it",
+            "image": "art/feelings-okay.webp",
+            "outcome": {
+              "successLine": "Maybe Pip is okay — watching friends can be fun too!"
+            }
+          }
+        ],
+        "target": "",
+        "byAge": {
+          "2-4": {
+            "gesture": "tap",
+            "items": [
+              "sad",
+              "cross",
+              "okay"
+            ]
+          },
+          "4+": {
+            "gesture": "tap",
+            "items": [
+              "sad",
+              "cross",
+              "okay"
+            ]
+          },
+          "1-2": {
+            "gesture": "tap",
+            "items": [
+              "sad",
+              "cross"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "image": "art/patacake.webp",
+      "text": "Pat-a-cake band · played as U09 Make your own rhythm\nLay out claps and taps any way you like, then clap it back.",
+      "challenge": {
+        "mechanicId": "U09",
+        "instruction": "Pat-a-cake, pat-a-cake! Lay out your own clapping pattern — any way you like.",
+        "setupLine": "Compose a short rhythm by placing beat cards in slots; the characters play it back.",
+        "parentPrompt": "Together: compose a short rhythm by placing beat cards in slots; the characters play it back.",
+        "hints": [
+          "Pat-a-cake, pat-a-cake! Lay out your own clapping pattern — any way you like."
+        ],
+        "successLine": "The whole band claps your pattern back. Again — a tiny bit faster?",
+        "items": [
+          {
+            "id": "clap",
+            "label": "clap — one big clap",
+            "image": "art/patacake-clap.webp",
+            "hotspot": {
+              "position": {
+                "x": 0.28,
+                "y": 0.4
+              },
+              "size": {
+                "width": 0.11,
+                "height": 0.16
+              }
+            }
+          },
+          {
+            "id": "tap-tap",
+            "label": "ti-ti — two little taps",
+            "image": "art/patacake-tap-tap.webp",
+            "hotspot": {
+              "position": {
+                "x": 0.39,
+                "y": 0.4
+              },
+              "size": {
+                "width": 0.11,
+                "height": 0.16
+              }
+            }
+          },
+          {
+            "id": "shh",
+            "label": "shh — hands still",
+            "image": "art/patacake-shh.webp",
+            "hotspot": {
+              "position": {
+                "x": 0.5,
+                "y": 0.4
+              },
+              "size": {
+                "width": 0.11,
+                "height": 0.16
+              }
+            }
+          },
+          {
+            "id": "ting",
+            "label": "ting — the little bell",
+            "image": "art/patacake-ting.webp",
+            "hotspot": {
+              "position": {
+                "x": 0.61,
+                "y": 0.4
+              },
+              "size": {
+                "width": 0.11,
+                "height": 0.16
+              }
+            }
+          }
+        ],
+        "target": "",
+        "byAge": {
+          "1-2": {
+            "gesture": "tap",
+            "items": [
+              "clap"
+            ]
+          },
+          "2-4": {
+            "gesture": "tap-place",
+            "items": [
+              "clap",
+              "tap-tap",
+              "shh",
+              "ting"
+            ]
+          },
+          "4+": {
+            "gesture": "tap-place",
+            "items": [
+              "clap",
+              "tap-tap",
+              "shh",
+              "ting"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

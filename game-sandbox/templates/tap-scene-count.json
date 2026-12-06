@@ -1,0 +1,75 @@
+{
+  "id": "my-count-concept",
+  "title": "Count every one",
+  "category": "learning",
+  "pages": [
+    {
+      "image": "art/before.webp",
+      "text": "The page before the game sets the scene."
+    },
+    {
+      "image": "art/game.webp",
+      "text": "The narration for the game page.",
+      "challenge": {
+        "mechanicId": "M01",
+        "skillId": "math.count-to-3",
+        "instruction": "Tap each one",
+        "setupLine": "What the host says before the first tap.",
+        "parentPrompt": "A question the grown-up can ask.",
+        "hints": [
+          "First gentle nudge.",
+          "Second, more direct nudge."
+        ],
+        "advanceOnComplete": true,
+        "items": [
+          {
+            "id": "spot-1",
+            "label": "first",
+            "hotspot": {
+              "position": {
+                "x": 0.3,
+                "y": 0.4
+              },
+              "size": {
+                "width": 0.1,
+                "height": 0.1
+              }
+            }
+          },
+          {
+            "id": "spot-2",
+            "label": "second",
+            "hotspot": {
+              "position": {
+                "x": 0.5,
+                "y": 0.4
+              },
+              "size": {
+                "width": 0.1,
+                "height": 0.1
+              }
+            }
+          },
+          {
+            "id": "spot-3",
+            "label": "third",
+            "hotspot": {
+              "position": {
+                "x": 0.7,
+                "y": 0.4
+              },
+              "size": {
+                "width": 0.1,
+                "height": 0.1
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "image": "art/after.webp",
+      "text": "The page the finished game turns to."
+    }
+  ]
+}

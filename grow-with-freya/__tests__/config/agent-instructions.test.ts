@@ -16,7 +16,7 @@ const exists = (rel: string) => fs.existsSync(path.join(ROOT, rel));
 const sha256 = (rel: string) => createHash('sha256').update(fs.readFileSync(path.join(ROOT, rel))).digest('hex');
 const listDirs = (rel: string) => fs.readdirSync(path.join(ROOT, rel), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort();
 
-const SCOPED_AGENTS = ['func-tests', 'gateway-service', 'grow-with-freya', 'nft', 'scripts', 'security', 'website'].map((dir) => `${dir}/AGENTS.md`);
+const SCOPED_AGENTS = ['func-tests', 'game-sandbox', 'gateway-service', 'grow-with-freya', 'nft', 'scripts', 'security', 'website'].map((dir) => `${dir}/AGENTS.md`);
 const CORE_SKILLS = ['fv-debug', 'fv-feature', 'fv-init', 'fv-release', 'fv-remediate', 'fv-review', 'fv-tests'];
 const SKILL_LEAVES = ['SKILL.md', 'references/boundaries.md', 'references/evidence.md'];
 const RISK_GUIDES = ['fv-authz-review', 'fv-child-privacy', 'fv-security-audit'];

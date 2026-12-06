@@ -1,0 +1,174 @@
+{
+  "id": "pips-tea",
+  "title": "Pip's Tea by the Stream",
+  "category": "learning",
+  "pages": [
+    {
+      "image": "art/scene-1.webp",
+      "text": "Pip carries the tea basket down to the stream.\nThe sky is turning its evening blue."
+    },
+    {
+      "image": "art/scene-2.webp",
+      "text": "Everything is laid out on the cloth.\nNow, where is that teapot?",
+      "challenge": {
+        "mechanicId": "L06",
+        "skillId": "lang.vocabulary-picture",
+        "target": "teapot",
+        "copy": {
+          "title": {
+            "1-2": { "en": "Where is the teapot?" },
+            "2-4": { "en": "Tap the teapot" },
+            "4-6": { "en": "Find the teapot" }
+          },
+          "setupLine": {
+            "1-2": { "en": "Pip is looking for the teapot." },
+            "2-4": { "en": "Everything is out on the cloth. Pip needs the teapot first." },
+            "4-6": { "en": "Tea first, says Pip. But which of these is the teapot?" }
+          },
+          "instruction": {
+            "1-2": { "en": "Where is the teapot?" },
+            "2-4": { "en": "Tap the teapot." },
+            "4-6": { "en": "Pip wants to pour the tea. Which picture shows the teapot?" }
+          },
+          "successLine": {
+            "1-2": { "en": "Yes! The teapot." },
+            "2-4": { "en": "That's the teapot! Pip pours the tea." },
+            "4-6": { "en": "That's it — the teapot, with its spout and lid. Pip pours the tea." }
+          },
+          "onSkip": "Pip and a friend found the teapot together, and the tea was poured.",
+          "parentPrompt": {
+            "1-2": { "en": "Say 'teapot' together and point to it in the big picture." },
+            "2-4": { "en": "Ask: what do we pour from the teapot?" },
+            "4-6": { "en": "Ask how they knew — what does a teapot have that a cup doesn't?" }
+          },
+          "hints": [
+            "A teapot has a spout for pouring.",
+            "It is bigger than the cup."
+          ]
+        },
+        "items": [
+          {
+            "id": "teapot",
+            "label": "the teapot",
+            "image": "art/card-teapot.webp",
+            "outcome": {
+              "successLine": "Pip lifts the teapot and pours. Steam curls up into the night air.",
+              "tips": ["Find your own teapot at home at tea time and say its name."]
+            }
+          },
+          {
+            "id": "cup",
+            "label": "the cup",
+            "image": "art/card-cup.webp",
+            "outcome": {
+              "successLine": "That's the cup — the tea goes into it. The teapot is the big one with the spout."
+            }
+          },
+          {
+            "id": "jar",
+            "label": "the jam jar",
+            "image": "art/card-jar.webp",
+            "outcome": {
+              "successLine": "That's the jam jar for the toast. The teapot is the big one with the spout."
+            }
+          }
+        ],
+        "byAge": {
+          "1-2": { "items": ["teapot", "cup"] }
+        }
+      }
+    },
+    {
+      "image": "art/scene-3.webp",
+      "text": "Pip baked acorn cakes this morning.\nHow many are on the plate?",
+      "challenge": {
+        "mechanicId": "M01",
+        "skillId": "math.count-to-3",
+        "advanceOnComplete": true,
+        "copy": {
+          "title": {
+            "1-2": { "en": "Touch the cakes" },
+            "2-4": { "en": "Count the cakes" },
+            "4-6": { "en": "How many cakes?" }
+          },
+          "setupLine": {
+            "1-2": { "en": "Look — cakes!" },
+            "2-4": { "en": "Pip baked acorn cakes this morning." },
+            "4-6": { "en": "Pip baked acorn cakes this morning, one for each friend." }
+          },
+          "instruction": {
+            "1-2": { "en": "Touch each cake." },
+            "2-4": { "en": "Tap each cake as you count. One, two, three!" },
+            "4-6": { "en": "How many acorn cakes did Pip bake? Tap each one as you count." }
+          },
+          "successLine": {
+            "1-2": { "en": "Three cakes!" },
+            "2-4": { "en": "Three! Three acorn cakes." },
+            "4-6": { "en": "Three cakes — one, two, three. Just enough for everyone." }
+          },
+          "onSkip": "Pip counted the cakes with a friend: one, two, three.",
+          "parentPrompt": {
+            "1-2": { "en": "Count the cakes out loud together, touching each one." },
+            "2-4": { "en": "Count the cakes together — one touch for each cake." },
+            "4-6": { "en": "Ask: if one cake gets eaten, how many will be left?" }
+          },
+          "hints": [
+            "Touch each cake just once.",
+            "Say the number as you tap."
+          ]
+        },
+        "items": [
+          {
+            "id": "first-cake",
+            "label": "first cake",
+            "hotspot": {
+              "position": { "x": 0.235, "y": 0.605 },
+              "size": { "width": 0.13, "height": 0.16 }
+            },
+            "outcome": {
+              "stateAfter": {
+                "image": "art/cake-lit.webp",
+                "position": { "x": 0.2223, "y": 0.5818 },
+                "size": { "width": 0.1554, "height": 0.2072 }
+              }
+            }
+          },
+          {
+            "id": "second-cake",
+            "label": "second cake",
+            "hotspot": {
+              "position": { "x": 0.385, "y": 0.645 },
+              "size": { "width": 0.13, "height": 0.16 }
+            },
+            "outcome": {
+              "stateAfter": {
+                "image": "art/cake-lit.webp",
+                "position": { "x": 0.3723, "y": 0.6218 },
+                "size": { "width": 0.1554, "height": 0.2072 }
+              }
+            }
+          },
+          {
+            "id": "third-cake",
+            "label": "third cake",
+            "hotspot": {
+              "position": { "x": 0.535, "y": 0.605 },
+              "size": { "width": 0.13, "height": 0.16 }
+            },
+            "outcome": {
+              "stateAfter": {
+                "image": "art/cake-lit.webp",
+                "position": { "x": 0.5223, "y": 0.5818 },
+                "size": { "width": 0.1554, "height": 0.2072 }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "image": "art/scene-4.webp",
+      "text": "Tea is poured, cakes are shared.\nThe first star comes out to watch."
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "id": "seq-sprout",
+  "title": "The Little Sprout",
+  "category": "learning",
+  "pages": [
+    { "image": "art/before.webp", "text": "A seed slept in the warm dark soil.\nRain came, and then a flower." },
+    {
+      "image": "art/game.webp",
+      "text": "How did the flower come to be?\nLet's remember it together, in order.",
+      "challenge": {
+        "mechanicId": "L04",
+        "skillId": "lang.retell-order",
+        "instruction": "What happened first? Put the story back in order",
+        "setupLine": "First, the seed was tucked into the soil.",
+        "parentPrompt": "Ask: what happened first? And then what?",
+        "hints": ["What happened before everything else?", "The seed's picture goes under number 1."],
+        "target": "seed-planted",
+        "items": [
+          {
+            "id": "seed-planted",
+            "label": "the seed is planted",
+            "image": "art/card-first.webp",
+            "hotspot": { "position": { "x": 0.3, "y": 0.42 }, "size": { "width": 0.11, "height": 0.14 } },
+            "outcome": { "stateAfter": { "image": "art/placed-first.webp", "position": { "x": 0.3, "y": 0.42 }, "size": { "width": 0.11, "height": 0.14 } } }
+          },
+          {
+            "id": "rain-falls",
+            "label": "the rain waters it",
+            "image": "art/card-second.webp",
+            "hotspot": { "position": { "x": 0.455, "y": 0.42 }, "size": { "width": 0.11, "height": 0.14 } },
+            "outcome": { "stateAfter": { "image": "art/placed-second.webp", "position": { "x": 0.455, "y": 0.42 }, "size": { "width": 0.11, "height": 0.14 } } }
+          },
+          {
+            "id": "flower-opens",
+            "label": "the flower opens",
+            "image": "art/card-third.webp",
+            "hotspot": { "position": { "x": 0.61, "y": 0.42 }, "size": { "width": 0.11, "height": 0.14 } },
+            "outcome": { "stateAfter": { "image": "art/placed-third.webp", "position": { "x": 0.61, "y": 0.42 }, "size": { "width": 0.11, "height": 0.14 } } }
+          }
+        ],
+        "byAge": {
+          "1-2": { "gesture": "tap", "items": ["seed-planted"] },
+          "2-4": { "gesture": "tap-place", "items": ["seed-planted", "rain-falls", "flower-opens"] },
+          "4+": { "gesture": "tap-place", "items": ["seed-planted", "rain-falls", "flower-opens"] }
+        }
+      }
+    },
+    { "image": "art/after.webp", "text": "Seed, rain, flower.\nThat is how the garden remembers it too." }
+  ]
+}
