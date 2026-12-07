@@ -8,15 +8,23 @@ const { test } = require('node:test');
 
 const { packProblems } = require('./pack-check');
 
-const PACKS_DIR = path.join(__dirname, '..', 'concepts', 'popular-games', 'packs');
-const PACK_DIR = path.join(PACKS_DIR, 'five-little-ducks');
+const CONCEPTS_DIR = path.join(__dirname, '..', 'concepts');
+const PACK_DIR = path.join(CONCEPTS_DIR, 'popular-games', 'packs', 'five-little-ducks');
 const manifest = () => JSON.parse(fs.readFileSync(path.join(PACK_DIR, 'pack.json'), 'utf8'));
 
-for (const name of fs.readdirSync(PACKS_DIR).sort()) {
-  test(`the ${name} pack is clean`, () => {
-    const dir = path.join(PACKS_DIR, name);
-    assert.deepStrictEqual(packProblems(JSON.parse(fs.readFileSync(path.join(dir, 'pack.json'), 'utf8')), dir), []);
-  });
+for (const concept of fs.readdirSync(CONCEPTS_DIR).sort()) {
+  const packsDir = path.join(CONCEPTS_DIR, concept, 'packs');
+  if (!fs.existsSync(packsDir)) continue;
+  const names = fs.readdirSync(packsDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort();
+  for (const name of names) {
+    test(`the ${concept}/${name} pack is clean`, () => {
+      const dir = path.join(packsDir, name);
+      assert.deepStrictEqual(packProblems(JSON.parse(fs.readFileSync(path.join(dir, 'pack.json'), 'utf8')), dir), []);
+    });
+  }
 }
 
 test('a missing file on disk is named', () => {

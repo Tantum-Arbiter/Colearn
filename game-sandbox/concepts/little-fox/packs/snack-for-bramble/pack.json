@@ -1,0 +1,715 @@
+{
+  "id": "snack-for-bramble-r2",
+  "version": 2,
+  "checksum": "dev",
+  "engine": "place",
+  "world": "the-babbling-brook",
+  "minAppVersion": "1.0.0",
+  "cover": "art/cover.webp",
+  "art": {
+    "tablet": {
+      "width": 1448,
+      "height": 1086,
+      "layers": [
+        {
+          "id": "scene",
+          "file": "art/tablet/scene.webp",
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 1448,
+            "h": 1086
+          },
+          "z": 0
+        },
+        {
+          "id": "finn-idle",
+          "file": "art/tablet/finn-idle.webp",
+          "frame": {
+            "x": 10,
+            "y": 660,
+            "w": 477,
+            "h": 360
+          },
+          "z": 5
+        },
+        {
+          "id": "finn-cheer",
+          "file": "art/tablet/finn-cheer.webp",
+          "frame": {
+            "x": 10,
+            "y": 650,
+            "w": 409,
+            "h": 370
+          },
+          "z": 5
+        },
+        {
+          "id": "bramble-ball",
+          "file": "art/tablet/bramble-ball.webp",
+          "frame": {
+            "x": 1130,
+            "y": 570,
+            "w": 164,
+            "h": 150
+          },
+          "z": 5
+        },
+        {
+          "id": "bramble-peek",
+          "file": "art/tablet/bramble-peek.webp",
+          "frame": {
+            "x": 1130,
+            "y": 550,
+            "w": 185,
+            "h": 170
+          },
+          "z": 5
+        },
+        {
+          "id": "bramble-happy",
+          "file": "art/tablet/bramble-happy.webp",
+          "frame": {
+            "x": 1130,
+            "y": 480,
+            "w": 213,
+            "h": 240
+          },
+          "z": 5
+        },
+        {
+          "id": "berry",
+          "file": "art/tablet/berry.webp",
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 119,
+            "h": 110
+          },
+          "z": 6
+        },
+        {
+          "id": "daisy",
+          "file": "art/tablet/daisy.webp",
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 305,
+            "h": 205
+          },
+          "z": 6
+        },
+        {
+          "id": "clover",
+          "file": "art/tablet/clover.webp",
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 106,
+            "h": 122
+          },
+          "z": 6
+        }
+      ],
+      "starts": {
+        "berry-1": {
+          "x": 1180,
+          "y": 740,
+          "w": 119,
+          "h": 110
+        },
+        "berry-2": {
+          "x": 660,
+          "y": 540,
+          "w": 119,
+          "h": 110
+        },
+        "berry-3": {
+          "x": 1250,
+          "y": 905,
+          "w": 119,
+          "h": 110
+        },
+        "daisy-1": {
+          "x": 300,
+          "y": 445,
+          "w": 305,
+          "h": 205
+        },
+        "daisy-2": {
+          "x": 680,
+          "y": 870,
+          "w": 305,
+          "h": 205
+        },
+        "clover-1": {
+          "x": 545,
+          "y": 895,
+          "w": 106,
+          "h": 122
+        },
+        "clover-2": {
+          "x": 1040,
+          "y": 935,
+          "w": 106,
+          "h": 122
+        }
+      },
+      "zones": {
+        "slate": {
+          "x": 460,
+          "y": 650,
+          "w": 480,
+          "h": 160
+        }
+      }
+    },
+    "phone": {
+      "width": 1086,
+      "height": 1448,
+      "layers": [
+        {
+          "id": "scene",
+          "file": "art/phone/scene.webp",
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 1086,
+            "h": 1448
+          },
+          "z": 0
+        },
+        {
+          "id": "finn-idle",
+          "file": "art/phone/finn-idle.webp",
+          "frame": {
+            "x": 30,
+            "y": 905,
+            "w": 438,
+            "h": 330
+          },
+          "z": 5
+        },
+        {
+          "id": "finn-cheer",
+          "file": "art/phone/finn-cheer.webp",
+          "frame": {
+            "x": 30,
+            "y": 895,
+            "w": 375,
+            "h": 340
+          },
+          "z": 5
+        },
+        {
+          "id": "bramble-ball",
+          "file": "art/phone/bramble-ball.webp",
+          "frame": {
+            "x": 820,
+            "y": 785,
+            "w": 153,
+            "h": 140
+          },
+          "z": 5
+        },
+        {
+          "id": "bramble-peek",
+          "file": "art/phone/bramble-peek.webp",
+          "frame": {
+            "x": 820,
+            "y": 767,
+            "w": 172,
+            "h": 158
+          },
+          "z": 5
+        },
+        {
+          "id": "bramble-happy",
+          "file": "art/phone/bramble-happy.webp",
+          "frame": {
+            "x": 820,
+            "y": 705,
+            "w": 195,
+            "h": 220
+          },
+          "z": 5
+        },
+        {
+          "id": "berry",
+          "file": "art/phone/berry.webp",
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 128,
+            "h": 118
+          },
+          "z": 6
+        },
+        {
+          "id": "daisy",
+          "file": "art/phone/daisy.webp",
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 319,
+            "h": 215
+          },
+          "z": 6
+        },
+        {
+          "id": "clover",
+          "file": "art/phone/clover.webp",
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 113,
+            "h": 130
+          },
+          "z": 6
+        }
+      ],
+      "starts": {
+        "berry-1": {
+          "x": 945,
+          "y": 1045,
+          "w": 128,
+          "h": 118
+        },
+        "berry-2": {
+          "x": 60,
+          "y": 1175,
+          "w": 128,
+          "h": 118
+        },
+        "berry-3": {
+          "x": 950,
+          "y": 1250,
+          "w": 128,
+          "h": 118
+        },
+        "daisy-1": {
+          "x": 520,
+          "y": 1000,
+          "w": 319,
+          "h": 215
+        },
+        "daisy-2": {
+          "x": 200,
+          "y": 1140,
+          "w": 319,
+          "h": 215
+        },
+        "clover-1": {
+          "x": 580,
+          "y": 1270,
+          "w": 113,
+          "h": 130
+        },
+        "clover-2": {
+          "x": 720,
+          "y": 1300,
+          "w": 113,
+          "h": 130
+        }
+      },
+      "zones": {
+        "slate": {
+          "x": 300,
+          "y": 760,
+          "w": 420,
+          "h": 150
+        }
+      }
+    }
+  },
+  "host": {
+    "objectId": "finn",
+    "reactions": {
+      "hum": {
+        "move": "bob",
+        "ms": 480,
+        "sound": "hum"
+      },
+      "laid": {
+        "move": "nod",
+        "ms": 460,
+        "sound": "chime"
+      },
+      "wonder": {
+        "move": "turn",
+        "ms": 520,
+        "sound": "bloop"
+      },
+      "cheer": {
+        "move": "cheer",
+        "ms": 900,
+        "sound": "chime"
+      }
+    }
+  },
+  "objects": [
+    {
+      "id": "finn",
+      "labelKey": "Finn the fox",
+      "layerByState": {
+        "idle": "finn-idle",
+        "cheer": "finn-cheer"
+      },
+      "initial": "idle"
+    },
+    {
+      "id": "bramble",
+      "labelKey": "Bramble the hedgehog",
+      "layerByState": {
+        "ball": "bramble-ball",
+        "peek": "bramble-peek",
+        "happy": "bramble-happy"
+      },
+      "initial": "ball"
+    },
+    {
+      "id": "berry-1",
+      "kind": "berry",
+      "labelKey": "A juicy blackberry",
+      "layerByState": {
+        "waiting": "berry"
+      },
+      "initial": "waiting",
+      "placeable": {
+        "zones": [
+          "slate"
+        ]
+      }
+    },
+    {
+      "id": "berry-2",
+      "kind": "berry",
+      "labelKey": "A juicy blackberry",
+      "layerByState": {
+        "waiting": "berry"
+      },
+      "initial": "waiting",
+      "placeable": {
+        "zones": [
+          "slate"
+        ]
+      }
+    },
+    {
+      "id": "berry-3",
+      "kind": "berry",
+      "labelKey": "A juicy blackberry",
+      "layerByState": {
+        "waiting": "berry"
+      },
+      "initial": "waiting",
+      "placeable": {
+        "zones": [
+          "slate"
+        ]
+      }
+    },
+    {
+      "id": "daisy-1",
+      "kind": "daisy",
+      "labelKey": "A white daisy",
+      "layerByState": {
+        "waiting": "daisy"
+      },
+      "initial": "waiting",
+      "placeable": {
+        "zones": [
+          "slate"
+        ]
+      }
+    },
+    {
+      "id": "daisy-2",
+      "kind": "daisy",
+      "labelKey": "A white daisy",
+      "layerByState": {
+        "waiting": "daisy"
+      },
+      "initial": "waiting",
+      "placeable": {
+        "zones": [
+          "slate"
+        ]
+      }
+    },
+    {
+      "id": "clover-1",
+      "kind": "clover",
+      "labelKey": "A green clover",
+      "layerByState": {
+        "waiting": "clover"
+      },
+      "initial": "waiting",
+      "placeable": {
+        "zones": [
+          "slate"
+        ]
+      }
+    },
+    {
+      "id": "clover-2",
+      "kind": "clover",
+      "labelKey": "A green clover",
+      "layerByState": {
+        "waiting": "clover"
+      },
+      "initial": "waiting",
+      "placeable": {
+        "zones": [
+          "slate"
+        ]
+      }
+    }
+  ],
+  "zones": [
+    {
+      "id": "slate",
+      "labelKey": "The slate rock",
+      "accepts": [
+        "berry",
+        "daisy",
+        "clover"
+      ],
+      "capacity": 7
+    }
+  ],
+  "rules": [
+    {
+      "when": {
+        "tap": "finn"
+      },
+      "then": [
+        {
+          "react": "hum"
+        }
+      ]
+    },
+    {
+      "when": {
+        "hold": "finn",
+        "ms": 500
+      },
+      "then": [
+        {
+          "react": "cheer"
+        }
+      ]
+    },
+    {
+      "when": {
+        "tap": "bramble"
+      },
+      "then": [
+        {
+          "play": "bloop"
+        }
+      ]
+    },
+    {
+      "when": {
+        "dropInto": {
+          "zone": "slate"
+        }
+      },
+      "then": [
+        {
+          "play": "pop"
+        }
+      ]
+    },
+    {
+      "when": {
+        "refused": true
+      },
+      "then": [
+        {
+          "react": "wonder"
+        }
+      ]
+    },
+    {
+      "when": {
+        "countEquals": {
+          "zone": "slate",
+          "value": 1
+        }
+      },
+      "then": [
+        {
+          "set": "bramble",
+          "state": "peek"
+        }
+      ]
+    },
+    {
+      "when": {
+        "countEquals": {
+          "zone": "slate",
+          "value": 3
+        }
+      },
+      "then": [
+        {
+          "set": "bramble",
+          "state": "happy"
+        }
+      ]
+    }
+  ],
+  "missions": [
+    {
+      "id": "a-gentle-snack",
+      "titleKey": "A Snack for Bramble",
+      "aimKey": "Lay woodland treats on the slate, and shy Bramble will uncurl to join the picnic.",
+      "promptKey": "Bramble is hiding in her prickles. What would coax her out?",
+      "grownUpKey": "Name each treat together as your child places it. The game is the book's own lesson: gentle patience, not grabbing \u2014 Bramble comes out when the slate looks friendly.",
+      "byAge": {
+        "1-2": {
+          "gesture": "tap",
+          "stages": [
+            {
+              "goal": {
+                "berry": 1
+              },
+              "promptKey": "Pop a blackberry on the slate for Bramble!"
+            },
+            {
+              "goal": {
+                "berry": 2
+              },
+              "promptKey": "She's peeking! One more berry!"
+            }
+          ]
+        },
+        "2-4": {
+          "gesture": "tap",
+          "stages": [
+            {
+              "goal": {
+                "berry": 1
+              },
+              "promptKey": "Bramble is hiding in her prickles. Put a juicy blackberry on the slate!"
+            },
+            {
+              "goal": {
+                "berry": 1,
+                "daisy": 1
+              },
+              "promptKey": "She peeked! Now a white daisy, laid down gently."
+            },
+            {
+              "goal": {
+                "berry": 2,
+                "daisy": 1
+              },
+              "promptKey": "Another blackberry \u2014 make it two!"
+            },
+            {
+              "goal": {
+                "berry": 2,
+                "daisy": 1,
+                "clover": 1
+              },
+              "promptKey": "And a lucky green clover to nibble."
+            }
+          ]
+        },
+        "4+": {
+          "gesture": "tap",
+          "stages": [
+            {
+              "goal": {
+                "berry": 1
+              },
+              "promptKey": "Bramble is curled up shy. Find something juicy, purple and sweet for the slate\u2026"
+            },
+            {
+              "goal": {
+                "berry": 1,
+                "daisy": 2
+              },
+              "promptKey": "She's peeking! Now flowers white as snow \u2014 can you find TWO daisies?"
+            },
+            {
+              "goal": {
+                "berry": 1,
+                "daisy": 2,
+                "clover": 2
+              },
+              "promptKey": "Lovely! Next, lucky leaves of green \u2014 TWO clovers."
+            },
+            {
+              "goal": {
+                "berry": 3,
+                "daisy": 2,
+                "clover": 2
+              },
+              "promptKey": "A feast! Make it THREE blackberries \u2014 count them as you go!"
+            }
+          ]
+        }
+      },
+      "rules": [
+        {
+          "when": {
+            "stageMet": true
+          },
+          "then": [
+            {
+              "react": "laid"
+            }
+          ]
+        },
+        {
+          "when": {
+            "missionMet": true
+          },
+          "then": [
+            {
+              "set": "bramble",
+              "state": "happy"
+            },
+            {
+              "set": "finn",
+              "state": "cheer"
+            },
+            {
+              "play": "tada"
+            },
+            {
+              "react": "cheer"
+            },
+            {
+              "complete": true
+            }
+          ]
+        }
+      ],
+      "bridgeActivityId": "counting",
+      "minutes": 4
+    }
+  ],
+  "sounds": {
+    "pop": {
+      "file": "sounds/pop.m4a"
+    },
+    "bloop": {
+      "file": "sounds/bloop.m4a"
+    },
+    "hum": {
+      "file": "sounds/hum.m4a"
+    },
+    "chime": {
+      "file": "sounds/chime.m4a"
+    },
+    "tada": {
+      "file": "sounds/tada.m4a"
+    }
+  },
+  "keys": {}
+}
