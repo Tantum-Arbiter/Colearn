@@ -55,6 +55,18 @@ export interface E2eState {
 /** The gateways a development build may talk to while it also answers seed links; the same shape app.config.js enforces for E2E builds. */
 const LOCAL_GATEWAY = /^http:\/\/(localhost|127\.0\.0\.1|10\.0\.2\.2)(:\d+)?\/?$/;
 
+export interface SandboxBoot {
+  url: string;
+  page: number;
+}
+
+/** A sandbox url set at Metro start (EXPO_PUBLIC_SANDBOX) boots the app straight into the storybook workbench. */
+export function sandboxBootRequest(allowed: boolean, url: string | undefined, page?: string): SandboxBoot | null {
+  if (!allowed || typeof url !== 'string' || !/^https?:\/\//i.test(url)) return null;
+  const wanted = Number(page);
+  return { url: url.replace(/\/+$/, ''), page: Number.isInteger(wanted) && wanted >= 1 ? wanted : 1 };
+}
+
 /**
  * A seed link can sign a device in, wipe it or reshape its child record, so it is answered only
  * where that cannot reach a real family: a build made for testing (which app.config.js keeps on

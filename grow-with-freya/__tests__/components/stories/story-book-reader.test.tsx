@@ -1244,6 +1244,35 @@ describe('StoryBookReader: a learning challenge page', () => {
     view.unmount();
   });
 
+  it('openChallengeOnStart opens the game on the page the book starts on, without pressing next', () => {
+    const view = render(<StoryBookReader story={storyWithChallenge} onExit={jest.fn()} skipCoverPage skipInitialFadeIn openChallengeOnStart />);
+
+    expect(has(view, 'learning-challenge-host')).toBe(true);
+    view.unmount();
+  });
+
+  it('openChallengeOnStart on a page with no game opens nothing', () => {
+    const view = render(<StoryBookReader story={storyWithChallenge} onExit={jest.fn()} skipCoverPage skipInitialFadeIn startPageIndex={2} openChallengeOnStart />);
+
+    expect(has(view, 'learning-challenge-host')).toBe(false);
+    expect(narration(view)).toContain('The end.');
+    view.unmount();
+  });
+
+  it('onPageChange tells the page in view when the book opens and as each page turns', async () => {
+    const plain = { ...storyWithChallenge, pages: storyWithChallenge.pages!.map((page, i) => (i === 1 ? { ...page, learningChallenge: { ...page.learningChallenge!, family: 'trace_draw' as const } } : page)) };
+    const onPageChange = jest.fn();
+
+    const view = render(<StoryBookReader story={plain} onExit={jest.fn()} skipCoverPage skipInitialFadeIn onPageChange={onPageChange} />);
+    expect(onPageChange.mock.calls).toEqual([[1]]);
+    readOn(view);
+    act(() => press(view, 'right-touch-area'));
+    await act(async () => { jest.advanceTimersByTime(3000); });
+
+    expect(onPageChange.mock.calls).toEqual([[1], [2]]);
+    view.unmount();
+  });
+
   it('the challenge opens over the page and the text box slides away, out of reach and out of the screen reader', () => {
     const view = render(<StoryBookReader story={storyWithChallenge} onExit={jest.fn()} skipCoverPage skipInitialFadeIn />);
     expect(narrationBox(view).props.pointerEvents).toBe('auto');

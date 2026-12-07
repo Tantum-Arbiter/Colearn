@@ -48,3 +48,31 @@ describe('loadPack', () => {
     expect(underTest.mission('nothing-of-the-sort')).toBeNull();
   });
 });
+
+describe('servedPack', () => {
+  const manifest = jest.requireActual<{ default?: unknown }>('@/assets/packs/wombat-picnic/pack.json') as unknown as import('@/types/game-pack').GamePack;
+  const { servedPack } = jest.requireActual<typeof import('@/services/pack-service')>('@/services/pack-service');
+
+  it('loads images and sounds straight off the laptop server', () => {
+    const underTest = servedPack(manifest, 'http://192.168.1.20:8767/f/pack');
+
+    expect(underTest.image('art/tablet/sky.webp')).toEqual({ uri: 'http://192.168.1.20:8767/f/pack/art/tablet/sky.webp' });
+    expect(underTest.sound('sounds/pop.m4a')).toEqual({ uri: 'http://192.168.1.20:8767/f/pack/sounds/pop.m4a' });
+  });
+
+  it('tolerates a trailing slash on the server url', () => {
+    const underTest = servedPack(manifest, 'http://192.168.1.20:8767/f/pack/');
+
+    expect(underTest.image('cover.webp')).toEqual({ uri: 'http://192.168.1.20:8767/f/pack/cover.webp' });
+  });
+
+  it('keeps the manifest, its art crops and its missions', () => {
+    const underTest = servedPack(manifest, 'http://h/f/pack');
+
+    expect(underTest.manifest.id).toBe('wombat-picnic');
+    expect(underTest.art('phone').width).toBeLessThan(underTest.art('phone').height);
+    expect(underTest.mission('picnic')?.id).toBe('picnic');
+    expect(underTest.mission(null)).toBeNull();
+    expect(underTest.mission('nothing-of-the-sort')).toBeNull();
+  });
+});

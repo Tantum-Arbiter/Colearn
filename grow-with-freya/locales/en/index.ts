@@ -895,6 +895,9 @@ export default {
     loading: 'Getting ready…',
     skip: 'Skip',
     tips: 'Tips',
+    sequenceSlot: 'Position {{position}} of {{count}}',
+    moveEarlier: 'Move earlier',
+    moveLater: 'Move later',
   },
   bridges: {
     counting: {

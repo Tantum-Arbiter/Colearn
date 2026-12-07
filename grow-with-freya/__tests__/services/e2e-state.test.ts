@@ -10,7 +10,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { GUIDE_IDS, guideRevision } from '@/constants/owl-guide';
 import { localDayKey } from '@/constants/learning-plan';
 import { ISLAND_WEEK } from '@/data/learning-plan';
-import { applyE2eState, isE2eAllowed, parseE2eLink } from '@/services/e2e-state';
+import { sandboxBootRequest, applyE2eState, isE2eAllowed, parseE2eLink } from '@/services/e2e-state';
 
 const mockStore = {
   setOnboardingComplete: jest.fn(),
@@ -101,6 +101,29 @@ describe('isE2eAllowed', () => {
     expect(isE2eAllowed(false, {})).toBe(false);
     expect(isE2eAllowed(false, { e2e: 'true' })).toBe(false);
     expect(isE2eAllowed(false, { gatewayUrl: 'http://localhost:8080' })).toBe(false);
+  });
+});
+
+describe('sandboxBootRequest: Metro can boot the app straight into the storybook workbench', () => {
+  it('a sandbox url set at Metro start boots into it, on the first concept page', () => {
+    expect(sandboxBootRequest(true, 'http://localhost:8765')).toEqual({ url: 'http://localhost:8765', page: 1 });
+  });
+
+  it('trims trailing slashes and takes an authored page', () => {
+    expect(sandboxBootRequest(true, 'http://localhost:8765//', '3')).toEqual({ url: 'http://localhost:8765', page: 3 });
+  });
+
+  it.each([
+    ['a build whose door is shut', false, 'http://localhost:8765', undefined],
+    ['no url set', true, undefined, undefined],
+    ['an empty url', true, '', undefined],
+    ['a url that is not http', true, 'file:///tmp/x', undefined],
+  ])('%s boots the full app', (_name, allowed, url, page) => {
+    expect(sandboxBootRequest(allowed, url, page)).toBeNull();
+  });
+
+  it.each([['0'], ['-2'], ['1.5'], ['soon']])('a page of %s falls back to the first page', (page) => {
+    expect(sandboxBootRequest(true, 'http://localhost:8765', page)).toEqual({ url: 'http://localhost:8765', page: 1 });
   });
 });
 

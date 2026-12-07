@@ -41,6 +41,7 @@ export const ENTRANCE_MS = 900;
 export const STAGGER_MS = 140;
 export const WOBBLE_MS = 360;
 export const RING = 4;
+export const TRIED_OPACITY = 0.55;
 
 interface CardProps {
   choice: Choice;
@@ -56,6 +57,7 @@ interface CardProps {
 }
 
 const ChoiceCard = memo(function ChoiceCard({ choice, frame, order, selected, dimmed, hidden, enabled, wobble, reduceMotion, onPress }: CardProps) {
+  const tried = wobble > 0;
   const arrival = useSteadySharedValue(reduceMotion ? 1 : 0);
   const shake = useSteadySharedValue(0);
   const fade = useSteadySharedValue(1);
@@ -93,10 +95,10 @@ const ChoiceCard = memo(function ChoiceCard({ choice, frame, order, selected, di
         accessibilityRole="button"
         accessibilityLabel={choice.label}
         accessibilityState={{ selected, disabled: !enabled }}
-        style={[styles.face, selected ? styles.faceSelected : null]}
+        style={[styles.face, selected ? styles.faceSelected : null, tried ? styles.faceTried : null]}
       >
-        <Image source={pictureSource(choice.image)} style={styles.picture} contentFit="contain" transition={0} accessible={false} />
-        <Text testID={`choose-card-${choice.id}-label`} style={[styles.label, { fontSize: labelSize(frame.width) }]} numberOfLines={1} adjustsFontSizeToFit accessible={false}>
+        <Image testID={`choose-card-${choice.id}-picture`} source={pictureSource(choice.image)} style={[styles.picture, tried ? styles.setAside : null]} contentFit="contain" transition={0} accessible={false} />
+        <Text testID={`choose-card-${choice.id}-label`} style={[styles.label, { fontSize: labelSize(frame.width) }, tried ? styles.setAside : null]} numberOfLines={1} adjustsFontSizeToFit accessible={false}>
           {choice.label}
         </Text>
       </Pressable>
@@ -176,6 +178,12 @@ const styles = StyleSheet.create({
   faceSelected: {
     borderColor: '#FFE14A',
     backgroundColor: 'rgba(16, 22, 60, 0.95)',
+  },
+  faceTried: {
+    borderColor: 'rgba(255, 246, 227, 0.12)',
+  },
+  setAside: {
+    opacity: TRIED_OPACITY,
   },
   picture: {
     flex: 1,

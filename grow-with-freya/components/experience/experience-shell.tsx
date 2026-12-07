@@ -27,6 +27,8 @@ export interface ExperienceShellProps {
   band: PlanAgeRange;
   isActive: boolean;
   onDone: (result: ShellResult) => void;
+  /** An already-loaded pack (the game sandbox serves one over the wire); without it the pack comes from the bundle by id. */
+  source?: LoadedPack;
   testID?: string;
 }
 
@@ -40,7 +42,7 @@ const BRIDGE_ROWS = [
 
 const SHOWS_ENGINE: readonly ShellPhase[] = ['intro', 'playing', 'paused', 'celebrating', 'skipped', 'bridge'];
 
-export const ExperienceShell = memo(function ExperienceShell({ packId, missionId, band, isActive, onDone, testID = 'experience-shell' }: ExperienceShellProps) {
+export const ExperienceShell = memo(function ExperienceShell({ packId, missionId, band, isActive, onDone, source, testID = 'experience-shell' }: ExperienceShellProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
@@ -67,6 +69,11 @@ export const ExperienceShell = memo(function ExperienceShell({ packId, missionId
   const done = phase === 'done';
 
   useEffect(() => {
+    if (source) {
+      setPack(source);
+      dispatch({ type: 'loaded', at: Date.now() });
+      return undefined;
+    }
     let alive = true;
     loadPack(packId)
       .then((loaded) => {
@@ -80,7 +87,7 @@ export const ExperienceShell = memo(function ExperienceShell({ packId, missionId
     return () => {
       alive = false;
     };
-  }, [packId]);
+  }, [packId, source]);
 
   useEffect(() => {
     if (!mission) return;

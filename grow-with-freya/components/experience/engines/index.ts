@@ -15,9 +15,9 @@ export const ENGINE_FOR_FAMILY: Record<ChallengeFamily, EngineName> = {
   trace_draw: 'make',
 };
 
-export const PAGE_ENGINES_BUILT: readonly EngineName[] = ['choose', 'scene'];
+export const PAGE_ENGINES_BUILT: readonly EngineName[] = ['choose', 'scene', 'place'];
 
-export const PAGE_FAMILIES_BUILT: readonly ChallengeFamily[] = ['choose', 'tap_scene'];
+export const PAGE_FAMILIES_BUILT: readonly ChallengeFamily[] = ['choose', 'tap_scene', 'sequence'];
 
 export function engineFor(family: ChallengeFamily): EngineName {
   return ENGINE_FOR_FAMILY[family];

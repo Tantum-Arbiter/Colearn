@@ -731,6 +731,9 @@ export default {
     loading: 'じゅんびちゅう…',
     skip: 'スキップ',
     tips: 'ヒント',
+    sequenceSlot: '{{count}}つのうち{{position}}ばんめ',
+    moveEarlier: 'まえへうごかす',
+    moveLater: 'うしろへうごかす',
   },
   bridges: {
     counting: {

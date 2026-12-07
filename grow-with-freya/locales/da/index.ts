@@ -731,6 +731,9 @@ export default {
     loading: 'Gør klar…',
     skip: 'Spring over',
     tips: 'Tips',
+    sequenceSlot: 'Plads {{position}} af {{count}}',
+    moveEarlier: 'Flyt tidligere',
+    moveLater: 'Flyt senere',
   },
   bridges: {
     counting: {

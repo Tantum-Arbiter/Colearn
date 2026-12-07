@@ -100,6 +100,10 @@ interface StoryBookReaderProps {
   skipCoverPage?: boolean;
   skipInitialFadeIn?: boolean; // Skip fade-in when transitioning from overlay (image already visible)
   startPageIndex?: number;
+  /** Opens the starting page's learning challenge at once, as the next arrow would; the game sandbox uses it to play a game it has just applied. */
+  openChallengeOnStart?: boolean;
+  /** Told the index of the page in view when the book opens and on every turn. */
+  onPageChange?: (pageIndex: number) => void;
   onExit: () => void;
 }
 
@@ -110,6 +114,8 @@ export function StoryBookReader({
   skipCoverPage = false,
   skipInitialFadeIn = false,
   startPageIndex,
+  openChallengeOnStart = false,
+  onPageChange,
   onExit,
 }: StoryBookReaderProps) {
   const insets = useSafeAreaInsets();
@@ -159,6 +165,9 @@ export function StoryBookReader({
     totalPages: story.pages?.length ?? 0,
     startPage: startPageIndex,
   }));
+  useEffect(() => {
+    onPageChange?.(currentPageIndex);
+  }, [currentPageIndex, onPageChange]);
   const [previousPageIndex, setPreviousPageIndex] = useState<number | null>(null); // For crossfade
   const [previousOutcome, setPreviousOutcome] = useState<ChallengeStateAfter | null>(null);
   const [previousRevealed, setPreviousRevealed] = useState<ChallengeStateAfter[]>(NOTHING_REVEALED);
@@ -232,7 +241,7 @@ export function StoryBookReader({
   const [musicChallengeCompleted, setMusicChallengeCompleted] = useState<Record<number, boolean>>({});
   // Music challenge phase: idle → preview (music sheet) → playing (instrument UI)
   const [musicChallengePhase, setMusicChallengePhase] = useState<'idle' | 'preview' | 'playing'>('idle');
-  const [learningChallengeOpenOn, setLearningChallengeOpenOn] = useState<number | null>(null);
+  const [learningChallengeOpenOn, setLearningChallengeOpenOn] = useState<number | null>(() => (openChallengeOnStart ? currentPageIndex : null));
   // The page whose challenge was just played or skipped; forgotten as soon as the page changes,
   // so coming back to a challenge page offers the game again
   const [learningChallengePlayedOn, setLearningChallengePlayedOn] = useState<number | null>(null);

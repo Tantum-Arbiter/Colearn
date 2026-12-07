@@ -731,6 +731,9 @@ export default {
     loading: 'Even geduld…',
     skip: 'Overslaan',
     tips: 'Tips',
+    sequenceSlot: 'Plek {{position}} van {{count}}',
+    moveEarlier: 'Eerder zetten',
+    moveLater: 'Later zetten',
   },
   bridges: {
     counting: {

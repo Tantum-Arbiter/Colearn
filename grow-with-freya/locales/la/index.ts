@@ -731,6 +731,9 @@ export default {
     loading: 'Paratur…',
     skip: 'Praeteri',
     tips: 'Consilia',
+    sequenceSlot: 'Locus {{position}} e {{count}}',
+    moveEarlier: 'Move prius',
+    moveLater: 'Move posterius',
   },
   bridges: {
     counting: {

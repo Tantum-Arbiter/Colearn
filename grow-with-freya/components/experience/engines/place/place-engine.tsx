@@ -370,13 +370,17 @@ export const PlaceEngine = memo(function PlaceEngine({
     [goal, manifest.objects, mission, onEvent, react, sounds, stages]
   );
 
+  // act always runs from an event handler, never during render. The rules are applied
+  // against a ref of the latest state so the effects can reach the shell (onEvent sets
+  // shell state) outside React's updater, where such a set is not allowed.
+  const liveState = useRef(state);
+  liveState.current = state;
   const act = useCallback(
     (input: Parameters<typeof apply>[2]) => {
-      setState((current) => {
-        const applied = apply(rules, current, input, context);
-        take(applied.effects, applied.state);
-        return applied.state;
-      });
+      const applied = apply(rules, liveState.current, input, context);
+      liveState.current = applied.state;
+      setState(applied.state);
+      take(applied.effects, applied.state);
     },
     [context, rules, take]
   );

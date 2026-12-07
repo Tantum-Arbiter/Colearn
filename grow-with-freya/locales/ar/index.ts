@@ -731,6 +731,9 @@ export default {
     loading: 'جارٍ التحضير…',
     skip: 'تخطّي',
     tips: 'نصائح',
+    sequenceSlot: 'الموضع {{position}} من {{count}}',
+    moveEarlier: 'انقل إلى موضع أسبق',
+    moveLater: 'انقل إلى موضع لاحق',
   },
   bridges: {
     counting: {

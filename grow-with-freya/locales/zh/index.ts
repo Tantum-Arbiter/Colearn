@@ -731,6 +731,9 @@ export default {
     loading: '准备中…',
     skip: '跳过',
     tips: '提示',
+    sequenceSlot: '第{{position}}位，共{{count}}位',
+    moveEarlier: '向前移',
+    moveLater: '向后移',
   },
   bridges: {
     counting: {

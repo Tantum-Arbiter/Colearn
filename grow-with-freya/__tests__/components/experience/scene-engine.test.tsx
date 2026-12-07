@@ -1,7 +1,10 @@
 import React from 'react';
+import { StyleSheet } from 'react-native';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import type { ReactTestInstance } from 'react-test-renderer';
-import { SCENE_ENTRANCE_MS, SceneEngine, type SceneEvent, type Spot } from '@/components/experience/engines/scene/scene-engine';
+import { SCENE_ENTRANCE_MS, SceneEngine, TRIED_RING, type SceneEvent, type Spot } from '@/components/experience/engines/scene/scene-engine';
+
+const setAside = (root: ReactTestInstance, id: string) => StyleSheet.flatten(root.findAll((node: ReactTestInstance) => node.props.testID === `scene-spot-${id}-ring`)[0].props.style).borderColor === TRIED_RING;
 
 jest.mock('@/hooks/use-steady-shared-value', () => ({
   useSteadySharedValue: (initial: number) => require('react').useState({ value: initial })[0],
@@ -159,6 +162,25 @@ describe('SceneEngine: finding the one', () => {
       { type: 'repair', id: 'three-dots' },
       { type: 'complete', choice: 'two-dots' },
     ]);
+  });
+
+  it.each([false, true])('a wrong spot`s ring dims without any motion (Reduce Motion %p), and the spot stays live', (reduceMotion) => {
+    const { press, spot, root } = renderEngine({ spots: GROUPS, mode: 'find', target: 'two-dots', reduceMotion });
+
+    expect([setAside(root, 'three-dots'), setAside(root, 'two-dots')]).toEqual([false, false]);
+    press('three-dots');
+
+    expect([setAside(root, 'three-dots'), setAside(root, 'two-dots')]).toEqual([true, false]);
+    expect(spot('three-dots').props.accessibilityState).toEqual({ selected: false, disabled: false });
+  });
+
+  it('a counted spot tapped again keeps its gold ring', () => {
+    const { press, root } = renderEngine();
+
+    press('hook-1');
+    press('hook-1');
+
+    expect(setAside(root, 'hook-1')).toBe(false);
   });
 });
 

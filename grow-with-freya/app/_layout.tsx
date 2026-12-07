@@ -37,6 +37,7 @@ import { SimpleStoryScreen } from '@/components/stories/simple-story-screen';
 import type { CatalogueSectionRequest } from '@/components/stories/catalogue/story-catalogue-screen';
 import { catalogueSectionFor, type DestinationFocus } from '@/constants/catalogue-destinations';
 import { SandboxLayer } from '@/components/sandbox/sandbox-layer';
+import { SandboxScreen } from '@/components/sandbox/sandbox-screen';
 import { StoryBookReader } from '@/components/stories/story-book-reader';
 import { PractiseScreen } from '@/components/music/practise-screen';
 import { ExperiencePage, type GameLaunch } from '@/components/experience/experience-page';
@@ -69,7 +70,8 @@ import { VersionManager } from '@/services/version-manager';
 import { reminderService } from '@/services/reminder-service';
 import { initialize as initSubscriptions, identifySignedInAccount } from '@/services/subscription-service';
 import Constants from 'expo-constants';
-import { isE2eAllowed } from '@/services/e2e-state';
+import { isE2eAllowed, sandboxBootRequest } from '@/services/e2e-state';
+import * as NativeSplashScreen from 'expo-splash-screen';
 import { useE2eLinks } from '@/hooks/use-e2e-links';
 
 // Disable Reanimated strict mode warnings -our shared value reads are all inside
@@ -107,6 +109,31 @@ void reminderService;
 const ROOT_BACKGROUND = '#0A0F2C';
 
 export default function RootLayout() {
+  const e2eAllowed = isE2eAllowed(__DEV__, Constants.expoConfig?.extra);
+  const bootExtra = Constants.expoConfig?.extra as { sandbox?: string; sandboxPage?: string } | undefined;
+  const sandboxBoot = sandboxBootRequest(e2eAllowed, bootExtra?.sandbox ?? process.env.EXPO_PUBLIC_SANDBOX, bootExtra?.sandboxPage ?? process.env.EXPO_PUBLIC_SANDBOX_PAGE);
+
+  useEffect(() => {
+    if (sandboxBoot) NativeSplashScreen.hideAsync().catch(() => undefined);
+  }, [sandboxBoot]);
+
+  if (sandboxBoot) {
+    return (
+      <View style={{ flex: 1, backgroundColor: ROOT_BACKGROUND }} testID="sandbox-boot">
+        <GlobalSoundProvider>
+          <OwlGuideProvider>
+            <StoryTransitionProvider>
+              <ThemeProvider value={DarkTheme}>
+                <SandboxScreen request={sandboxBoot} onExit={() => undefined} />
+                <StatusBar style="light" />
+              </ThemeProvider>
+            </StoryTransitionProvider>
+          </OwlGuideProvider>
+        </GlobalSoundProvider>
+      </View>
+    );
+  }
+
   return (
     <View style={{ flex: 1, backgroundColor: ROOT_BACKGROUND }}>
       <GlobalSoundProvider>

@@ -8,6 +8,8 @@ import { engineFor } from '@/components/experience/engines';
 import { SceneEngine, type SceneEvent } from '@/components/experience/engines/scene/scene-engine';
 import { spotFrame } from '@/components/experience/engines/scene/scene-layout';
 import type { ScreenFrame } from '@/components/experience/engines/place/place-geometry';
+import { SequenceEngine } from '@/components/experience/engines/place/sequence-engine';
+import { trayBeside, type SequenceEvent } from '@/components/experience/engines/place/sequence-slots';
 import { CELEBRATION } from '@/components/experience/experience-shell';
 import { shellReducer, startingShell } from '@/components/experience/shell-state';
 import { motionDuration } from '@/constants/child-ui-motion';
@@ -72,6 +74,7 @@ export const LearningChallengeHost = memo(function LearningChallengeHost({
 }: LearningChallengeHostProps) {
   const [shell, dispatch] = useReducer(shellReducer, Date.now(), startingShell);
   const [chosenId, setChosenId] = useState<string | null>(null);
+  const [repair, setRepair] = useState<{ id: string; hint: number } | null>(null);
   const reported = useRef(false);
   const counted = useRef<string[]>([]);
   const view = useMemo(() => challengeView(challenge, band, language, ageGroup), [challenge, band, language, ageGroup]);
@@ -88,10 +91,19 @@ export const LearningChallengeHost = memo(function LearningChallengeHost({
   const resolving = phase === 'celebrating';
   const inPlay = phase === 'intro' || phase === 'playing' || phase === 'paused';
   const scene = engineFor(challenge.family) === 'scene';
-  const leavesPictures = view.mode !== 'find';
+  const ordered = engineFor(challenge.family) === 'place';
+  const leavesPictures = ordered || view.mode !== 'find';
   const spots = useMemo(
     () => view.spots.map((spot) => ({ id: spot.id, label: spot.label, frame: spotFrame(spot.hotspot, frame), leavesPicture: leavesPictures && spot.stateAfter !== undefined })),
     [view.spots, frame, leavesPictures]
+  );
+  const steps = useMemo(
+    () =>
+      view.choices.flatMap((choice) => {
+        const spot = spots.find((each) => each.id === choice.id);
+        return spot ? [{ card: { id: choice.id, image: choice.image, label: choice.label }, slot: spot.frame }] : [];
+      }),
+    [view.choices, spots]
   );
   const sceneSpan = useMemo(() => {
     if (spots.length === 0) return null;
@@ -144,20 +156,26 @@ export const LearningChallengeHost = memo(function LearningChallengeHost({
     [leavesPictures, view.spots, onReveal]
   );
 
+  const ownLine = useCallback((id: string) => [...view.choices, ...view.spots].find((item) => item.id === id)?.successLine, [view.choices, view.spots]);
+
   const handleEngineEvent = useCallback(
-    (event: ChooseEvent | SceneEvent) => {
+    (event: ChooseEvent | SceneEvent | SequenceEvent) => {
       if (event.type === 'first-action-shown') dispatch({ type: 'introDone', at: Date.now() });
       else if (event.type === 'counted') reveal([event.id]);
+      else if (event.type === 'repair' && (!scene || view.mode === 'find')) setRepair((current) => ({ id: event.id, hint: (current?.hint ?? -1) + (ownLine(event.id) ? 0 : 1) }));
       else if (event.type === 'complete') {
         reveal(view.spots.map((spot) => spot.id));
         setChosenId(event.choice);
         dispatch({ type: 'complete', at: Date.now() });
       }
     },
-    [reveal, view.spots]
+    [reveal, view.spots, view.mode, scene, ownLine]
   );
 
-  const prompt = phase === 'celebrating' ? outcome?.successLine ?? view.successLine : view.instruction;
+  const repairLine = repair
+    ? ownLine(repair.id) ?? (view.hints.length > 0 ? view.hints[repair.hint % view.hints.length] : view.instruction)
+    : view.instruction;
+  const prompt = phase === 'celebrating' ? outcome?.successLine ?? view.successLine : repairLine;
   const showEngine = inPlay || phase === 'celebrating';
 
   return (
@@ -165,7 +183,21 @@ export const LearningChallengeHost = memo(function LearningChallengeHost({
       {inPlay ? <Animated.View testID="learning-challenge-veil" exiting={FadeOut.duration(reduceMotion ? 0 : LEAVE_MS)} style={[StyleSheet.absoluteFill, styles.veil]} pointerEvents="none" /> : null}
 
       {showEngine && scene ? <SceneEngine spots={spots} mode={view.mode} target={view.target} reduceMotion={reduceMotion} paused={phase !== 'playing' && phase !== 'intro'} onEvent={handleEngineEvent} /> : null}
-      {showEngine && !scene ? <ChooseEngine choices={view.choices} target={view.target} tray={tray} reduceMotion={reduceMotion} paused={phase !== 'playing' && phase !== 'intro'} leaving={teaching} onEvent={handleEngineEvent} /> : null}
+      {showEngine && ordered ? (
+        <SequenceEngine
+          cards={steps.map((step) => step.card)}
+          slots={steps.map((step) => step.slot)}
+          tray={trayBeside(tray, steps.map((step) => step.slot), SPACE_3)}
+          seed={challenge.challengeId}
+          adapter={challenge.adapter}
+          guided={challenge.assessmentMode === 'guided_observable'}
+          sends={view.gesture === 'tap'}
+          reduceMotion={reduceMotion}
+          paused={phase !== 'playing' && phase !== 'intro'}
+          onEvent={handleEngineEvent}
+        />
+      ) : null}
+      {showEngine && !scene && !ordered ? <ChooseEngine choices={view.choices} target={view.target} tray={tray} reduceMotion={reduceMotion} paused={phase !== 'playing' && phase !== 'intro'} leaving={teaching} onEvent={handleEngineEvent} /> : null}
 
       {teaching || !(inPlay || resolving) ? null : <View testID="learning-challenge-prompt" pointerEvents="none" style={[styles.prompt, promptAtBottom ? { bottom: chrome.bottom + SPACE_3 } : { top: promptTop }, { minHeight: PROMPT_HEIGHT, left: chrome.left + SPACE_4, right: chrome.right + SPACE_4 }]}>
         <Text style={[styles.promptText, { fontSize: promptSize }]} numberOfLines={PROMPT_LINES}>

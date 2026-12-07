@@ -44,6 +44,23 @@ export function bundledPackIds(): string[] {
   return Object.keys(BUNDLED_PACKS);
 }
 
+/**
+ * A pack served over the wire by the game sandbox's laptop server: every image and
+ * sound loads straight off that URL, so an edited pack is live on the next open.
+ */
+export function servedPack(manifest: GamePack, filesUrl: string): LoadedPack {
+  const base = filesUrl.replace(/\/+$/, '');
+  const at = (path: string) => ({ uri: `${base}/${path}` });
+
+  return {
+    manifest,
+    art: (crop) => manifest.art[crop],
+    image: at,
+    sound: at,
+    mission: (missionId) => (missionId === null ? null : manifest.missions.find((mission) => mission.id === missionId) ?? null),
+  };
+}
+
 export async function loadPack(packId: string): Promise<LoadedPack> {
   const bundled = BUNDLED_PACKS[packId];
   if (!bundled) throw new PackNotFound(packId);

@@ -103,6 +103,16 @@ describe('ExperienceShell', () => {
     (useAppStore as unknown as jest.Mock).mockImplementation((selector?: (state: typeof store) => unknown) => (selector ? selector(store) : store));
   });
 
+  it('plays a pack handed straight to it, never asking the bundle for it', async () => {
+    const manifest = jest.requireActual('@/assets/packs/wombat-picnic/pack.json') as unknown as import('@/types/game-pack').GamePack;
+    const { servedPack } = jest.requireActual<typeof import('@/services/pack-service')>('@/services/pack-service');
+
+    const { root, results } = await renderShell({ packId: 'served-only-pack', source: servedPack(manifest, 'http://10.0.0.5:8767/f/pack') });
+
+    expect(has(root, 'place-engine')).toBe(true);
+    expect(results).toEqual([]);
+  });
+
   it('loads the pack, shows the first action, then lets the child play with the prompt and a way back', async () => {
     const { root } = await renderShell();
 

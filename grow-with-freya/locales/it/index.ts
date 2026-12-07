@@ -731,6 +731,9 @@ export default {
     loading: 'Preparazione…',
     skip: 'Salta',
     tips: 'Consigli',
+    sequenceSlot: 'Posizione {{position}} di {{count}}',
+    moveEarlier: 'Sposta prima',
+    moveLater: 'Sposta dopo',
   },
   bridges: {
     counting: {

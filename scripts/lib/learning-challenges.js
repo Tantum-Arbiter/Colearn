@@ -116,6 +116,11 @@ function checkChallenge(page, catalogue, languages, errors) {
       if (!item.hotspot) errors.push(`${where}: item "${item.id}" needs a hotspot`);
       else if (!onThePicture(item.hotspot)) errors.push(`${where}: item "${item.id}" hotspot is not on the picture`);
     }
+    if (challenge.family === 'sequence') {
+      if (typeof item.image !== 'string') errors.push(`${where}: item "${item.id}" needs a card picture`);
+      if (!item.hotspot) errors.push(`${where}: item "${item.id}" needs a slot on the picture`);
+      else if (!onThePicture(item.hotspot)) errors.push(`${where}: item "${item.id}" slot is not on the picture`);
+    }
     if (item.outcome?.successLine) textGroups(`${where}: item "${item.id}" outcome.successLine`, item.outcome.successLine, languages, errors);
     if (item.outcome && 'storyText' in item.outcome) textGroups(`${where}: item "${item.id}" outcome.storyText`, item.outcome.storyText, languages, errors);
     if (item.outcome && 'tips' in item.outcome) {

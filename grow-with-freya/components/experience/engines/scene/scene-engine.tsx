@@ -30,6 +30,7 @@ export const BREATH_MS = 1400;
 export const WOBBLE_MS = 360;
 export const MARK_SIZE = 36;
 export const RING = 3;
+export const TRIED_RING = 'rgba(255, 246, 227, 0.3)';
 
 interface SpotProps {
   spot: Spot;
@@ -42,6 +43,7 @@ interface SpotProps {
 
 const SceneSpot = memo(function SceneSpot({ spot, mark, enabled, wobble, reduceMotion, onPress }: SpotProps) {
   const found = mark !== null;
+  const tried = wobble > 0 && !found;
   const arrival = useSteadySharedValue(reduceMotion ? 1 : 0);
   const breath = useSteadySharedValue(1);
   const shake = useSteadySharedValue(0);
@@ -85,7 +87,7 @@ const SceneSpot = memo(function SceneSpot({ spot, mark, enabled, wobble, reduceM
         style={StyleSheet.absoluteFill}
       >
         {found && spot.leavesPicture ? null : (
-          <Animated.View testID={`scene-spot-${spot.id}-ring`} pointerEvents="none" style={[StyleSheet.absoluteFill, styles.ring, { borderRadius: radius }, found ? styles.ringFound : null, ringStyle]} />
+          <Animated.View testID={`scene-spot-${spot.id}-ring`} pointerEvents="none" style={[StyleSheet.absoluteFill, styles.ring, { borderRadius: radius }, found ? styles.ringFound : null, tried ? styles.ringTried : null, ringStyle]} />
         )}
       </Pressable>
       {found ? (
@@ -154,6 +156,11 @@ const styles = StyleSheet.create({
     borderColor: '#FFE14A',
     backgroundColor: 'rgba(255, 225, 74, 0.2)',
     shadowColor: '#FFE14A',
+  },
+  ringTried: {
+    borderColor: TRIED_RING,
+    backgroundColor: 'transparent',
+    shadowOpacity: 0,
   },
   markBadge: {
     position: 'absolute',

@@ -32,6 +32,8 @@ export default {
       revenueCatAppleKey: process.env.EXPO_PUBLIC_RC_APPLE_KEY ?? '',
       revenueCatGoogleKey: process.env.EXPO_PUBLIC_RC_GOOGLE_KEY ?? '',
       e2e: IS_E2E,
+      sandbox: process.env.EXPO_PUBLIC_SANDBOX,
+      sandboxPage: process.env.EXPO_PUBLIC_SANDBOX_PAGE,
     },
     updates: {
       enabled: !IS_E2E,

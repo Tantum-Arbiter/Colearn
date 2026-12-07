@@ -731,6 +731,9 @@ export default {
     loading: 'Przygotowuję…',
     skip: 'Pomiń',
     tips: 'Wskazówki',
+    sequenceSlot: 'Miejsce {{position}} z {{count}}',
+    moveEarlier: 'Przesuń wcześniej',
+    moveLater: 'Przesuń później',
   },
   bridges: {
     counting: {

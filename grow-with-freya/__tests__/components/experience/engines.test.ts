@@ -23,7 +23,7 @@ describe('engineFor: every family names one engine', () => {
 });
 
 describe('isFamilyPlayable: a page offers its challenge only when its family has been built', () => {
-  it.each(['choose', 'tap_scene'] as const)('%s is playable', (family) => {
+  it.each(['choose', 'tap_scene', 'sequence'] as const)('%s is playable', (family) => {
     expect(isFamilyPlayable(family)).toBe(true);
     expect(PAGE_FAMILIES_BUILT).toContain(family);
   });
@@ -34,6 +34,11 @@ describe('isFamilyPlayable: a page offers its challenge only when its family has
 
   it.each(['authored_sim', 'navigate'] as const)('%s shares the scene engine but is not played yet', (family) => {
     expect(engineFor(family)).toBe('scene');
+    expect(isFamilyPlayable(family)).toBe(false);
+  });
+
+  it.each(['quantities', 'assign_sort', 'snap_build'] as const)('%s shares the place engine but is not played yet', (family) => {
+    expect(engineFor(family)).toBe('place');
     expect(isFamilyPlayable(family)).toBe(false);
   });
 

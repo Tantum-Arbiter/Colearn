@@ -177,6 +177,74 @@ describe('LearningChallengeHost: choosing', () => {
   });
 });
 
+describe('LearningChallengeHost: a wrong pick', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  const guided: LearningChallenge = {
+    ...fox,
+    target: 'ask-to-play',
+    items: fox.items.map((item) => (item.id === 'say-hello' ? { ...item, outcome: { successLine: { '2-4': { en: 'Hello is for meeting. Asking is for playing.' } } } } : item)),
+  };
+
+  it.each([false, true])('explains the clue in that card`s own words and keeps the game open (Reduce Motion %p)', (reduceMotion) => {
+    const { press, prompt, has, outcomes } = renderHost({ challenge: guided, reduceMotion });
+    act(() => jest.advanceTimersByTime(ENTRANCE_MS));
+
+    act(() => press('choose-card-say-hello'));
+
+    expect(prompt()).toBe('Hello is for meeting. Asking is for playing.');
+    expect(has('learning-phase-playing')).toBe(true);
+    act(() => jest.advanceTimersByTime(60_000));
+    expect(prompt()).toBe('Hello is for meeting. Asking is for playing.');
+    expect(outcomes).toEqual([]);
+  });
+
+  it('a wrong card with no words of its own gives the hints in turn, then starts them again', () => {
+    const { press, prompt } = renderHost({ challenge: guided });
+    act(() => jest.advanceTimersByTime(ENTRANCE_MS));
+
+    act(() => press('choose-card-say-ill-wait'));
+    expect(prompt()).toBe('Finn wants Bramble to feel safe.');
+    act(() => press('choose-card-say-ill-wait'));
+    expect(prompt()).toBe('Tap something kind Finn could say.');
+    act(() => press('choose-card-say-ill-wait'));
+    expect(prompt()).toBe('Finn wants Bramble to feel safe.');
+  });
+
+  it('a card that explains itself does not use up a hint', () => {
+    const { press, prompt } = renderHost({ challenge: guided });
+    act(() => jest.advanceTimersByTime(ENTRANCE_MS));
+
+    act(() => press('choose-card-say-hello'));
+    act(() => press('choose-card-say-ill-wait'));
+
+    expect(prompt()).toBe('Finn wants Bramble to feel safe.');
+  });
+
+  it('with no words and no hints, asks the question again', () => {
+    const { press, prompt } = renderHost({ challenge: { ...guided, copy: { ...guided.copy, hints: [] } } });
+    act(() => jest.advanceTimersByTime(ENTRANCE_MS));
+
+    act(() => press('choose-card-say-ill-wait'));
+
+    expect(prompt()).toBe('What could Finn say softly?');
+  });
+
+  it('the right pick after a wrong one celebrates as usual and completes', () => {
+    const { press, prompt, has, outcomes } = renderHost({ challenge: guided });
+    act(() => jest.advanceTimersByTime(ENTRANCE_MS));
+
+    act(() => press('choose-card-say-hello'));
+    act(() => press('choose-card-ask-to-play'));
+
+    expect(has('learning-phase-celebrating')).toBe(true);
+    expect(prompt()).toBe('Gentle words helped Bramble feel safe.');
+    act(() => jest.advanceTimersByTime(motionDuration(CELEBRATION, false)));
+    expect(outcomes).toEqual(['completed']);
+  });
+});
+
 describe('LearningChallengeHost: no skipping', () => {
   beforeEach(() => jest.useFakeTimers());
   afterEach(() => jest.useRealTimers());
@@ -383,11 +451,66 @@ describe('LearningChallengeHost: a scene played on the page itself', () => {
     };
     const { press, prompt } = renderHost({ challenge: find, art: ART });
 
-    press('scene-spot-hook-1');
-    expect(prompt()).toBe('What could Finn say softly?');
     press('scene-spot-hook-2');
 
     expect(prompt()).toBe('Two lights!');
+  });
+
+  const findTwo: LearningChallenge = {
+    ...hooks,
+    adapter: 'small_set_choice',
+    mechanicId: 'M08',
+    target: 'hook-2',
+    items: hooks.items.map((item) => (item.id === 'hook-1' ? { ...item, outcome: { successLine: { '2-4': { en: 'That hook holds one light. Look for two.' } } } } : item)),
+  };
+
+  it.each([false, true])('a wrong spot explains the clue in its own words and play goes on (Reduce Motion %p)', (reduceMotion) => {
+    const { press, prompt, has, outcomes } = renderHost({ challenge: findTwo, art: ART, reduceMotion });
+
+    press('scene-spot-hook-1');
+
+    expect(prompt()).toBe('That hook holds one light. Look for two.');
+    expect(has('learning-phase-celebrating')).toBe(false);
+    act(() => jest.advanceTimersByTime(60_000));
+    expect(outcomes).toEqual([]);
+  });
+
+  it('a wrong spot with no words of its own gives the hints in turn', () => {
+    const { press, prompt } = renderHost({ challenge: findTwo, art: ART });
+
+    press('scene-spot-hook-3');
+    expect(prompt()).toBe('Finn wants Bramble to feel safe.');
+    press('scene-spot-hook-3');
+    expect(prompt()).toBe('Tap something kind Finn could say.');
+  });
+
+  it('a spot that explains itself does not use up a hint', () => {
+    const { press, prompt } = renderHost({ challenge: findTwo, art: ART });
+
+    press('scene-spot-hook-1');
+    press('scene-spot-hook-3');
+
+    expect(prompt()).toBe('Finn wants Bramble to feel safe.');
+  });
+
+  it('the right spot after a wrong one celebrates and completes', () => {
+    const { press, has, outcomes } = renderHost({ challenge: findTwo, art: ART });
+
+    press('scene-spot-hook-1');
+    press('scene-spot-hook-2');
+
+    expect(has('learning-phase-celebrating')).toBe(true);
+    act(() => jest.advanceTimersByTime(motionDuration(CELEBRATION, false) + 50));
+    expect(outcomes).toEqual(['completed']);
+  });
+
+  it('counting a spot twice is not a wrong answer: the question stays', () => {
+    const { press, prompt } = renderHost({ challenge: hooks, art: ART });
+
+    press('scene-spot-hook-1');
+    press('scene-spot-hook-1');
+
+    expect(prompt()).toBe('What could Finn say softly?');
   });
 });
 
@@ -562,6 +685,122 @@ describe('LearningChallengeHost: a scene whose spots each leave a picture', () =
     act(() => jest.advanceTimersByTime(motionDuration(CELEBRATION, false) + 50));
 
     expect(outcomes).toEqual(['completed']);
+  });
+});
+
+describe('LearningChallengeHost: a story put back in order on the page', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  const ART = { left: -40, top: 0, width: 924, height: 693 };
+  const steps = ['wakes', 'packs', 'sails'] as const;
+  const story: LearningChallenge = {
+    ...fox,
+    challengeId: 'gwf-013-3-challenge',
+    mechanicId: 'L04',
+    family: 'sequence',
+    adapter: 'order_slots',
+    assessmentMode: 'guided_observable',
+    domain: 'language',
+    skillId: 'lang.retell-order',
+    target: 'wakes',
+    stateAfter: { image: 'file:///ordered.webp', position: { x: 0, y: 0 }, size: { width: 1, height: 1 } },
+    items: steps.map((id, index) => ({
+      id,
+      label: { en: `the boat ${id}` },
+      image: `file:///cards/${id}.webp`,
+      hotspot: { position: { x: [0.3, 0.45, 0.6][index], y: 0.62 }, size: { width: 0.12, height: 0.16 } },
+      outcome: { stateAfter: { image: `file:///placed/${id}.webp`, position: { x: [0.3, 0.45, 0.6][index], y: 0.62 }, size: { width: 0.12, height: 0.16 } } },
+    })),
+    byAge: {
+      '1-2': { gesture: 'tap', items: ['wakes'] },
+      '2-4': { gesture: 'tap-place', items: [...steps] },
+      '4+': { gesture: 'tap-place', items: [...steps] },
+    },
+  };
+  const pictures = (...ids: string[]) => ids.map((id) => story.items.find((item) => item.id === id)!.outcome!.stateAfter);
+
+  it('lays the cards in the tray and a numbered slot on each hotspot, with no choosing tray and no scene spots', () => {
+    const { has, find } = renderHost({ challenge: story, art: ART });
+
+    expect(has('choose-engine')).toBe(false);
+    expect(has('scene-engine')).toBe(false);
+    expect(has('sequence-card-wakes')).toBe(true);
+    expect(has('sequence-card-sails')).toBe(true);
+    const slot = find('sequence-slot-2-frame')[0];
+    expect(slot.props.style).toEqual(expect.arrayContaining([expect.objectContaining({ left: -40 + 0.45 * 924, top: 0.62 * 693 })]));
+  });
+
+  it('each card placed in its own slot hands its picture to the page, in placement order', () => {
+    const onReveal = jest.fn();
+    const { press } = renderHost({ challenge: story, art: ART, onReveal });
+    act(() => jest.advanceTimersByTime(ENTRANCE_MS));
+
+    act(() => press('sequence-card-packs'));
+    act(() => press('sequence-slot-2'));
+
+    expect(onReveal).toHaveBeenLastCalledWith(pictures('packs'));
+
+    act(() => press('sequence-card-wakes'));
+    act(() => press('sequence-slot-1'));
+
+    expect(onReveal).toHaveBeenLastCalledWith(pictures('packs', 'wakes'));
+  });
+
+  it('a wrong slot repairs without completing or handing a picture over', () => {
+    const onReveal = jest.fn();
+    const { press, has, outcomes } = renderHost({ challenge: story, art: ART, onReveal });
+    act(() => jest.advanceTimersByTime(ENTRANCE_MS));
+
+    act(() => press('sequence-card-sails'));
+    act(() => press('sequence-slot-1'));
+
+    expect(onReveal).not.toHaveBeenCalled();
+    expect(has('learning-phase-celebrating')).toBe(false);
+    expect(outcomes).toEqual([]);
+  });
+
+  it('placing the whole story in order celebrates with the story`s own line, then completes with its after picture', () => {
+    const { press, prompt, has, outcomes, handed } = renderHost({ challenge: story, art: ART });
+    act(() => jest.advanceTimersByTime(ENTRANCE_MS));
+
+    act(() => press('sequence-card-wakes'));
+    act(() => press('sequence-slot-1'));
+    act(() => press('sequence-card-packs'));
+    act(() => press('sequence-slot-2'));
+    expect(has('learning-phase-celebrating')).toBe(false);
+    act(() => press('sequence-card-sails'));
+    act(() => press('sequence-slot-3'));
+
+    expect(has('learning-phase-celebrating')).toBe(true);
+    expect(prompt()).toBe('Gentle words helped Bramble feel safe.');
+    act(() => jest.advanceTimersByTime(motionDuration(CELEBRATION, false) + 50));
+
+    expect(outcomes).toEqual(['completed']);
+    expect(handed).toEqual([{ tips: null, storyText: null, after: story.stateAfter }]);
+  });
+
+  it('deals the cards clear of the slot row, never over it', () => {
+    const { StyleSheet } = require('react-native');
+    const { root, find } = renderHost({ challenge: story, art: ART });
+
+    const slotTop = Math.min(...[1, 2, 3].map((position) => StyleSheet.flatten(find(`sequence-slot-${position}-frame`)[0].props.style).top));
+    const cards = root.findAll((node: ReactTestInstance) => typeof node.props.testID === 'string' && /^sequence-card-\w+-frame$/.test(node.props.testID));
+    for (const card of cards) {
+      const flat = StyleSheet.flatten(card.props.style);
+      expect(flat.top + flat.height).toBeLessThanOrEqual(slotTop);
+    }
+  });
+
+  it('the youngest band is handed one card that goes home on a single tap', () => {
+    const { press, has, find } = renderHost({ challenge: story, art: ART, band: '1-2' });
+    act(() => jest.advanceTimersByTime(ENTRANCE_MS));
+
+    expect(has('sequence-card-packs')).toBe(false);
+    expect(find('sequence-slot-2-frame')).toHaveLength(0);
+    act(() => press('sequence-card-wakes'));
+
+    expect(has('learning-phase-celebrating')).toBe(true);
   });
 });
 

@@ -271,3 +271,44 @@ describe('pictures and hotspots by family', () => {
     }
   });
 });
+
+describe('a sequence challenge`s cards and slots', () => {
+  const asStoryOrder = () => {
+    const story = fox();
+    const challenge = story.pages[3].learningChallenge;
+    Object.assign(challenge, { mechanicId: 'L04', family: 'sequence', adapter: 'order_slots', assessmentMode: 'guided_observable', domain: 'language', skillId: 'lang.retell-order', target: challenge.items[0].id });
+    challenge.items = challenge.items.map(({ outcome: _outcome, ...item }, index) => ({ ...item, hotspot: { position: { x: 0.3 + index * 0.15, y: 0.5 }, size: { width: 0.1, height: 0.12 } } }));
+    return story;
+  };
+
+  test('a story order with a card picture and a slot on every item is fine', () => {
+    assert.deepEqual(check(asStoryOrder()).errors, []);
+  });
+
+  test('every card needs its picture', () => {
+    const story = asStoryOrder();
+    delete story.pages[3].learningChallenge.items[1].image;
+
+    const { errors } = check(story);
+
+    assert.ok(errors.some((error) => /page 4: item "finn-talks-softly" needs a card picture/.test(error)), errors.join('\n'));
+  });
+
+  test('every card needs the slot it belongs to', () => {
+    const story = asStoryOrder();
+    delete story.pages[3].learningChallenge.items[2].hotspot;
+
+    const { errors } = check(story);
+
+    assert.ok(errors.some((error) => /page 4: item "finn-stays-still" needs a slot on the picture/.test(error)), errors.join('\n'));
+  });
+
+  test('a slot has to lie on the picture', () => {
+    const story = asStoryOrder();
+    story.pages[3].learningChallenge.items[0].hotspot = { position: { x: 0.95, y: 0.5 }, size: { width: 0.1, height: 0.12 } };
+
+    const { errors } = check(story);
+
+    assert.ok(errors.some((error) => /page 4: item "finn-says-sorry" slot is not on the picture/.test(error)), errors.join('\n'));
+  });
+});

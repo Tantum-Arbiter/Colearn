@@ -1,7 +1,8 @@
 import React from 'react';
+import { StyleSheet } from 'react-native';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import type { ReactTestInstance } from 'react-test-renderer';
-import { ChooseEngine, ENTRANCE_MS, cardOpacity, labelSize, type Choice, type ChooseEvent } from '@/components/experience/engines/choose/choose-engine';
+import { ChooseEngine, ENTRANCE_MS, TRIED_OPACITY, cardOpacity, labelSize, type Choice, type ChooseEvent } from '@/components/experience/engines/choose/choose-engine';
 import { cardFrames } from '@/components/experience/engines/choose/choose-layout';
 
 jest.mock('@/hooks/use-steady-shared-value', () => ({
@@ -29,7 +30,9 @@ function renderEngine(overrides: Partial<React.ComponentProps<typeof ChooseEngin
   const view = render(<ChooseEngine {...props} />);
   const root = view.UNSAFE_root;
   const card = (id: string) => root.findAll((node: ReactTestInstance) => node.props.testID === `choose-card-${id}` && typeof node.props.onPress === 'function')[0];
-  return { ...view, root, events, card, press: (id: string) => fireEvent.press(card(id)) };
+  const dimmedPart = (testID: string) => StyleSheet.flatten(root.findAll((node: ReactTestInstance) => node.props.testID === testID)[0].props.style).opacity === TRIED_OPACITY;
+  const setAside = (id: string) => [dimmedPart(`choose-card-${id}-picture`), dimmedPart(`choose-card-${id}-label`)];
+  return { ...view, root, events, card, setAside, press: (id: string) => fireEvent.press(card(id)) };
 }
 
 describe('ChooseEngine: the tray', () => {
@@ -105,6 +108,25 @@ describe('ChooseEngine: choosing', () => {
       { type: 'repair', id: 'megaphone' },
       { type: 'complete', choice: 'waving-paw' },
     ]);
+  });
+
+  it.each([false, true])('a wrong pick sets that card`s picture and word aside without any motion (Reduce Motion %p), and leaves it live', (reduceMotion) => {
+    const { press, card, setAside } = renderEngine({ target: 'waving-paw', reduceMotion });
+
+    expect(setAside('megaphone')).toEqual([false, false]);
+    press('megaphone');
+
+    expect(setAside('megaphone')).toEqual([true, true]);
+    expect(setAside('waving-paw')).toEqual([false, false]);
+    expect(card('megaphone').props.accessibilityState).toEqual(expect.objectContaining({ disabled: false }));
+  });
+
+  it('an open challenge never sets a card aside', () => {
+    const { press, setAside } = renderEngine();
+
+    press('megaphone');
+
+    expect(setAside('megaphone')).toEqual([false, false]);
   });
 
   it('taps while paused do nothing', () => {

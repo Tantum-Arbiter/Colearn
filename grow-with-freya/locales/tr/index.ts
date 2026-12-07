@@ -731,6 +731,9 @@ export default {
     loading: 'Hazırlanıyor…',
     skip: 'Atla',
     tips: 'İpuçları',
+    sequenceSlot: 'Konum {{position}} / {{count}}',
+    moveEarlier: 'Daha öne taşı',
+    moveLater: 'Daha sona taşı',
   },
   bridges: {
     counting: {
