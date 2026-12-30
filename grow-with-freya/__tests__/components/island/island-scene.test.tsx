@@ -4,7 +4,7 @@ import { act, render } from '@testing-library/react-native';
 import { PAGE_TRANSITION_DURATION_MS } from '@/constants/page-transition';
 import { useAnimatedStyle, withDelay, withTiming } from 'react-native-reanimated';
 import type { ReactTestInstance } from 'react-test-renderer';
-import { IslandScene } from '@/components/island/island-scene';
+import { ISLAND_STEPS, IslandScene } from '@/components/island/island-scene';
 import { IslandVoyageProvider, type IslandVoyage } from '@/contexts/island-voyage-context';
 import { ISLAND_NIGHT, artFrame, artPoint, islandLayout } from '@/constants/island-scene';
 import { ISLAND_ART_PHONE } from '@/constants/island-art-phone';
@@ -489,6 +489,7 @@ describe('IslandScene', () => {
       ['island', 'full'],
     ] as [VoyagePhase, string][])('while %s, shown and long settled, moves: %s, so its motion starts once the island is at rest', (phase, mode) => {
       const { root } = renderScene(voyage({ phase }), { isActive: true });
+      for (let step = 0; step < ISLAND_STEPS; step += 1) act(() => { jest.advanceTimersByTime(17); });
       act(() => { jest.advanceTimersByTime(2000); });
 
       const sun = root.findAll((node) => node.props.sun !== undefined && node.props.timeOfDay !== undefined)[0];
@@ -731,15 +732,94 @@ describe('IslandScene', () => {
       for (let frame = 0; frame < count; frame += 1) act(() => { jest.advanceTimersByTime(17); });
     };
 
-    it('says it is ready once its picture has loaded and two frames have been drawn, while the cloud is shut', () => {
+    const pieces = (root: ReactTestInstance) =>
+      new Set(root.findAll((node) => typeof node.props.testID === 'string').map((node) => node.props.testID as string));
+
+    it.each(['day', 'night'] as const)('goes up a little each frame under the shut cloud, until by %s it is all there', (timeOfDay) => {
+      const whole = pieces(renderScene(voyage(), { timeOfDay }).root);
+      const { root } = renderScene(voyage({ phase: 'crossing' }), { timeOfDay });
+
+      const seen = [pieces(root)];
+      for (let step = 1; step < ISLAND_STEPS; step += 1) {
+        drawFrames(1);
+        seen.push(pieces(root));
+      }
+
+      expect(ISLAND_STEPS).toBeGreaterThan(10);
+      expect(seen[0].has('island-picture')).toBe(true);
+      expect(seen[seen.length - 1]).toEqual(whole);
+      seen.slice(1).forEach((now, index) => {
+        seen[index].forEach((piece) => expect(now.has(piece)).toBe(true));
+        expect(now.size).toBeGreaterThan(seen[index].size);
+      });
+    });
+
+    it('puts up no more than two checkpoints in any one frame', () => {
+      const count = (root: ReactTestInstance) => [...pieces(root)].filter((id) => /^plan-checkpoint-\d+$/.test(id)).length;
+      const { root } = renderScene(voyage({ phase: 'crossing' }));
+
+      const counts = [count(root)];
+      for (let step = 1; step < ISLAND_STEPS; step += 1) {
+        drawFrames(1);
+        counts.push(count(root));
+      }
+
+      expect(counts[counts.length - 1]).toBe(7);
+      counts.slice(1).forEach((now, index) => expect(now - counts[index]).toBeLessThanOrEqual(2));
+    });
+
+    it('has every checkpoint of a plan longer than a week once the cloud opens', () => {
+      const extra = [7, 8, 9, 10].map((index) => {
+        const view = mockPlanSteps[index - 7];
+        return { ...view, state: 'locked' as const, step: { ...view.step, id: `extra-${index}`, day: index + 1 } };
+      });
+      mockPlanSteps = [...mockPlanSteps, ...extra];
+      const { root, show } = renderScene(voyage({ phase: 'crossing' }));
+      drawFrames(ISLAND_STEPS);
+
+      show(voyage({ phase: 'arriving' }));
+
+      expect([...pieces(root)].filter((id) => /^plan-checkpoint-\d+$/.test(id))).toHaveLength(11);
+    });
+
+    it.each(['home', 'arriving', 'island', 'returning'] as VoyagePhase[])('is whole on its first draw while %s, when no cloud hides it', (phase) => {
+      const whole = pieces(renderScene(voyage()).root);
+
+      expect(pieces(renderScene(voyage({ phase })).root)).toEqual(whole);
+    });
+
+    it('is whole the moment the cloud opens, even if it opened before all of it was up', () => {
+      const whole = pieces(renderScene(voyage()).root);
+      const { root, show } = renderScene(voyage({ phase: 'crossing' }));
+      drawFrames(1);
+
+      show(voyage({ phase: 'arriving' }));
+
+      expect(pieces(root)).toEqual(whole);
+    });
+
+    it('says it is ready once all of it is up, its picture has loaded and two frames have been drawn, while the cloud is shut', () => {
       const given = voyage({ phase: 'crossing' });
       const { root } = renderScene(given);
 
       act(() => { picture(root, 'island-picture').props.onLoad(); });
+      drawFrames(ISLAND_STEPS - 1);
       expect(given.islandReady).not.toHaveBeenCalled();
       drawFrames(1);
       expect(given.islandReady).not.toHaveBeenCalled();
       drawFrames(1);
+
+      expect(given.islandReady).toHaveBeenCalledTimes(1);
+    });
+
+    it('waits for a picture that loads after all the rest is up', () => {
+      const given = voyage({ phase: 'crossing' });
+      const { root } = renderScene(given);
+      drawFrames(ISLAND_STEPS + 3);
+      expect(given.islandReady).not.toHaveBeenCalled();
+
+      act(() => { picture(root, 'island-picture').props.onLoad(); });
+      drawFrames(2);
 
       expect(given.islandReady).toHaveBeenCalledTimes(1);
     });
@@ -763,6 +843,8 @@ describe('IslandScene', () => {
       const first = voyage({ phase: 'crossing' });
       const { root, show } = renderScene(first);
       act(() => { picture(root, 'island-picture').props.onLoad(); });
+      drawFrames(ISLAND_STEPS);
+      expect(first.islandReady).not.toHaveBeenCalled();
 
       const moved = voyage({ phase: 'arriving' });
       show(moved);

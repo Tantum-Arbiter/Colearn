@@ -19,18 +19,19 @@ describe('PREWARMED_PAGES', () => {
 });
 
 describe('prewarmedDuring', () => {
-  // mounted half a second into the dive, the island stopped the zoom for 170-240 ms; mounted
-  // under the shut cloud, the same work cannot be seen
-  it.each(['home', 'leaving'] as VoyagePhase[])('keeps the island unmounted while %s, so the dive never waits on it', (phase) => {
-    expect(prewarmedDuring(phase)).toEqual(PREWARMED_PAGES);
-    expect(prewarmedDuring(phase)).not.toContain('island');
+  it('builds pages ahead of time while the child is at rest at home', () => {
+    expect(prewarmedDuring('home')).toEqual(PREWARMED_PAGES);
   });
 
-  it.each(['crossing', 'arriving', 'island', 'returning', 'recrossing', 'landing'] as VoyagePhase[])(
-    'keeps the island mounted from the shut cloud on, while %s, beside the usual pages',
+  it.each(['leaving', 'crossing', 'arriving', 'island', 'returning', 'recrossing', 'landing'] as VoyagePhase[])(
+    'builds none while %s, so no page is ever built on a moving voyage or a living island',
     (phase) => {
-      expect(prewarmedDuring(phase)).toEqual([...PREWARMED_PAGES, 'island']);
+      expect(prewarmedDuring(phase)).toEqual([]);
     }
   );
-});
 
+  it('hands over the same list each time, so asking again starts no timer again', () => {
+    expect(prewarmedDuring('leaving')).toBe(prewarmedDuring('landing'));
+    expect(prewarmedDuring('home')).toBe(prewarmedDuring('home'));
+  });
+});

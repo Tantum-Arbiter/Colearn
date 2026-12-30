@@ -244,6 +244,63 @@ describe('EnhancedPageTransition', () => {
 
       expect(shown(view)).toContain('stories');
     });
+
+    it('should keep a listed page the child opened before it was warmed, through a trip on which nothing is warmed', () => {
+      const at = (page: string, prewarm: string[]) => (
+        <EnhancedPageTransition currentPage={page} pages={PAGES} duration={800} prewarm={prewarm} prewarmAfterMs={1200} />
+      );
+      const settle = () => act(() => { jest.advanceTimersByTime(800); });
+      const view = render(at('stories', ['stories']));
+      settle();
+      view.rerender(at('main', ['stories']));
+      settle();
+      view.rerender(at('account', []));
+      settle();
+
+      view.rerender(at('main', []));
+      settle();
+      expect(shown(view)).toContain('stories');
+      const before = renders.stories;
+      view.rerender(at('main', ['stories']));
+      act(() => { jest.advanceTimersByTime(5000); });
+
+      expect(shown(view)).toContain('stories');
+      expect(renders.stories).toBe(before);
+    });
+
+    it('should call off the warming when nothing is listed any more, and wait the full time again once it is', () => {
+      const warming = (prewarm: string[]) => (
+        <EnhancedPageTransition currentPage="main" pages={PAGES} duration={800} prewarm={prewarm} prewarmAfterMs={1200} />
+      );
+      const view = render(warming(['stories']));
+      act(() => { jest.advanceTimersByTime(1100); });
+      view.rerender(warming([]));
+      act(() => { jest.advanceTimersByTime(5000); });
+      expect(shown(view)).not.toContain('stories');
+
+      view.rerender(warming(['stories']));
+      act(() => { jest.advanceTimersByTime(1199); });
+      expect(shown(view)).not.toContain('stories');
+      act(() => { jest.advanceTimersByTime(1); });
+
+      expect(shown(view)).toContain('stories');
+    });
+
+    it('should still let go of a page nobody listed, once the child has moved on from it', () => {
+      const at = (page: string) => (
+        <EnhancedPageTransition currentPage={page} pages={PAGES} duration={800} prewarm={['stories']} prewarmAfterMs={1200} />
+      );
+      const settle = () => act(() => { jest.advanceTimersByTime(800); });
+      const view = render(at('account'));
+      settle();
+      view.rerender(at('stories'));
+      settle();
+      view.rerender(at('main'));
+      settle();
+
+      expect(shown(view)).not.toContain('account');
+      expect(shown(view)).toContain('stories');
+    });
   });
 
   it('should mount the destination before sliding to it', () => {

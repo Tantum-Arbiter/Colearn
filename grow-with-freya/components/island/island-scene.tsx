@@ -19,7 +19,7 @@ import { HeroSunContainer } from '@/components/home/hero-sun-container';
 import { heroMotionMode } from '@/constants/home-sky';
 import type { TimeOfDay } from '@/constants/home-scene';
 import { islandMapFor } from '@/constants/island-map';
-import { CHECKPOINT_LABEL_CLEARANCE } from '@/constants/island-trail';
+import { CHECKPOINT_LABEL_CLEARANCE, ISLAND_TRAIL } from '@/constants/island-trail';
 import { ISLAND_NIGHT, ISLAND_SKY, islandLayout } from '@/constants/island-scene';
 import { SCREEN_PICTURE } from '@/constants/picture-sizing';
 import { chromeOpacity, islandScale, sunRise } from '@/constants/island-voyage';
@@ -29,6 +29,7 @@ import { useIslandClocks } from '@/hooks/use-island-clocks';
 import { useLearningPlan, type PlanStepView } from '@/hooks/use-learning-plan';
 import { useAccessibility } from '@/hooks/use-accessibility';
 import { useSettledAfterTransition } from '@/hooks/use-ambient-animation';
+import { useBuiltInSteps } from '@/hooks/use-built-in-steps';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { useTimeOfDay } from '@/hooks/use-time-of-day';
 import type { PlanLaunch } from '@/types/learning-plan';
@@ -46,6 +47,10 @@ import { PlanTrail } from './plan-trail';
 import { RoadmapScene } from './roadmap-scene';
 import { ROADMAP, type ScreenRect } from '@/constants/roadmap';
 import { motionDuration } from '@/constants/child-ui-motion';
+
+const BUILD_ORDER = ['picture', 'water', 'falls', 'distance', 'sky', 'horizon', 'life', 'trail', 'panel', 'header'] as const;
+const DAYS_PER_STEP = 2;
+export const ISLAND_STEPS = BUILD_ORDER.length + Math.ceil(ISLAND_TRAIL.length / DAYS_PER_STEP);
 
 export interface IslandSceneProps {
   isActive?: boolean;
@@ -73,6 +78,10 @@ export const IslandScene = memo(function IslandScene({
   const reduceMotion = useReducedMotion();
   const settled = useSettledAfterTransition(isActive && !arriving);
   const [loaded, setLoaded] = useState(false);
+  const built = useBuiltInSteps(ISLAND_STEPS, phase === 'crossing');
+  const whole = built >= ISLAND_STEPS;
+  const daysUp = whole ? Number.POSITIVE_INFINITY : (built - BUILD_ORDER.length) * DAYS_PER_STEP;
+  const up = (piece: (typeof BUILD_ORDER)[number]) => built > BUILD_ORDER.indexOf(piece);
   const clocks = useIslandClocks(settled && !reduceMotion);
   const map = islandMapFor(isTablet);
   const plan = useLearningPlan(isActive, map.trail);
@@ -83,7 +92,7 @@ export const IslandScene = memo(function IslandScene({
   const riseFrom = layout.riseFrom;
 
   useEffect(() => {
-    if (!loaded || phase !== 'crossing') return undefined;
+    if (!loaded || !whole || phase !== 'crossing') return undefined;
     let drawn = 0;
     const drawing = requestAnimationFrame(() => {
       drawn = requestAnimationFrame(() => islandReady());
@@ -92,7 +101,7 @@ export const IslandScene = memo(function IslandScene({
       cancelAnimationFrame(drawing);
       cancelAnimationFrame(drawn);
     };
-  }, [loaded, phase, islandReady]);
+  }, [loaded, whole, phase, islandReady]);
 
   const handleLoad = useCallback(() => setLoaded(true), []);
   const handleSound = useCallback(() => {
@@ -231,64 +240,88 @@ export const IslandScene = memo(function IslandScene({
           onLoad={handleLoad}
         />
 
-        <IslandWater art={map.art} layout={layout} ripple={clocks.ripple} />
-        <IslandWaterfalls art={map.art} layout={layout} clock={clocks.fall} />
-        {map.art.lowTrees.map((tree, index) => (
-          <SwayingTree key={tree.id} tree={tree} layout={layout} wind={clocks.wind} index={index} />
-        ))}
-        {map.art.farClouds.map((cloud) => (
-          <DriftingCloud key={cloud.id} cloud={cloud} layout={layout} tide={clocks.tide} />
-        ))}
-        {map.art.billows.map((billow, index) => (
-          <BillowingCloud key={billow.id} billow={billow} layout={layout} tide={clocks.tide} index={index} />
-        ))}
-
-        {night ? (
-          <View
-            testID="island-night"
-            pointerEvents="none"
-            style={[styles.layer, layout.picture, { backgroundColor: ISLAND_NIGHT.tint, opacity: ISLAND_NIGHT.strength }]}
-          />
+        {up('water') ? (
+          <IslandWater art={map.art} layout={layout} ripple={clocks.ripple} />
         ) : null}
-        {night ? <IslandStars art={map.art} layout={layout} lamp={clocks.lamp} /> : null}
+        {up('falls') ? (
+          <>
+            <IslandWaterfalls art={map.art} layout={layout} clock={clocks.fall} />
+            {map.art.lowTrees.map((tree, index) => (
+              <SwayingTree key={tree.id} tree={tree} layout={layout} wind={clocks.wind} index={index} />
+            ))}
+          </>
+        ) : null}
+        {up('distance') ? (
+          <>
+            {map.art.farClouds.map((cloud) => (
+              <DriftingCloud key={cloud.id} cloud={cloud} layout={layout} tide={clocks.tide} />
+            ))}
+            {map.art.billows.map((billow, index) => (
+              <BillowingCloud key={billow.id} billow={billow} layout={layout} tide={clocks.tide} index={index} />
+            ))}
+          </>
+        ) : null}
 
-        <View
-          testID="island-sun-clip"
-          pointerEvents="box-none"
-          style={[styles.clip, { width, height: layout.clipHeight }]}
-        >
-          <Animated.View testID="island-sun-rise" pointerEvents="box-none" style={[styles.fill, rise]}>
-            <HeroSunContainer
-              sun={layout.sun}
-              timeOfDay={time}
-              mode={heroMotionMode(settled, reduceMotion)}
-              animated={isActive}
-            />
-          </Animated.View>
-        </View>
+        {up('sky') ? (
+          <>
+            {night ? (
+              <View
+                testID="island-night"
+                pointerEvents="none"
+                style={[styles.layer, layout.picture, { backgroundColor: ISLAND_NIGHT.tint, opacity: ISLAND_NIGHT.strength }]}
+              />
+            ) : null}
+            {night ? <IslandStars art={map.art} layout={layout} lamp={clocks.lamp} /> : null}
 
-        {map.art.nearClouds.map((cloud) => (
-          <DriftingCloud key={cloud.id} cloud={cloud} layout={layout} tide={clocks.tide} night={night} />
-        ))}
-        <MoonlitImage testID="island-horizon" source={map.art.horizon} frame={layout.band} night={night} />
-        {map.art.horizonTrees.map((tree, index) => (
-          <SwayingTree
-            key={tree.id}
-            tree={tree}
-            layout={layout}
-            wind={clocks.wind}
-            index={map.art.lowTrees.length + index}
-            night={night}
-          />
-        ))}
-        {night ? (
-          <IslandLights art={map.art} layout={layout} lamp={clocks.lamp} />
-        ) : (
-          <IslandGulls courses={map.gulls} layout={layout} sky={clocks.sky} beat={clocks.beat} />
-        )}
+            <View
+              testID="island-sun-clip"
+              pointerEvents="box-none"
+              style={[styles.clip, { width, height: layout.clipHeight }]}
+            >
+              <Animated.View testID="island-sun-rise" pointerEvents="box-none" style={[styles.fill, rise]}>
+                <HeroSunContainer
+                  sun={layout.sun}
+                  timeOfDay={time}
+                  mode={heroMotionMode(settled, reduceMotion)}
+                  animated={isActive}
+                />
+              </Animated.View>
+            </View>
+          </>
+        ) : null}
 
-        <PlanTrail map={map} layout={layout} litLegs={litLegs} />
-        {plan.steps.map((view) => (
+        {up('horizon') ? (
+          <>
+            {map.art.nearClouds.map((cloud) => (
+              <DriftingCloud key={cloud.id} cloud={cloud} layout={layout} tide={clocks.tide} night={night} />
+            ))}
+            <MoonlitImage testID="island-horizon" source={map.art.horizon} frame={layout.band} night={night} />
+          </>
+        ) : null}
+        {up('life') ? (
+          <>
+            {map.art.horizonTrees.map((tree, index) => (
+              <SwayingTree
+                key={tree.id}
+                tree={tree}
+                layout={layout}
+                wind={clocks.wind}
+                index={map.art.lowTrees.length + index}
+                night={night}
+              />
+            ))}
+            {night ? (
+              <IslandLights art={map.art} layout={layout} lamp={clocks.lamp} />
+            ) : (
+              <IslandGulls courses={map.gulls} layout={layout} sky={clocks.sky} beat={clocks.beat} />
+            )}
+          </>
+        ) : null}
+
+        {up('trail') ? (
+          <PlanTrail map={map} layout={layout} litLegs={litLegs} />
+        ) : null}
+        {plan.steps.slice(0, Math.max(0, daysUp)).map((view) => (
           <PlanCheckpoint
             key={view.step.id}
             view={view}
@@ -303,57 +336,61 @@ export const IslandScene = memo(function IslandScene({
         ))}
       </Animated.View>
 
-      <Animated.View
-        testID="island-plan-panel"
-        pointerEvents="box-none"
-        style={[styles.fill, chrome, planLift.style]}
-        {...hiddenUnderMap}
-      >
-        <PlanPanel
-          current={plan.current}
-          total={plan.steps.length}
-          doneCount={plan.doneCount}
-          bottomInset={insets.bottom}
-          screenWidth={width}
-          screenHeight={height}
-          onStart={handleStart}
-          onPreview={onPreviewActivity ? handlePreview : undefined}
-          onHeight={setCardHeight}
-          cardRef={cardRef}
-        />
-      </Animated.View>
-
-      <Animated.View
-        testID="island-chrome"
-        style={[
-          styles.chrome,
-          {
-            top: chromeTop,
-            left: margin,
-            right: margin,
-            height: buttonSize,
-          },
-          chrome,
-        ]}
-        {...hiddenUnderMap}
-      >
-        <View ref={homeRef} collapsable={false}>
-          <CircleActionButton
-            type="home"
-            testID="island-home-button"
-            label={t('common.home')}
-            onPress={comeBack}
-            accessibilityLabel={t('common.home')}
+      {up('panel') ? (
+        <Animated.View
+          testID="island-plan-panel"
+          pointerEvents="box-none"
+          style={[styles.fill, chrome, planLift.style]}
+          {...hiddenUnderMap}
+        >
+          <PlanPanel
+            current={plan.current}
+            total={plan.steps.length}
+            doneCount={plan.doneCount}
+            bottomInset={insets.bottom}
+            screenWidth={width}
+            screenHeight={height}
+            onStart={handleStart}
+            onPreview={onPreviewActivity ? handlePreview : undefined}
+            onHeight={setCardHeight}
+            cardRef={cardRef}
           />
-        </View>
-        <CircleActionButton
-          type="audio"
-          testID="island-sound-button"
-          muted={isMuted}
-          onPress={handleSound}
-          accessibilityLabel={t('catalogue.sound')}
-        />
-      </Animated.View>
+        </Animated.View>
+      ) : null}
+
+      {up('header') ? (
+        <Animated.View
+          testID="island-chrome"
+          style={[
+            styles.chrome,
+            {
+              top: chromeTop,
+              left: margin,
+              right: margin,
+              height: buttonSize,
+            },
+            chrome,
+          ]}
+          {...hiddenUnderMap}
+        >
+          <View ref={homeRef} collapsable={false}>
+            <CircleActionButton
+              type="home"
+              testID="island-home-button"
+              label={t('common.home')}
+              onPress={comeBack}
+              accessibilityLabel={t('common.home')}
+            />
+          </View>
+          <CircleActionButton
+            type="audio"
+            testID="island-sound-button"
+            muted={isMuted}
+            onPress={handleSound}
+            accessibilityLabel={t('catalogue.sound')}
+          />
+        </Animated.View>
+      ) : null}
 
       {shownStep ? (
         <Animated.View

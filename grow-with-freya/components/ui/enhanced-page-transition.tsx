@@ -108,6 +108,8 @@ export const EnhancedPageTransition: React.FC<EnhancedPageTransitionProps> = ({
   }
   const [warmed, setWarmed] = useState<readonly string[]>(NO_PREWARM);
   const showing = [currentPage, slide.from, slide.recent];
+  const opened = prewarm.filter((key) => !warmed.includes(key) && showing.includes(key));
+  if (opened.length > 0) setWarmed([...warmed, ...opened]);
   const coldKey = prewarm.filter((key) => !warmed.includes(key) && !showing.includes(key)).join('|');
 
   useEffect(() => {

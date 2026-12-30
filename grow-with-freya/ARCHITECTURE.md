@@ -1398,9 +1398,12 @@ How it holds together:
   same length.
 - **The page changes only under full cloud**, and at once: `island` is in `INSTANT_PAGES`, so
   `EnhancedPageTransition` places it without a slide. The island is mounted there too, under the
-  shut cloud (`prewarmedDuring(phase)` keeps it unmounted while `home` and `leaving`), and says it
-  is ready once its picture has loaded and two frames have been drawn; the cloud waits for that,
-  for at most `crossingMaxMs`.
+  shut cloud, a piece for each frame the screen draws (`BUILD_ORDER` in `island-scene.tsx`, paced
+  from the UI thread by `hooks/use-built-in-steps.ts`; JavaScript's own frames run ahead of the
+  screen, and paced by those the pieces piled into one 80 ms stall). It says it is ready once every
+  piece is up, its picture has loaded and two frames have been drawn; the cloud waits for that, for
+  at most `crossingMaxMs`. On an iPhone 11, first trip after launch, it took 516 ms of the 800. In
+  any other phase the island is whole on its first draw.
 - **No work lands on a moving frame** (2026-10-03, after the operator saw the voyage jitter).
   Each rule below came from a recording of the first trip after launch on an iPhone 16 Pro
   simulator, reading the gaps in `xcrun simctl io recordVideo`'s frame timestamps:
@@ -1413,8 +1416,10 @@ How it holds together:
   - The island and the home count as settled (their trees, waves, sky and sun start moving) only
     once they have arrived: the island not while `crossing` or `arriving`, the home not while
     `recrossing` or `landing`. Counted from the page switch, both started 0.8 s later, mid-arrival.
-  - `EnhancedPageTransition` warms only pages that are not already showing; warming the island
-    while the child was on it re-rendered every page 1.2 s after the switch, mid-arrival.
+  - Pages are warmed only while the voyage is `home` (`prewarmedDuring`), and one on the warm list
+    that the child has opened stays mounted like the others. Until 2026-12-30 the trip back dropped
+    the library, then built it again 1.2 s after the switch: on an iPad the cards sliding home stood
+    still, half faded, for 100 ms and jumped to their places.
   - The header and the step card are never fully transparent (`CHROME_TRACE`, 1%), so iOS draws
     them under the cloud rather than for the first time as they begin to fade in.
   Measured on the first trip after launch: the dive went from 17 frames lost (worst 168 ms) to

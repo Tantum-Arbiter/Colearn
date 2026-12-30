@@ -128,4 +128,23 @@ the iPad's focus search, the remaining slow skies and pictures). "Books" and "no
 | Peak memory (MB) | 534 | 346 | 341 | 591 | 437 | 434 |
 
 Both are still over the 5 ms/s limit, the iPad only just. On the iPhone 11 the second round's hitch change is
-within what `compare` calls noise; its gain there is the work saved. The island is now the roughest screen on both.
+within what `compare` calls noise; its gain there is the work saved.
+
+### The island, later the same evening
+
+Before (dc6c996b) and after the island was built a piece a frame under its cloud and pages stopped being warmed
+during the voyage. `app-tour`, 4 min, middle of three runs each, taken in turn. Not to be read against the table
+above, whose runs were longer.
+
+| | iPhone 11: before | after | iPad Pro 12.9-inch: before | after |
+|---|---|---|---|---|
+| Hitch, whole run (ms/s) | 6.1 | 5.0 | 5.9 | 4.2 |
+| Hitch, island | 9.7 | 1.6 | 13.3 | 8.1 |
+| Worst frame on the island (ms) | 100 | 36 | 86 | 33 |
+| Hitch, home | 5.3 | 5.1 | 5.3 | 3.9 |
+| Hitch, library | 11.5 | 7.9 | 10.8 | 10.0 |
+| Hitch, reader | 5.1 | 5.7 | 1.7 | 1.5 |
+| Peak memory (MB) | 342 | 341 | 430 | 432 |
+
+The iPad is under the 5 ms/s limit and the iPhone 11 on it (its runs were 5.0, 4.5 and 5.1). What is left on the
+island falls under the shut cloud, where nothing can be seen to stop. The library is now the roughest screen on both.
