@@ -2,8 +2,9 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
+import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import { Fonts } from '@/constants/theme';
+import { usePageShowing } from '@/contexts/page-showing-context';
 import { useAccessibility } from '@/hooks/use-accessibility';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 
@@ -48,6 +49,7 @@ function Sparkle({ at, index, still, testID }: { at: number; index: number; stil
   const shine = useSharedValue(still ? 0.85 : 0.25);
   useEffect(() => {
     if (still) {
+      cancelAnimation(shine);
       shine.value = 0.85;
       return;
     }
@@ -78,6 +80,8 @@ interface BookProgressProps {
 
 export function BookProgress({ fraction, label, accessibilityLabel, size = 'regular', testID = 'book-progress' }: BookProgressProps) {
   const still = useReducedMotion();
+  const showing = usePageShowing();
+  const resting = still || !showing;
   const { scaledFontSize } = useAccessibility();
   const metrics = BOOK_PROGRESS[size];
   const percent = Math.round(Math.min(1, Math.max(0, fraction)) * 100);
@@ -93,7 +97,8 @@ export function BookProgress({ fraction, label, accessibilityLabel, size = 'regu
   const grow = useSharedValue(still ? 1 : 0);
 
   useEffect(() => {
-    if (still) {
+    if (resting) {
+      [glow, sweep, pulse].forEach((loop) => cancelAnimation(loop));
       glow.value = 0.45;
       sweep.value = 0;
       pulse.value = 1;
@@ -117,7 +122,7 @@ export function BookProgress({ fraction, label, accessibilityLabel, size = 'regu
       ),
       -1,
     );
-  }, [still, glow, sweep, pulse]);
+  }, [resting, glow, sweep, pulse]);
 
   useEffect(() => {
     if (still) {
@@ -191,7 +196,7 @@ export function BookProgress({ fraction, label, accessibilityLabel, size = 'regu
               )}
             </View>
             {sparkles.map((at, index) => (
-              <Sparkle key={at} at={at} index={index} still={still} testID={`${testID}-sparkle-${index}`} />
+              <Sparkle key={at} at={at} index={index} still={resting} testID={`${testID}-sparkle-${index}`} />
             ))}
             {percent > 0 && (
               <Animated.View

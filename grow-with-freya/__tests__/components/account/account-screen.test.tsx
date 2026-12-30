@@ -18,6 +18,7 @@ import { heroContentTop, heroSunFrame } from '@/constants/home-sky';
 import { reminderService } from '@/services/reminder-service';
 import { GUIDE_STEPS } from '@/constants/owl-guide';
 import { ApiClient } from '@/services/api-client';
+import { PageShowing } from '@/contexts/page-showing-context';
 
 const mockTimeOfDay = jest.fn(() => 'night');
 
@@ -91,8 +92,19 @@ jest.mock('@/components/reminders', () => {
   };
 });
 
-jest.mock('@/components/account/terms-conditions-screen', () => ({ TermsConditionsContent: () => null }));
-jest.mock('@/components/account/privacy-policy-screen', () => ({ PrivacyPolicyContent: () => null }));
+const mockInnerPages = { terms: true, privacy: true };
+jest.mock('@/components/account/terms-conditions-screen', () => ({
+  TermsConditionsContent: () => {
+    mockInnerPages.terms = require('@/contexts/page-showing-context').usePageShowing();
+    return null;
+  },
+}));
+jest.mock('@/components/account/privacy-policy-screen', () => ({
+  PrivacyPolicyContent: () => {
+    mockInnerPages.privacy = require('@/contexts/page-showing-context').usePageShowing();
+    return null;
+  },
+}));
 jest.mock('@/components/account/edit-profile-screen', () => {
   const { View } = require('react-native');
   return { EditProfileContent: () => <View testID="edit-profile-content" /> };
@@ -756,5 +768,39 @@ describe('AccountScreen journey bar', () => {
     fireEvent.press(navItem(tree, 'screensafe'));
 
     expect(onNavigate).not.toHaveBeenCalled();
+  });
+});
+
+describe('the pages waiting beside the settings', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.useFakeTimers();
+    Object.assign(mockStore, MUTABLE_STORE_DEFAULTS);
+    (ApiClient.isAuthenticated as jest.Mock).mockResolvedValue(false);
+  });
+  afterEach(() => jest.useRealTimers());
+
+  it.each([
+    ['terms', { terms: true, privacy: false }],
+    ['privacy', { terms: false, privacy: true }],
+  ])('rest until %s is opened, while the page is away, and once it has gone', (page, open) => {
+    const account = (showing: boolean) => (
+      <PageShowing.Provider value={showing}><AccountScreen onBack={jest.fn()} /></PageShowing.Provider>
+    );
+    const tree = render(account(true));
+    expect(mockInnerPages).toEqual({ terms: false, privacy: false });
+
+    press(tree, `account-${page}`);
+    expect(mockInnerPages).toEqual(open);
+
+    tree.rerender(account(false));
+    expect(mockInnerPages).toEqual({ terms: false, privacy: false });
+
+    tree.rerender(account(true));
+    expect(mockInnerPages).toEqual(open);
+
+    press(tree, 'header-back');
+    settleSlide();
+    expect(mockInnerPages).toEqual({ terms: false, privacy: false });
   });
 });

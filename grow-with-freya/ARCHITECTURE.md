@@ -1897,6 +1897,17 @@ socket; the server, concept format, templates and authoring loop live outside th
 root `game-sandbox/` module (see its README and AGENTS.md; moved there from ai-tools on
 2026-12-06).
 
+### Performance runs (test builds only)
+
+A link with `?perf=<scenario>` makes the app drive itself round a scripted journey and record how the
+device copes. `hooks/use-performance-run.ts` answers it only where `isE2eAllowed` does, so a store
+build ignores it. The readings come from a local native module,
+[`modules/device-performance`](modules/device-performance/README.md), which writes them to a file on
+the device and never sends them. Scenarios are in `constants/performance-scenarios.ts`; a screen joins
+in with `usePerfCommand` (the reader answers `reader-begin`, `reader-next` and `reader-close`), returning `false` when
+it could not do the step, which the report then names. Run it with
+[`tools/perf`](../tools/perf/README.md).
+
 ## Story Garden (feature-flagged)
 
 The child-facing catalogue and the book-opening ritual, gated by `useStoryGarden`
@@ -1958,7 +1969,43 @@ persisted state is loaded.
 Arabic (`ar`) is RTL but the app does not yet have full RTL layout support -text renders correctly
 but layout remains LTR.
 
+### Pictures and skies that never hold up the screen
+
+On iOS, `expo-image` shrinks an oversized picture to its frame on the main thread, each time it loads or
+its frame changes, and `expo-linear-gradient` redraws in software on every resize. Pages stay mounted
+behind the reader and all resize when a phone turns, so both used to freeze a book for up to a second.
+
+- `constants/picture-sizing.ts`: spread `SCREEN_PICTURE` on a picture that fills most of the screen, whatever
+  its `contentFit`, and the graphics chip scales it. It keeps the full picture in memory, so leave it off
+  small tiles. Do not use `enforceEarlyResizing` for those: it can leave the small copy in memory under the
+  full picture's address, and the reader would then show it full screen.
+- `components/ui/sky-gradient.tsx`: `SkyGradient` for any opaque, full-screen, top-to-bottom sky.
+  `LinearGradient` is still right for small, angled or see-through washes.
+- `contexts/page-window-context.tsx`: on a phone, only a book turns the screen. From the moment a book opens
+  until it has closed and the phone is upright, the pages behind it keep their upright size and safe areas,
+  so they are not laid out twice per book. If the phone never turns back, they let go after
+  `ORIENTATION_SETTLE_TIMEOUT_MS`. iPads and tablets always follow the turn. A page that stays mounted
+  behind a book reads `usePageWindow()`, not `useWindowDimensions()`; so does `useAccessibility()`.
+- The same provider stops drawing the pages while the book covers them, on every device, and while a book
+  is moving on a phone that has turned. iPadOS searches everything drawn for something to focus at each
+  page turn, which cost a turn about 75 ms.
+- The library takes `bookOpen` and holds the reading place (`hooks/use-held-while.ts`) until the book starts
+  to close, so a page turn does not change the featured card behind it.
+- **A page that is not showing does not move.** `usePageShowing()` (`contexts/page-showing-context.tsx`) is
+  true only for the page on screen, stays true until that page has slid right away, and is false behind an
+  open book. `useAmbientLoop` and `useSettledAfterTransition` ask it already; any other endless animation on a
+  page must ask it itself. A loop also gated on the screen's own `isActive` (home's skies, the island's clocks)
+  still stops as the slide begins, as it always has. A screen kept mounted beside a page, as Terms and Privacy are
+  beside the settings, needs its own `PageShowing.Provider`: their star fields once twinkled from launch
+  onwards, on every screen.
+- Do not animate an `expo-image` itself: it loads and shrinks its picture again on every update. Put it, still,
+  inside an `Animated.View` (`components/home/sky-face.tsx`).
+- `modules/quiet-focus`: on an iPad the keyboard focus search is offered nothing until Tab or an arrow key is
+  pressed. It is native only and adds nothing to the React tree, because a wrapper there would be a layer of
+  its own and break the shared stack described under the owl's tours.
+
 ## Key Design Decisions
+
 
 ### 1. Bundled + CMS hybrid model
 Core stories ship with the app binary for instant offline access. New stories are added via CMS

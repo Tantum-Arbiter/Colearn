@@ -1,6 +1,6 @@
 import React, { memo } from 'react';
 import { View, StyleSheet } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import { SkyGradient } from '@/components/ui/sky-gradient';
 import { HOME_THEMES, type TimeOfDay } from '@/constants/home-scene';
 import { useSettledAfterTransition } from '@/hooks/use-ambient-animation';
 import { EarthHorizon } from '@/components/ui/earth-horizon';
@@ -28,7 +28,7 @@ export const NightSky = memo(function NightSky({
 
   return (
     <View testID={testID} style={StyleSheet.absoluteFill} pointerEvents="none">
-      <LinearGradient
+      <SkyGradient
         testID={`${testID}-colour`}
         colors={[theme.skyTop, theme.skyMid, theme.skyBottom]}
         locations={[0, 0.5, 1]}

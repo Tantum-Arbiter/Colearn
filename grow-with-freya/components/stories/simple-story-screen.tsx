@@ -15,6 +15,7 @@ interface SimpleStoryScreenProps {
   /** Opens the grown-ups' area from the profile page's settings control. */
   onOpenSettings?: () => void;
   isActive?: boolean;
+  bookOpen: boolean;
 }
 
 export function SimpleStoryScreen({
@@ -24,6 +25,7 @@ export function SimpleStoryScreen({
   sectionRequest,
   onOpenSettings,
   isActive,
+  bookOpen,
 }: SimpleStoryScreenProps) {
   return (
     <StoryCatalogueScreen
@@ -32,6 +34,7 @@ export function SimpleStoryScreen({
       sectionRequest={sectionRequest}
       onOpenSettings={onOpenSettings}
       isActive={isActive}
+      bookOpen={bookOpen}
     />
   );
 }

@@ -133,6 +133,15 @@ describe('openStoryStraight', () => {
     expect(STORY_STRAIGHT_IN.glideMs).toBeLessThanOrEqual(800);
   });
 
+  it('never shrinks the cover or the page on the main thread, so the book opens without a freeze', () => {
+    screen(834, 1194, true);
+    const tree = open();
+    const pictures = tree.UNSAFE_root.findAll((node: any) => ['file://thumbnail.webp', 'file://page-3.webp'].includes(node.props.source?.uri));
+
+    expect(new Set(pictures.map((node: any) => node.props.source.uri)).size).toBe(2);
+    pictures.forEach((node: any) => expect(node.props.allowDownscaling).toBe(false));
+  });
+
   it('keeps the title on the sliding book clear of its spine', () => {
     screen(834, 1194, true);
     const tree = open();

@@ -6,11 +6,12 @@
 
 import React from 'react';
 import { render } from '@testing-library/react-native';
-import { withRepeat } from 'react-native-reanimated';
+import { cancelAnimation, withRepeat } from 'react-native-reanimated';
 import { ProfileNavAvatar } from '@/components/child-ui/profile-nav-avatar';
 import { NAV_RING_SIZE } from '@/components/child-ui/child-bottom-navigation';
 import { AVATAR_OPTIONS } from '@/components/onboarding/onboarding-pages';
 import { ACCENT_GOLD, TEXT_PRIMARY } from '@/constants/night-palette';
+import { PagesAtRest } from '@/contexts/page-showing-context';
 
 // Every .webp maps to the same image mock, so real AVATAR_OPTIONS art is
 // indistinguishable between avatars -- a test asserting on it proves nothing.
@@ -189,5 +190,30 @@ describe('held still for a picture', () => {
 
     expect(underTest.UNSAFE_root.findAll((n: any) => n.props.name === 'log-in-outline')).toHaveLength(0);
     expect(withRepeat).not.toHaveBeenCalled();
+  });
+});
+
+describe('the sign-in cue behind an open book', () => {
+  const bar = (behindBook: boolean) => <PagesAtRest.Provider value={behindBook}><ProfileNavAvatar selected={false} /></PagesAtRest.Provider>;
+  const glyphs = (tree: ReturnType<typeof render>) => tree.UNSAFE_root.findAll((n: any) => n.props.testID === 'profile-nav-avatar-highlight').length;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockAppState.isGuestMode = true;
+  });
+
+  it('rests while the book covers the bar and starts again afterwards, without redrawing the slot', () => {
+    const tree = render(bar(false));
+    const drawn = glyphs(tree);
+    expect(drawn).toBeGreaterThan(0);
+    expect(withRepeat).toHaveBeenCalledTimes(1);
+
+    tree.rerender(bar(true));
+    expect(withRepeat).toHaveBeenCalledTimes(1);
+    expect(cancelAnimation).toHaveBeenCalled();
+    expect(glyphs(tree)).toBe(drawn);
+
+    tree.rerender(bar(false));
+    expect(withRepeat).toHaveBeenCalledTimes(2);
   });
 });

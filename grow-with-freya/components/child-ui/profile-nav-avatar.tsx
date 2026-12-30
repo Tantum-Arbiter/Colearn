@@ -17,6 +17,7 @@ import { LOGIN_CUE, loginCuePose, loginGlyphSize } from '@/constants/login-cue';
 import { AVATAR_OPTIONS } from '@/components/onboarding/onboarding-pages';
 import { useAppStore } from '@/store/app-store';
 import { needsSignIn } from '@/store/session';
+import { usePageShowing } from '@/contexts/page-showing-context';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 
 /** As big as the Screensafe ring in the same bar: the child's own face is the bar's other landmark. */
@@ -57,9 +58,11 @@ export function ProfileNavAvatar({
   const spin = !reduceMotion;
   const cues = hold === undefined && wanted;
   const showsLogin = hold === 'login' || cues;
+  const showing = usePageShowing();
+  const cueing = cues && showing;
 
   useEffect(() => {
-    if (!cues) {
+    if (!cueing) {
       cancelAnimation(cue);
       cue.value = hold === 'login' ? 1 : 0;
       return undefined;
@@ -82,7 +85,7 @@ export function ProfileNavAvatar({
     return () => {
       cancelAnimation(cue);
     };
-  }, [cues, hold, cue]);
+  }, [cueing, hold, cue]);
 
   const avatarStyle = useAnimatedStyle(() => {
     const pose = loginCuePose(cue.value, spin).avatar;

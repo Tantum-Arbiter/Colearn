@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useWindowDimensions } from 'react-native';
+import { usePageWindow } from '@/contexts/page-window-context';
 import { useAppStore } from '@/store/app-store';
 
 // Max content width for tablet layouts to prevent stretching
@@ -41,7 +41,7 @@ export const TEXT_SIZE_OPTIONS = [
 
 export function useAccessibility(): AccessibilityScale {
   const textSizeScale = useAppStore((state) => state.textSizeScale);
-  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
+  const { width: screenWidth, height: screenHeight } = usePageWindow();
   // Use the SHORTER dimension to detect tablet - this is consistent regardless of orientation
   // A phone in landscape still has a short dimension < 768, while tablets have short dimension >= 768
   const shortDimension = Math.min(screenWidth, screenHeight);

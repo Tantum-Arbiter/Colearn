@@ -1,6 +1,7 @@
 import React, { ReactNode, useMemo } from 'react';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import { StyleSheet, View } from 'react-native';
+import { usePageWindow } from '@/contexts/page-window-context';
+import { SkyGradient } from '@/components/ui/sky-gradient';
 import Svg, { Path } from 'react-native-svg';
 import { ACCENT_GOLD, SKY_GRADIENT_WORLD } from '@/constants/night-palette';
 import { generateStarPositions } from '@/components/main-menu/utils';
@@ -84,7 +85,7 @@ export function CelestialBackground({
   accentStars = 3,
   children,
 }: CelestialBackgroundProps) {
-  const { width, height } = useWindowDimensions();
+  const { width, height } = usePageWindow();
   const stars = useMemo(
     () => clearOfPlanet(
       generateStarPositions(starCount + accentStars, STAR_SEED),
@@ -96,7 +97,7 @@ export function CelestialBackground({
   const goldEvery = goldStarRatio > 0 ? Math.max(2, Math.round(1 / goldStarRatio)) : 0;
 
   return (
-    <LinearGradient colors={SKY_GRADIENT_WORLD} style={styles.fill}>
+    <SkyGradient colors={SKY_GRADIENT_WORLD} style={styles.fill}>
       <View style={StyleSheet.absoluteFill} pointerEvents="none" testID="celestial-star-field">
         {stars.map((star, index) => {
           if (index >= starCount) {
@@ -121,7 +122,7 @@ export function CelestialBackground({
         })}
       </View>
       {children}
-    </LinearGradient>
+    </SkyGradient>
   );
 }
 

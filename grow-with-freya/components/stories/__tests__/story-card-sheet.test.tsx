@@ -723,3 +723,17 @@ describe('StoryCardSheet', () => {
     });
   });
 });
+
+describe('what a story card costs to draw', () => {
+  it('shades the cover without drawing the shade in software, and lets touches through it', () => {
+    const { UNSAFE_root } = render(<StoryCardSheet {...defaultProps} />);
+    const shades = UNSAFE_root.findAll((node: any) => node.props?.testID === 'story-card-cover-shade' && (StyleSheet.flatten(node.props.style) as any).experimental_backgroundImage);
+
+    expect(shades.length).toBeGreaterThan(0);
+    shades.forEach((shade: any) => {
+      const style: any = StyleSheet.flatten(shade.props.style);
+      expect(style.experimental_backgroundImage[0].colorStops.map((stop: any) => Math.round(parseFloat(stop.positions[0])))).toEqual([0, 55, 85, 100]);
+      expect(style.pointerEvents).toBe('none');
+    });
+  });
+});

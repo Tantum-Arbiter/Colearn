@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { cancelAnimation, withRepeat, withTiming, Easing, type SharedValue } from 'react-native-reanimated';
+import { usePageShowing } from '@/contexts/page-showing-context';
 import { PAGE_TRANSITION_DURATION_MS } from '@/constants/page-transition';
 
 export type AmbientStarter = (value: SharedValue<number>) => void;
@@ -11,9 +12,11 @@ export function spinStars(durationMs: number): AmbientStarter {
 }
 
 export function useSettledAfterTransition(
-  active: boolean,
+  wanted: boolean,
   delayMs: number = PAGE_TRANSITION_DURATION_MS
 ): boolean {
+  const showing = usePageShowing();
+  const active = wanted && showing;
   const [settled, setSettled] = useState(false);
 
   useEffect(() => {
@@ -30,12 +33,14 @@ export function useSettledAfterTransition(
 }
 
 export function useAmbientLoop(
-  active: boolean,
+  wanted: boolean,
   value: SharedValue<number>,
   start: AmbientStarter,
   restValue: number,
   delayMs: number = PAGE_TRANSITION_DURATION_MS
 ): void {
+  const showing = usePageShowing();
+  const active = wanted && showing;
   const startRef = useRef(start);
 
   useEffect(() => {

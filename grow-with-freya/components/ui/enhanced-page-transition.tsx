@@ -9,6 +9,8 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { getScreenDimensions } from '@/components/main-menu/constants';
+import { PageShowing } from '@/contexts/page-showing-context';
+import { useHeldPageWindow } from '@/contexts/page-window-context';
 import { crossesView, pageOffset, slideTravel, snapToPixel } from '@/constants/page-slide';
 import { cloudGap } from '@/constants/earth';
 import { NIGHT_VOID } from '@/constants/night-palette';
@@ -37,12 +39,13 @@ interface AnimatedPageProps {
   pageKey: string;
   pageComponent: React.ReactNode;
   isActive: boolean;
+  showing: boolean;
   animationValue: SharedValue<number>;
 }
 
 // Memoized page component to prevent unnecessary re-renders
 const AnimatedPage: React.FC<AnimatedPageProps> = memo(function AnimatedPage({
-  pageKey, pageComponent, isActive, animationValue,
+  pageKey, pageComponent, isActive, showing, animationValue,
 }) {
   // Normal slide animation
   const slideStyle = useAnimatedStyle(() => ({
@@ -60,11 +63,13 @@ const AnimatedPage: React.FC<AnimatedPageProps> = memo(function AnimatedPage({
       ]}
       pointerEvents={isActive ? 'auto' : 'none'}
     >
-      {pageComponent || (
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: 'red' }}>
-          <Text style={{ color: 'white', fontSize: 18 }}>Missing component for {pageKey}</Text>
-        </View>
-      )}
+      <PageShowing.Provider value={showing}>
+        {pageComponent || (
+          <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: 'red' }}>
+            <Text style={{ color: 'white', fontSize: 18 }}>Missing component for {pageKey}</Text>
+          </View>
+        )}
+      </PageShowing.Provider>
     </Animated.View>
   );
 });
@@ -83,8 +88,11 @@ export const EnhancedPageTransition: React.FC<EnhancedPageTransitionProps> = ({
   instant = NONE_INSTANT,
 }) => {
   // Get initial screen height and track changes
-  const [screenHeight, setScreenHeight] = React.useState(() => getScreenDimensions().height);
-  const [screenWidth, setScreenWidth] = React.useState(() => getScreenDimensions().width);
+  const heldWindow = useHeldPageWindow();
+  const [liveHeight, setScreenHeight] = React.useState(() => getScreenDimensions().height);
+  const [liveWidth, setScreenWidth] = React.useState(() => getScreenDimensions().width);
+  const screenHeight = heldWindow?.height ?? liveHeight;
+  const screenWidth = heldWindow?.width ?? liveWidth;
 
   // Block touch input during page transitions so buttons can't be pressed mid-slide
   const [isTransitioning, setIsTransitioning] = useState(false);
@@ -223,7 +231,7 @@ export const EnhancedPageTransition: React.FC<EnhancedPageTransitionProps> = ({
   });
 
   return (
-    <View testID="page-transition-backdrop" style={styles.container}>
+    <View testID="page-transition-backdrop" style={[styles.container, heldWindow && { flex: 0, width: heldWindow.width, height: heldWindow.height }]}>
       <GapSky testID="page-transition-gap-sky" mainOffset={mainTranslateY} width={screenWidth} height={screenHeight} gap={gap} />
       {Object.entries(pages).map(([pageKey, pageComponent]) => {
         // Only render pages that have animation values, and only the ones in play:
@@ -241,6 +249,7 @@ export const EnhancedPageTransition: React.FC<EnhancedPageTransitionProps> = ({
             pageKey={pageKey}
             pageComponent={pageComponent}
             isActive={isActive}
+            showing={isActive || slide.from === pageKey}
             animationValue={pageAnimations[pageKey]}
           />
         );

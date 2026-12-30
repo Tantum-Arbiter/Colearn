@@ -424,3 +424,13 @@ describe('FeaturedStoryCard', () => {
     expect(byTestId(pick, 'todays-pick-card-label').some((n: any) => n.props.children === 'catalogue.todaysPick')).toBe(true);
   });
 });
+
+describe('FeaturedStoryCard pictures', () => {
+  it('never shrinks the blurred copy or any slice of the sharp one on the main thread', () => {
+    const tree = render(<FeaturedStoryCard story={fromStory(story())} width={340} language="en" onOpen={jest.fn()} />);
+    const pictures = tree.UNSAFE_root.findAll((n: any) => n.props.source?.uri === 'file://wombat.webp');
+
+    expect(pictures.length).toBeGreaterThanOrEqual(INSIGHT_FEATHER_STEPS + 2);
+    pictures.forEach((n: any) => expect(n.props.allowDownscaling).toBe(false));
+  });
+});

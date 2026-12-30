@@ -60,6 +60,13 @@ describe('GapSky', () => {
     expect(flat(view, 'gap-sky').height).toBeCloseTo(GAP + EARTH.seamOverlap, 6);
   });
 
+  it('should never shrink the planet on the main thread', () => {
+    const view = render(<GapSky mainOffset={offset(0)} width={WIDTH} height={HEIGHT} gap={GAP} />);
+    const [planet] = view.UNSAFE_root.findAll((n: any) => n.props.source === PLANET_ART.source);
+
+    expect(planet.props.allowDownscaling).toBe(false);
+  });
+
   it('should draw nothing when there is no gap', () => {
     const view = render(<GapSky mainOffset={offset(0)} width={WIDTH} height={HEIGHT} gap={0} />);
 
@@ -119,6 +126,12 @@ describe('CloudRing', () => {
     expect(layer.props.pointerEvents).toBe('none');
     expect(layer.props.accessibilityElementsHidden).toBe(true);
     expect(layer.props.importantForAccessibility).toBe('no-hide-descendants');
+  });
+
+  it('should never shrink the ring on the main thread', () => {
+    const [ring] = renderRing().UNSAFE_root.findAll((n: any) => n.props.source === CLOUD_RING_ART.source);
+
+    expect(ring.props.allowDownscaling).toBe(false);
   });
 
   it('should draw nothing when there is no gap', () => {

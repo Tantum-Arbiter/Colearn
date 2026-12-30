@@ -12,6 +12,8 @@ import { fireEvent, render, type RenderResult } from '@testing-library/react-nat
 import { RadialGradient } from 'react-native-svg';
 import { SkyFace } from '@/components/home/sky-face';
 import { SKY_FACE_RHYTHM, SKY_FACE_SPARKLES } from '@/constants/sky-face';
+import { act } from '@testing-library/react-native';
+import { PageShowing } from '@/contexts/page-showing-context';
 
 const reanimated = jest.requireMock('react-native-reanimated');
 
@@ -119,5 +121,30 @@ describe('SkyFace', () => {
     renderFace({ animated: false });
 
     expect(laughsStarted()).toBe(before);
+  });
+});
+
+describe('SkyFace and the page it is on', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  it.each([
+    ['showing', true],
+    ['hidden', false],
+  ])('pulls faces only while its page is %s', (_, showing) => {
+    render(<PageShowing.Provider value={showing}><SkyFace size={110} timeOfDay="night" /></PageShowing.Provider>);
+    const before = laughsStarted();
+    for (let second = 0; second < 120; second += 1) act(() => { jest.advanceTimersByTime(1000); });
+
+    expect(laughsStarted() > before).toBe(showing);
+  });
+
+  it('fades the laughing face without touching the picture, and never has a picture shrunk', () => {
+    const { view } = renderFace();
+    const laughing = byTestId(view, 'sky-face-laughing')[0];
+
+    expect(StyleSheet.flatten(laughing.props.style)).not.toHaveProperty('opacity');
+    [laughing, byTestId(view, 'sky-face-resting')[0]].forEach((picture) => expect(picture.props.allowDownscaling).toBe(false));
+    expect(byTestId(view, 'sky-face-laugh').length).toBeGreaterThan(0);
   });
 });

@@ -1,7 +1,9 @@
 import React, { memo } from 'react';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
+import { usePageWindow } from '@/contexts/page-window-context';
 import { planetHorizonLayout, type EarthEdge } from '@/constants/earth';
+import { SCREEN_PICTURE } from '@/constants/picture-sizing';
 import { PLANET_ART } from '@/constants/planet-art';
 
 export interface EarthHorizonProps {
@@ -17,7 +19,7 @@ export const EarthHorizon = memo(function EarthHorizon({
   height: heightProp,
   testID = 'earth-horizon',
 }: EarthHorizonProps) {
-  const window = useWindowDimensions();
+  const window = usePageWindow();
   const width = widthProp ?? window.width;
   const height = heightProp ?? window.height;
   const layout = planetHorizonLayout(width, height, edge);
@@ -35,6 +37,7 @@ export const EarthHorizon = memo(function EarthHorizon({
     >
       <Image
         testID={`${testID}-planet`}
+        {...SCREEN_PICTURE}
         source={PLANET_ART.source}
         style={[
           styles.painting,

@@ -10,7 +10,10 @@ import React from 'react';
 import { StyleSheet } from 'react-native';
 import { render } from '@testing-library/react-native';
 
+import { LinearGradient } from 'expo-linear-gradient';
 import { SceneBackground } from '@/components/ui/scene-background';
+import { SCREEN_PICTURE } from '@/constants/picture-sizing';
+import { SkyGradient } from '@/components/ui/sky-gradient';
 import {
   SCENE_BACKGROUNDS,
   SCENE_BACKGROUND_TONES,
@@ -79,6 +82,10 @@ describe('SceneBackground', () => {
       expect(requireByTestId(view, 'scene-background-image').props.contentFit).toBe('cover');
     });
 
+    it('should not be shrunk afresh for every size it is drawn at', () => {
+      expect(requireByTestId(renderScene(), 'scene-background-image').props).toMatchObject(SCREEN_PICTURE);
+    });
+
     it('should ask for no size of its own, so the view it fills decides', () => {
       const style = flatStyle(renderScene(), 'scene-background-image');
 
@@ -107,6 +114,13 @@ describe('SceneBackground', () => {
   });
 
   describe('the tones behind the art', () => {
+    it('should not be painted again by the processor each time the screen turns', () => {
+      const view = renderScene();
+
+      expect(view.UNSAFE_root.findAll((node) => (node.type as { displayName?: string }).displayName === 'LinearGradient' || node.type === LinearGradient)).toHaveLength(0);
+      expect(view.UNSAFE_getAllByType(SkyGradient)).toHaveLength(1);
+    });
+
     it('should stand the scene on its own colours, not a flat panel', () => {
       // A picture cannot be re-sampled in the frame a rotation resizes it; a
       // gradient is redrawn with its layer, so this is what shows through.

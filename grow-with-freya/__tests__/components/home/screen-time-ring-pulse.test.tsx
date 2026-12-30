@@ -23,6 +23,7 @@ import { render } from '@testing-library/react-native';
 
 import { ScreenTimeRing } from '@/components/home/screen-time-ring';
 import { SCREEN_TIME_RING } from '@/constants/screen-time-ring';
+import { PagesAtRest } from '@/contexts/page-showing-context';
 
 const mockValues: Array<{ assignments: unknown[] }> = [];
 
@@ -147,5 +148,18 @@ describe('the ring taking the corner back', () => {
     ).toHaveLength(0);
     const snapped = mockValues.filter((v) => v.assignments.includes(1));
     expect(snapped.length).toBeGreaterThan(0);
+  });
+});
+
+describe('the pulse behind an open book', () => {
+  it.each([
+    ['pulses in the open', false, true],
+    ['rests behind the book', true, false],
+  ])('%s', (_, behindBook, pulses) => {
+    mockValues.length = 0;
+    render(<PagesAtRest.Provider value={behindBook}><ScreenTimeRing usageSeconds={4000} limitSeconds={3600} /></PagesAtRest.Provider>);
+    const repeating = JSON.stringify(mockValues.map((value) => value.assignments)).includes('"kind":"repeat"');
+
+    expect(repeating).toBe(pulses);
   });
 });

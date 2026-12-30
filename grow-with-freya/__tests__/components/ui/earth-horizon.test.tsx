@@ -51,6 +51,12 @@ describe('EarthHorizon', () => {
     expect(planet.props.contentFit).toBe('fill');
   });
 
+  it.each(['bottom', 'top'] as const)('should never shrink the painting on the main thread at the %s edge', (edge) => {
+    const [painting] = renderEarth({ edge }).UNSAFE_root.findAll((n: any) => n.props.source === PLANET_ART.source);
+
+    expect(painting.props.allowDownscaling).toBe(false);
+  });
+
   it.each(['bottom', 'top'] as const)('should leave out the older globe at the %s edge', (edge) => {
     const view = renderEarth({ edge });
 

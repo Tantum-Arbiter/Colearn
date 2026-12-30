@@ -1,7 +1,8 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { StyleSheet, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import { StyleSheet, type LayoutChangeEvent } from 'react-native';
+import { SkyGradient } from '@/components/ui/sky-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { usePageWindow } from '@/contexts/page-window-context';
 import { planetReach } from '@/constants/earth';
 import { headerSkyVeil } from '@/constants/night-palette';
 import { useAccessibility } from '@/hooks/use-accessibility';
@@ -21,7 +22,7 @@ export interface PlanetCoverLayout {
 }
 
 export function usePlanetCover(): PlanetCoverLayout {
-  const { width, height } = useWindowDimensions();
+  const { width, height } = usePageWindow();
   const { top } = useSafeAreaInsets();
   const { isTablet } = useAccessibility();
   const [measured, setMeasured] = useState<number | null>(null);
@@ -40,12 +41,12 @@ interface PlanetCoverProps {
 }
 
 export function PlanetCover({ height, testID = 'planet-cover' }: PlanetCoverProps) {
-  const { height: screenHeight } = useWindowDimensions();
+  const { height: screenHeight } = usePageWindow();
   const veil = useMemo(() => headerSkyVeil(height, screenHeight), [height, screenHeight]);
 
   return (
     <PinnedInSection testID={testID}>
-      <LinearGradient
+      <SkyGradient
         testID={`${testID}-veil`}
         colors={veil.colours}
         locations={veil.locations}

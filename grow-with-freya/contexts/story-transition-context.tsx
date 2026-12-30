@@ -4,6 +4,7 @@ import { Logger } from '@/utils/logger';
 const log = Logger.create('StoryTransition');
 import { Dimensions, Image, InteractionManager, StyleSheet, View, Text, Pressable, TextInput, KeyboardAvoidingView, Platform, Alert, ScrollView, ScaledSize, type ViewStyle } from 'react-native';
 import { Image as ExpoImage } from 'expo-image';
+import { SCREEN_PICTURE } from '@/constants/picture-sizing';
 import * as Haptics from 'expo-haptics';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import Svg, { Path } from 'react-native-svg';
@@ -1896,6 +1897,7 @@ export function StoryTransitionProvider({ children }: StoryTransitionProviderPro
 
     return (
       <ExpoImage
+        {...SCREEN_PICTURE}
         source={typeof selectedStory.coverImage === 'string'
           ? { uri: selectedStory.coverImage }
           : selectedStory.coverImage}
@@ -1938,6 +1940,7 @@ export function StoryTransitionProvider({ children }: StoryTransitionProviderPro
 
     return (
       <ExpoImage
+        {...SCREEN_PICTURE}
         source={typeof imageSource === 'string' ? { uri: imageSource } : imageSource}
         style={{ width: '100%', height: '100%' }}
         contentFit="cover"

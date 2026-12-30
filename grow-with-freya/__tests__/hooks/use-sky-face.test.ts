@@ -159,4 +159,29 @@ describe('useSkyFace when the face is tapped', () => {
 
     expect(underTest.result.current).toBe('resting');
   });
+
+  it('should not laugh at an old tap when it is let move again', () => {
+    const { result, rerender } = renderHook((props: { nudge: number; enabled: boolean }) => useSkyFace(props), {
+      initialProps: { nudge: 0, enabled: true },
+    });
+    rerender({ nudge: 1, enabled: true });
+    expect(result.current).toBe('laughing');
+    advance(SKY_FACE_RHYTHM.laughMs);
+
+    rerender({ nudge: 1, enabled: false });
+    rerender({ nudge: 1, enabled: true });
+    expect(result.current).toBe('resting');
+    rerender({ nudge: 2, enabled: true });
+    expect(result.current).toBe('laughing');
+  });
+
+  it('should not save up a tap made while it is held still', () => {
+    const { result, rerender } = renderHook((props: { nudge: number; enabled: boolean }) => useSkyFace(props), {
+      initialProps: { nudge: 0, enabled: false },
+    });
+    rerender({ nudge: 1, enabled: false });
+    rerender({ nudge: 1, enabled: true });
+
+    expect(result.current).toBe('resting');
+  });
 });

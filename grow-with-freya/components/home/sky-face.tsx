@@ -19,9 +19,10 @@ import {
   sparkleAt,
 } from '@/constants/sky-face';
 import type { TimeOfDay } from '@/constants/home-scene';
+import { SCREEN_PICTURE } from '@/constants/picture-sizing';
+import { usePageShowing } from '@/contexts/page-showing-context';
 import { useSkyFace } from '@/hooks/use-sky-face';
 
-const AnimatedImage = Animated.createAnimatedComponent(Image);
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 const SKY_FACE_ART = {
@@ -95,7 +96,8 @@ export const SkyFace = memo(function SkyFace({
 }: SkyFaceProps) {
   const { t } = useTranslation();
   const [nudges, setNudges] = useState(0);
-  const expression = useSkyFace({ enabled: animated, nudge: nudges });
+  const showing = usePageShowing();
+  const expression = useSkyFace({ enabled: animated && showing, nudge: nudges });
   const handlePress = useCallback(() => setNudges((count) => count + 1), []);
   const laugh = useSharedValue(0);
 
@@ -160,19 +162,23 @@ export const SkyFace = memo(function SkyFace({
 
       <Image
         testID="sky-face-resting"
+        {...SCREEN_PICTURE}
         source={art.resting}
         style={[styles.layer, dimensions]}
         contentFit="contain"
         transition={0}
       />
 
-      <AnimatedImage
-        testID="sky-face-laughing"
-        source={art.laughing}
-        style={[styles.layer, dimensions, faceStyle]}
-        contentFit="contain"
-        transition={0}
-      />
+      <Animated.View testID="sky-face-laugh" pointerEvents="none" style={[styles.layer, dimensions, faceStyle]}>
+        <Image
+          testID="sky-face-laughing"
+          {...SCREEN_PICTURE}
+          source={art.laughing}
+          style={dimensions}
+          contentFit="contain"
+          transition={0}
+        />
+      </Animated.View>
 
       {SKY_FACE_SPARKLES.map((_, index) => (
         <Sparkle

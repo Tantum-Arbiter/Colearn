@@ -2237,6 +2237,20 @@ describe('StoryBookReader: a book drawn for cover fit', () => {
   });
 });
 
+describe('StoryBookReader: turning a page stays smooth', () => {
+  it('never shrinks a page picture on the main thread', () => {
+    const illustrated: Story = {
+      ...mockStory,
+      pages: (mockStory.pages ?? []).map((page, index) => ({ ...page, backgroundImage: `file://page-${index}.webp`, characterImage: `file://character-${index}.webp` })),
+    };
+    const view = render(<StoryBookReader story={illustrated} onExit={jest.fn()} skipCoverPage skipInitialFadeIn />);
+    const pictures = view.UNSAFE_root.findAll((node: any) => /^file:\/\/(page|character)-/.test(node.props.source?.uri ?? ''));
+
+    expect(new Set(pictures.map((node: any) => node.props.source.uri))).toEqual(new Set(['file://page-1.webp', 'file://character-1.webp']));
+    pictures.forEach((node: any) => expect(node.props.allowDownscaling).toBe(false));
+  });
+});
+
 describe('StoryBookReader: a performance run reads the pages themselves', () => {
   const withSong: Story = { ...mockStory, pages: (mockStory.pages ?? []).map((page, i) => (i === 2 ? { ...page, interactionType: 'music_challenge', musicChallenge: { enabled: true } as never } : page)) };
   const panel = (view: ReturnType<typeof render>) => view.UNSAFE_root.findAll((n: any) => n.props.testID === 'instrument-picker-overlay').length;

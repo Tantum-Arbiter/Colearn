@@ -284,6 +284,14 @@ describe('StoryPageSlideshow', () => {
     expect(underTest.every((s: any) => Math.abs(s.backLeft - s.expectedBackLeft) < 1e-9)).toBe(true);
   });
 
+  it('never has a page shrunk on the way to the screen', () => {
+    const { UNSAFE_root } = render(<StoryPageSlideshow story={makeStory(3)} isCurrent {...size} />);
+    const pages = UNSAFE_root.findAll((node: any) => node.props?.contentFit === 'cover');
+
+    expect(pages.length).toBeGreaterThan(0);
+    pages.forEach((page: any) => expect(page.props.allowDownscaling).toBe(false));
+  });
+
   describe('a page the child picked to start from', () => {
     const picked = (heldPage: number | null, pages = 4) => <StoryPageSlideshow story={makeStory(pages)} isCurrent heldPage={heldPage} {...size} />;
     const timing = withTiming as unknown as jest.Mock;

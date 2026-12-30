@@ -14,12 +14,15 @@
 
 import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
+import { InteractionManager } from 'react-native';
 import { MainMenu } from '@/components/main-menu';
+import { createCloudAnimationNew } from '@/components/main-menu/cloud-animations';
 import { ScreenTimeProvider } from '@/components/screen-time/screen-time-provider';
 import { IslandVoyageProvider, type IslandVoyage } from '@/contexts/island-voyage-context';
 import { useAppStore, type AppState } from '@/store/app-store';
 
 jest.mock('@/store/app-store');
+jest.mock('@/components/main-menu/cloud-animations', () => ({ createCloudAnimationNew: jest.fn(() => 0) }));
 jest.mock('@/components/progress/use-progress-data', () => ({
   useProgressData: () => ({ badges: [], counters: {}, summary: { earned: 0, total: 0 }, challenges: [], milestones: [] }),
 }));
@@ -328,5 +331,22 @@ describe('the home tour and the bar', () => {
     const tree = renderHome();
 
     expect(Object.keys(tourTargets(tree))).not.toContain('settings_button');
+  });
+
+  it.each([
+    ['the home scene, which has no clouds of its own', true, 0],
+    ['the carousel, which draws two', false, 2],
+  ])('keeps clouds drifting only for %s', (_, useHomeScene, clouds) => {
+    const run = jest.spyOn(InteractionManager, 'runAfterInteractions').mockImplementation(((task: () => void) => {
+      task();
+      return { cancel: jest.fn() };
+    }) as never);
+    (createCloudAnimationNew as jest.Mock).mockClear();
+    const state = mockUseAppStore((current) => current);
+    applyState({ ...state, useHomeScene });
+    renderHome();
+
+    expect(createCloudAnimationNew).toHaveBeenCalledTimes(clouds);
+    run.mockRestore();
   });
 });

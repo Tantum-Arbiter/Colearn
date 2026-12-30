@@ -11,6 +11,7 @@ import { act, render } from '@testing-library/react-native';
 import * as reanimated from 'react-native-reanimated';
 import * as reducedMotionModule from '@/hooks/use-reduced-motion';
 import { BOOK_PROGRESS, BookProgress, bookProgressSparkles } from '@/components/child-ui/book-progress';
+import { PageShowing } from '@/contexts/page-showing-context';
 
 const byTestId = (tree: ReturnType<typeof render>, id: string) => tree.UNSAFE_root.findAll((n: any) => n.props.testID === id);
 const styled = (tree: ReturnType<typeof render>, id: string) =>
@@ -165,5 +166,38 @@ describe('BookProgress', () => {
     expect(byTestId(tree, 'book-progress-shimmer')).toHaveLength(0);
     expect(byTestId(tree, 'book-progress-glow').length).toBeGreaterThan(0);
     expect(byTestId(tree, 'book-progress-head').length).toBeGreaterThan(0);
+  });
+});
+
+describe('BookProgress on a page that is not showing', () => {
+  const on = (showing: boolean) => <PageShowing.Provider value={showing}><BookProgress fraction={0.9} /></PageShowing.Provider>;
+  const repeats = () => (reanimated.withRepeat as jest.Mock).mock.calls.length;
+
+  it('starts no endless shimmer', () => {
+    const before = repeats();
+    render(on(false));
+
+    expect(repeats()).toBe(before);
+  });
+
+  it('stops them all when its page leaves, and starts them again when it returns', () => {
+    const empty = repeats();
+    const tree = render(on(true));
+    const loops = repeats() - empty;
+    expect(loops).toBeGreaterThan(3);
+    const stopped = (reanimated.cancelAnimation as jest.Mock).mock.calls.length;
+
+    tree.rerender(on(false));
+    expect((reanimated.cancelAnimation as jest.Mock).mock.calls.length - stopped).toBe(loops);
+    expect(repeats() - empty).toBe(loops);
+
+    tree.rerender(on(true));
+    expect(repeats() - empty).toBe(loops * 2);
+  });
+
+  it('keeps the bar filled to where they are', () => {
+    const tree = render(on(false));
+
+    expect(styled(tree, 'book-progress-fill').width).toBe('90%');
   });
 });

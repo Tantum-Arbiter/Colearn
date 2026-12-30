@@ -1,6 +1,6 @@
 import React, { RefObject, useCallback, useEffect, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, ScrollView, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import { SkyGradient } from '@/components/ui/sky-gradient';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, {
@@ -302,11 +302,11 @@ function StoryCard({
     >
       <View style={[styles.cover, { height: layout.coverHeight }]}>
         <StoryPageSlideshow story={story} isCurrent={isCurrent} width={layout.width} height={layout.coverHeight} heldPage={held} onPickTurning={setTurningToPick} />
-        <LinearGradient
+        <SkyGradient
+          testID="story-card-cover-shade"
           colors={['rgba(19, 26, 63, 0)', 'rgba(19, 26, 63, 0)', 'rgba(19, 26, 63, 0.7)', '#131A3F']}
           locations={[0, 0.55, 0.85, 1]}
-          style={StyleSheet.absoluteFill}
-          pointerEvents="none"
+          style={styles.coverShade}
         />
 
         <View style={styles.coverBar} pointerEvents="box-none">
@@ -505,6 +505,10 @@ const styles = StyleSheet.create({
   },
   carousel: {
     flex: 1,
+  },
+  coverShade: {
+    ...StyleSheet.absoluteFill,
+    pointerEvents: 'none',
   },
   card: {
     backgroundColor: '#131A3F',

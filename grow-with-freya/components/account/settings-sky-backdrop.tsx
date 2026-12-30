@@ -1,6 +1,7 @@
 import React, { memo, useMemo } from 'react';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import { StyleSheet, View } from 'react-native';
+import { usePageWindow } from '@/contexts/page-window-context';
+import { SkyGradient } from '@/components/ui/sky-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HOME_THEMES } from '@/constants/home-scene';
 import { buildHeroSky, heroMotionMode, heroSunFrame, heroSunScale, starBasis } from '@/constants/home-sky';
@@ -21,7 +22,7 @@ export const SettingsSkyBackdrop = memo(function SettingsSkyBackdrop({
   active = true,
   testID = 'settings-sky-backdrop',
 }: SettingsSkyBackdropProps) {
-  const { width, height } = useWindowDimensions();
+  const { width, height } = usePageWindow();
   const { top } = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
   const settled = useSettledAfterTransition(active);
@@ -33,7 +34,7 @@ export const SettingsSkyBackdrop = memo(function SettingsSkyBackdrop({
 
   return (
     <View testID={testID} style={StyleSheet.absoluteFill} pointerEvents="none">
-      <LinearGradient colors={SETTINGS_SKY} style={StyleSheet.absoluteFill} />
+      <SkyGradient colors={SETTINGS_SKY} style={StyleSheet.absoluteFill} />
       <StarField width={width} height={height} colour={NIGHT.star} intensity={Number(NIGHT.starOpacity)} active={settled} />
       <HeroStarsLayer stars={stars} mode={heroMotionMode(settled, reduceMotion)} />
     </View>

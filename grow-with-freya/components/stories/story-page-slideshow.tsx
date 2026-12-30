@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { StyleSheet, View } from 'react-native';
 import { Image as ExpoImage } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
+import { SCREEN_PICTURE } from '@/constants/picture-sizing';
 import Animated, {
   Easing,
   cancelAnimation,
@@ -99,6 +100,7 @@ interface FrameProps {
 function Frame({ source, width, height, offset = 0, mirrored = false, testID }: FrameProps) {
   return (
     <ExpoImage
+      {...SCREEN_PICTURE}
       source={source}
       style={[{ position: 'absolute', top: 0, left: offset, width, height }, mirrored && styles.mirrored]}
       contentFit="cover"

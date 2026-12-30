@@ -54,6 +54,7 @@ import { IslandScene } from '@/components/island/island-scene';
 import { VoyageLayer } from '@/components/island/voyage-layer';
 import type { VoyagePage, VoyagePhase } from '@/constants/island-voyage';
 
+import { PageWindowProvider } from '@/contexts/page-window-context';
 import { StoryTransitionProvider, useStoryTransition } from '@/contexts/story-transition-context';
 import { GlobalSoundProvider } from '@/contexts/global-sound-context';
 import { OwlGuideProvider } from '@/contexts/owl-guide-context';
@@ -177,6 +178,8 @@ function AppContent() {
     readerRevealStyle,
     startTransition: openStoryCard,
     openStoryStraight,
+    isTransitioning: bookMoving,
+    isExitAnimating: bookClosing,
   } = useStoryTransition();
 
   const colorScheme = useColorScheme();
@@ -1007,6 +1010,7 @@ function AppContent() {
     return (
       <ThemeProvider value={theme}>
         {/* App navigation always rendered underneath */}
+        <PageWindowProvider bookOpen={bookMoving || showStoryReader} covered={showStoryReader && !bookMoving}>
         <IslandVoyageProvider voyage={voyage}>
         <JourneyBarProvider>
         <OwlGuideLayerProvider>
@@ -1030,6 +1034,7 @@ function AppContent() {
               sectionRequest={storiesSection}
               onOpenSettings={handleOpenGrownUps}
               isActive={currentPage === 'stories' && menuRevealed(currentView)}
+              bookOpen={showStoryReader && !bookClosing}
             />,
             practise: <PractiseScreen onBack={handleBackToInstruments} isActive={currentPage === 'practise'} />,
             freeplay: <FreeplayScreen onBack={handleBackToInstruments} isActive={currentPage === 'freeplay'} />,
@@ -1049,6 +1054,7 @@ function AppContent() {
         </OwlGuideLayerProvider>
         </JourneyBarProvider>
         </IslandVoyageProvider>
+        </PageWindowProvider>
 
         {/* Story reader rendered on top - only loads AFTER mode selection is complete (not during transition) */}
         {/* zIndex 2000 ensures story reader stays above transition overlay (zIndex 1000) during exit animation */}

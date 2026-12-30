@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState, type RefObject } from 'react';
-import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import { usePageWindow } from '@/contexts/page-window-context';
 import { StoryFilterTag } from '@/types/story';
 import { Fonts } from '@/constants/theme';
 import { TEXT_SECONDARY } from '@/constants/night-palette';
@@ -78,7 +79,7 @@ export function ProgressScreen({
 }: ProgressScreenProps) {
   const insets = useSafeAreaInsets();
   const { coverHeight, onHeaderLayout } = usePlanetCover();
-  const { width: windowWidth } = useWindowDimensions();
+  const { width: windowWidth } = usePageWindow();
   const { isTablet, scaledFontSize } = useAccessibility();
   const { isMuted, toggleMute } = useGlobalSound();
   const { t } = useTranslation();

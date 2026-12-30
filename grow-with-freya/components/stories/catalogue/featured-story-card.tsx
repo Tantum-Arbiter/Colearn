@@ -1,6 +1,7 @@
 import React, { useCallback, useRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
+import { SCREEN_PICTURE } from '@/constants/picture-sizing';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming, Easing } from 'react-native-reanimated';
@@ -147,6 +148,7 @@ export function FeaturedStoryCard({ story, width, language, onOpen, label, place
         {insightSource ? (
           <>
             <Image
+              {...SCREEN_PICTURE}
               testID="featured-story-insight-backdrop"
               source={insightSource}
               style={StyleSheet.absoluteFill}
@@ -163,6 +165,7 @@ export function FeaturedStoryCard({ story, width, language, onOpen, label, place
                   style={[styles.slice, { left: step * featherStep, width: featherStep, opacity: (step + 1) / (INSIGHT_FEATHER_STEPS + 1) }]}
                 >
                   <Image
+                    {...SCREEN_PICTURE}
                     source={insightSource}
                     style={[styles.sharp, { left: -step * featherStep, width: sharpWidth }]}
                     contentFit="cover"
@@ -174,6 +177,7 @@ export function FeaturedStoryCard({ story, width, language, onOpen, label, place
               ))}
               <View testID="featured-story-insight-clip" style={[styles.slice, { left: featherWidth, right: 0 }]}>
                 <Image
+                  {...SCREEN_PICTURE}
                   testID="featured-story-insight"
                   source={insightSource}
                   style={[styles.sharp, { left: -featherWidth, width: sharpWidth }]}

@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react';
-import { View, Text, ScrollView, Pressable, StyleSheet, Dimensions, Alert, BackHandler, Platform, useWindowDimensions } from 'react-native';
+import { View, Text, ScrollView, Pressable, StyleSheet, Dimensions, Alert, BackHandler, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated';
@@ -7,6 +7,8 @@ import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import { useAppStore, type SubscriptionTier } from '../../store/app-store';
 import { useShallow } from 'zustand/react/shallow';
+import { PageShowing, usePageShowing } from '@/contexts/page-showing-context';
+import { usePageWindow } from '@/contexts/page-window-context';
 import { restorePurchases, isDevMode, forgetAccount as forgetSubscriptionAccount } from '@/services/subscription-service';
 import { PageHeader } from '../ui/page-header';
 import { TermsConditionsContent } from './terms-conditions-screen';
@@ -60,6 +62,7 @@ export function AccountScreen({ onBack, onNavigate, isActive = true }: AccountSc
   const { t } = useTranslation();
   const session = useSessionActions();
   const [currentView, setCurrentView] = useState<SlideView>('main');
+  const showing = usePageShowing();
 
   // Slide animation values for each sub-page (0 = off-screen right, 1 = visible)
   const termsSlide = useSharedValue(0);
@@ -173,7 +176,7 @@ export function AccountScreen({ onBack, onNavigate, isActive = true }: AccountSc
   // Accessibility scaling (textSizeScale already from useAppStore above)
   const { scaledFontSize, scaledButtonSize, scaledPadding, isTablet, contentMaxWidth } = useAccessibility();
 
-  const screen = useWindowDimensions();
+  const screen = usePageWindow();
   const sun = heroSunFrame(screen.width, screen.height, insets.top);
   const timeOfDay = useTimeOfDay();
   const reduceMotion = useReducedMotion();
@@ -744,12 +747,16 @@ export function AccountScreen({ onBack, onNavigate, isActive = true }: AccountSc
         {/* Sub-page overlays - slide in from right, same positioning as main content */}
         {/* Terms & Conditions Page */}
         <Animated.View style={[styles.overlayPage, termsStyle]}>
-          <TermsConditionsContent paddingTop={insets.top + 90 + (textSizeScale - 1) * 40 + 10} />
+          <PageShowing.Provider value={showing && currentView === 'terms'}>
+            <TermsConditionsContent paddingTop={insets.top + 90 + (textSizeScale - 1) * 40 + 10} />
+          </PageShowing.Provider>
         </Animated.View>
 
         {/* Privacy Policy Page */}
         <Animated.View style={[styles.overlayPage, privacyStyle]}>
-          <PrivacyPolicyContent paddingTop={insets.top + 90 + (textSizeScale - 1) * 40 + 10} />
+          <PageShowing.Provider value={showing && currentView === 'privacy'}>
+            <PrivacyPolicyContent paddingTop={insets.top + 90 + (textSizeScale - 1) * 40 + 10} />
+          </PageShowing.Provider>
         </Animated.View>
 
 

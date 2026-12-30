@@ -10,16 +10,16 @@ import {
   StyleSheet,
   Text,
   View,
-  useWindowDimensions,
   type LayoutChangeEvent,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Reanimated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
-import { LinearGradient } from 'expo-linear-gradient';
+import { SkyGradient } from '@/components/ui/sky-gradient';
 import * as Haptics from 'expo-haptics';
 import { useTranslation } from 'react-i18next';
+import { usePageWindow } from '@/contexts/page-window-context';
 import { ALL_STORIES } from '@/data/stories';
 import { CatalogEntry, STORY_FILTER_TAGS, STORY_TAGS, Story, StoryFilterTag, getLocalizedText } from '@/types/story';
 import { Fonts } from '@/constants/theme';
@@ -37,6 +37,7 @@ import { useSessionActions } from '@/hooks/use-session-actions';
 import { profileTourTargets as profileTourTargetsFor, searchTourTargets as searchTourTargetsFor } from '@/constants/owl-guide';
 import { useAccessibility } from '@/hooks/use-accessibility';
 import { useStoryTransition } from '@/contexts/story-transition-context';
+import { useHeldWhile } from '@/hooks/use-held-while';
 import { useGlobalSound } from '@/contexts/global-sound-context';
 import { StoryLoader } from '@/services/story-loader';
 import { CatalogService } from '@/services/catalog-service';
@@ -153,12 +154,15 @@ interface StoryCatalogueScreenProps {
   initialMode?: CatalogueMode | null;
   sectionRequest?: CatalogueSectionRequest;
   isActive?: boolean;
+  bookOpen?: boolean;
 }
 
-export function StoryCatalogueScreen({ onStorySelect, initialMode, sectionRequest, onNavigateToMusic, onOpenSettings, isActive = true }: StoryCatalogueScreenProps) {
+export function StoryCatalogueScreen({ onStorySelect, initialMode, sectionRequest, onNavigateToMusic, onOpenSettings, isActive = true, bookOpen = false }: StoryCatalogueScreenProps) {
   const insets = useSafeAreaInsets();
-  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
-  const { requestReturnToMainMenu, setShowLoginAfterOnboarding, getEffectiveTier } = useAppStore();
+  const { width: windowWidth, height: windowHeight } = usePageWindow();
+  const requestReturnToMainMenu = useAppStore((state) => state.requestReturnToMainMenu);
+  const setShowLoginAfterOnboarding = useAppStore((state) => state.setShowLoginAfterOnboarding);
+  const effectiveTier: SubscriptionTier = useAppStore((state) => state.getEffectiveTier());
   const session = useSessionActions();
   const favoriteStoryIds = useAppStore((state) => state.favoriteStoryIds);
   const favoriteSongIds = useAppStore((state) => state.favoriteSongIds);
@@ -167,7 +171,6 @@ export function StoryCatalogueScreen({ onStorySelect, initialMode, sectionReques
   const clearRecentSearches = useAppStore((state) => state.clearRecentSearches);
   const toggleFavoriteStory = useAppStore((state) => state.toggleFavoriteStory);
   const userAvatarType = useAppStore((state) => state.userAvatarType);
-  const effectiveTier: SubscriptionTier = getEffectiveTier();
   const { startTransition, isTransitioning, selectedStoryId, shouldShowStoryReader, isExpandingToReader } = useStoryTransition();
   const { isMuted, toggleMute } = useGlobalSound();
   const { isTablet, textSizeScale, scaledFontSize } = useAccessibility();
@@ -455,7 +458,7 @@ export function StoryCatalogueScreen({ onStorySelect, initialMode, sectionReques
 
   // A book the child has installed, picked afresh each time the app opens and
   // held for that run, so it does not change under them as they browse
-  const storyProgress = useAppStore((state) => state.storyProgress);
+  const storyProgress = useHeldWhile(useAppStore((state) => state.storyProgress), bookOpen);
   const continuing = useMemo(
     () => selectContinuing(catalogueStories, continuingStoryId(storyProgress)),
     [catalogueStories, storyProgress],
@@ -1130,7 +1133,7 @@ export function StoryCatalogueScreen({ onStorySelect, initialMode, sectionReques
                 style={[styles.chooserSky, { opacity: chooserSkyOpacity }]}
               >
                 <Reanimated.View testID="catalogue-chooser-sky-band" style={chooserSkyBandStyle}>
-                  <LinearGradient colors={chooserSky.colours} locations={chooserSky.locations} style={StyleSheet.absoluteFill} />
+                  <SkyGradient colors={chooserSky.colours} locations={chooserSky.locations} style={StyleSheet.absoluteFill} />
                 </Reanimated.View>
               </Animated.View>
             )}

@@ -3,7 +3,6 @@ import {
   View,
   ScrollView,
   StyleSheet,
-  useWindowDimensions,
   type NativeScrollEvent,
   type LayoutChangeEvent,
   type NativeSyntheticEvent,
@@ -11,6 +10,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { useSharedValue } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
+import { usePageWindow } from '@/contexts/page-window-context';
 import { AudioSettings } from '@/components/ui/audio-settings-panel';
 import { LanguagePicker } from '@/components/ui/language-picker';
 import { baseLanguage, languageFlag } from '@/services/i18n';
@@ -123,7 +123,7 @@ export const HomeScene = memo(function HomeScene({
 }: HomeSceneProps) {
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
+  const { width, height } = usePageWindow();
   const { isTablet: journeyTablet } = useAccessibility();
   const sound = useGlobalSound();
   const [audioSettingsOpen, setAudioSettingsOpen] = useState(false);

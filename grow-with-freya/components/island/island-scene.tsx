@@ -1,9 +1,10 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BackHandler, StyleSheet, View, useWindowDimensions, type LayoutChangeEvent, type LayoutRectangle } from 'react-native';
+import { BackHandler, StyleSheet, View, type LayoutChangeEvent, type LayoutRectangle } from 'react-native';
 import { Image } from 'expo-image';
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import { usePageWindow } from '@/contexts/page-window-context';
 import { CircleActionButton } from '@/components/child-ui/circle-action-button';
 import { GoldButton } from '@/components/child-ui/gold-button';
 import { OwlGuide, useGuideLift } from '@/components/owl-guide';
@@ -20,6 +21,7 @@ import type { TimeOfDay } from '@/constants/home-scene';
 import { islandMapFor } from '@/constants/island-map';
 import { CHECKPOINT_LABEL_CLEARANCE } from '@/constants/island-trail';
 import { ISLAND_NIGHT, ISLAND_SKY, islandLayout } from '@/constants/island-scene';
+import { SCREEN_PICTURE } from '@/constants/picture-sizing';
 import { chromeOpacity, islandScale, sunRise } from '@/constants/island-voyage';
 import { useGlobalSound } from '@/contexts/global-sound-context';
 import { useIslandVoyage } from '@/contexts/island-voyage-context';
@@ -62,7 +64,7 @@ export const IslandScene = memo(function IslandScene({
 }: IslandSceneProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
+  const { width, height } = usePageWindow();
   const { isTablet } = useAccessibility();
   const { phase, arrival, islandReady, comeBack } = useIslandVoyage();
   const arriving = phase === 'crossing' || phase === 'arriving';
@@ -218,6 +220,7 @@ export const IslandScene = memo(function IslandScene({
       <Animated.View testID="island-stage" style={[styles.fill, stage]} {...hiddenUnderMap}>
         <Image
           testID="island-picture"
+          {...SCREEN_PICTURE}
           source={map.art.picture}
           style={[styles.layer, layout.picture]}
           contentFit="fill"

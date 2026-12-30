@@ -12,6 +12,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import Svg, { Circle } from 'react-native-svg';
+import { usePageShowing } from '@/contexts/page-showing-context';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { ScreenTimeDial } from './screen-time-dial';
 import { ScreenTimeGuard } from './screen-time-guard';
@@ -107,9 +108,10 @@ export const ScreenTimeRing = memo(function ScreenTimeRing({
   const guardStyle = useAnimatedStyle(() => ({ opacity: guardIn.value }));
 
   const exceeded = isScreenTimeExceeded(usageSeconds, limitSeconds);
+  const showing = usePageShowing();
 
   useEffect(() => {
-    if (hidden || !exceeded || reduceMotion) {
+    if (hidden || !exceeded || reduceMotion || !showing) {
       cancelAnimation(pulse);
       // instant while hidden: there is nothing on screen to see it settle,
       // and it has to be back at rest before the corner is handed back
@@ -138,7 +140,7 @@ export const ScreenTimeRing = memo(function ScreenTimeRing({
     return () => {
       cancelAnimation(pulse);
     };
-  }, [hidden, exceeded, reduceMotion, pulse]);
+  }, [hidden, exceeded, reduceMotion, showing, pulse]);
 
   const animatedStyle = useAnimatedStyle(
     () => ({

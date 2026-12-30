@@ -1,6 +1,7 @@
-import React, { useMemo, useEffect } from 'react';
+import React, { useMemo } from 'react';
 import { View, StyleSheet, Dimensions } from 'react-native';
-import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withTiming, type SharedValue } from 'react-native-reanimated';
+import { useAmbientLoop } from '@/hooks/use-ambient-animation';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -25,6 +26,12 @@ const generateStarPositions = (count: number = 15): StarPosition[] => {
   return stars;
 };
 
+const RESTING_GLOW = 0.4;
+
+function twinkle(glow: SharedValue<number>): void {
+  glow.value = withRepeat(withTiming(0.8, { duration: 2000 }), -1, true);
+}
+
 interface StarBackgroundProps {
   starCount?: number;
   deferAnimation?: boolean; // Whether to defer animation start (for page transitions)
@@ -36,25 +43,10 @@ export function StarBackground({
   deferAnimation = true,
   deferDelay = 600 
 }: StarBackgroundProps) {
-  const starOpacity = useSharedValue(0.4);
+  const starOpacity = useSharedValue(RESTING_GLOW);
   const stars = useMemo(() => generateStarPositions(starCount), [starCount]);
 
-  useEffect(() => {
-    const startAnimation = () => {
-      starOpacity.value = withRepeat(
-        withTiming(0.8, { duration: 2000 }),
-        -1,
-        true
-      );
-    };
-
-    if (deferAnimation) {
-      const timeoutId = setTimeout(startAnimation, deferDelay);
-      return () => clearTimeout(timeoutId);
-    } else {
-      startAnimation();
-    }
-  }, [deferAnimation, deferDelay, starOpacity]);
+  useAmbientLoop(true, starOpacity, twinkle, RESTING_GLOW, deferAnimation ? deferDelay : 0);
 
   const starAnimatedStyle = useAnimatedStyle(() => ({
     opacity: starOpacity.value,

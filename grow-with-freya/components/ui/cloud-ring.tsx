@@ -1,12 +1,13 @@
 import React, { memo } from 'react';
 import { PixelRatio, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
+import { SkyGradient } from '@/components/ui/sky-gradient';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { EARTH, cloudRingLayout, planetHorizonLayout } from '@/constants/earth';
 import { HOME_THEMES } from '@/constants/home-scene';
 import { SKY_GRADIENT_WORLD } from '@/constants/night-palette';
 import { snapToPixel } from '@/constants/page-slide';
+import { SCREEN_PICTURE } from '@/constants/picture-sizing';
 import { CLOUD_RING_ART, PLANET_ART } from '@/constants/planet-art';
 import { useTimeOfDay } from '@/hooks/use-time-of-day';
 
@@ -35,7 +36,7 @@ export const GapSky = memo(function GapSky({ mainOffset, width, height, gap, tes
 
   return (
     <Animated.View testID={testID} style={[styles.layer, { height: gap + EARTH.seamOverlap }, ride]} pointerEvents="none">
-      <LinearGradient
+      <SkyGradient
         testID={`${testID}-colour`}
         colors={[HOME_THEMES[timeOfDay].skyBottom, SKY_GRADIENT_WORLD[0]]}
         style={StyleSheet.absoluteFill}
@@ -46,6 +47,7 @@ export const GapSky = memo(function GapSky({ mainOffset, width, height, gap, tes
       >
         <Image
           testID={`${testID}-planet`}
+          {...SCREEN_PICTURE}
           source={PLANET_ART.source}
           style={[
             styles.art,
@@ -85,6 +87,7 @@ export const CloudRing = memo(function CloudRing({ mainOffset, width, height, ga
     >
       <Image
         testID={`${testID}-art`}
+        {...SCREEN_PICTURE}
         source={CLOUD_RING_ART.source}
         style={[styles.art, { left: ring.left, top: ring.top, width: ring.width, height: ring.height }]}
         contentFit="fill"

@@ -105,3 +105,27 @@ xcrun xctrace record --template 'Animation Hitches' --device '<udid>' --attach E
 
 `Time Profiler`, `Allocations`, `Leaks` and `Power Profiler` work the same way. On Android, use the
 Android Studio profiler or Perfetto.
+
+## Figures, 30 December 2026
+
+`app-tour`, 5 min, release builds, iOS 27.3.1. Each cell is the middle of three runs. "Original" is commit
+1e49b74b, "books" adds the first round of fixes (books and page turns), "now" adds the second (hidden pages rest,
+the iPad's focus search, the remaining slow skies and pictures). "Books" and "now" ran in turn on the same evening;
+"original" was measured earlier that day, against "books". The fixes are described in
+`grow-with-freya/ARCHITECTURE.md`, "Pictures and skies that never hold up the screen". The recordings are in
+`results/`, which is not committed.
+
+| | iPhone 11: original | books | now | iPad Pro 12.9-inch (5th gen): original | books | now |
+|---|---|---|---|---|---|---|
+| Hitch, whole run (ms/s) | 65.0 | 7.7 | 6.9 | 37.4 | 18.7 | 5.5 |
+| Hitch, home | 45.6 | 7.0 | 6.4 | 21.0 | 19.3 | 5.4 |
+| Hitch, library | 11.2 | 10.3 | 8.4 | 41.9 | 35.8 | 8.7 |
+| Hitch, island | 11.8 | 11.2 | 11.1 | 28.6 | 27.3 | 15.0 |
+| Hitch, reader | 109.8 | 6.5 | 5.5 | 52.1 | 11.5 | 1.5 |
+| Worst frame in the reader (ms) | 930 | 105 | 104 | 187 | 72 | 35 |
+| CPU, whole run | 54% | 47% | 33% | 53% | 52% | 33% |
+| CPU, reader | 59% | 47% | 20% | 54% | 51% | 17% |
+| Peak memory (MB) | 534 | 346 | 341 | 591 | 437 | 434 |
+
+Both are still over the 5 ms/s limit, the iPad only just. On the iPhone 11 the second round's hitch change is
+within what `compare` calls noise; its gain there is the work saved. The island is now the roughest screen on both.

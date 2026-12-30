@@ -444,9 +444,10 @@ function MainMenuComponent({ onNavigate, onOpenStoryCard, isActive, disableTutor
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []); // PERFORMANCE: Empty dependency array to prevent re-renders
 
-  // Start cloud animations once on mount - they run continuously
+  // Start the carousel's cloud animations - they run continuously
   // PERFORMANCE: Use InteractionManager to defer animations until after scroll transitions complete
   useEffect(() => {
+    if (useHomeScene) return undefined;
     // Defer cloud animation startup to prevent jitter during page transitions
     const interactionHandle = InteractionManager.runAfterInteractions(() => {
       // Start cloud animations with staggered delays for visual variety
@@ -462,7 +463,7 @@ function MainMenuComponent({ onNavigate, onOpenStoryCard, isActive, disableTutor
       cancelAnimation(cloudFloat2);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []); // Empty deps - only run on mount/unmount
+  }, [useHomeScene]);
 
 
 

@@ -229,7 +229,6 @@ describe('Visual Regression Tests', () => {
         'icon-Ionicons-book-outline',
         'icon-Ionicons-headset-outline',
         'icon-Ionicons-mic-outline',
-        'linear-gradient',
         'music-control-button',
         'music-icon-playing',
         'reader-coin-exit',
@@ -250,6 +249,7 @@ describe('Visual Regression Tests', () => {
         'reader-menu-size-1.15',
         'reader-menu-size-1.3',
         'reader-menu-size-options',
+        'reader-sky',
         'story-exit-button',
         'story-menu-button',
       ]);

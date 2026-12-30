@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState, type RefObject } from 'react';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,6 +13,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import type { Ionicons } from '@expo/vector-icons';
+import { usePageWindow } from '@/contexts/page-window-context';
 import {
   ACCENT_BLUE,
   ACCENT_PURPLE,
@@ -127,7 +128,7 @@ export function ChildBottomNavigation({ slotKey, ...props }: ChildBottomNavigati
 
 export function ChildBottomNavigationBar({ selected, onSelect, screenTime, collapsed = false, itemRefs }: ChildBottomNavigationBarProps) {
   const insets = useSafeAreaInsets();
-  const { width: windowWidth } = useWindowDimensions();
+  const { width: windowWidth } = usePageWindow();
   const { isTablet } = useAccessibility();
   const reduceMotion = useReducedMotion();
   const { t } = useTranslation();

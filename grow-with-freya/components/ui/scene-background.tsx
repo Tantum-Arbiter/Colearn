@@ -22,8 +22,9 @@ import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import { BlurView } from 'expo-blur';
-import { LinearGradient } from 'expo-linear-gradient';
 
+import { SCREEN_PICTURE } from '@/constants/picture-sizing';
+import { SkyGradient } from '@/components/ui/sky-gradient';
 import {
   SCENE_BACKGROUNDS,
   SCENE_BACKGROUND_FALLBACK_COLOR,
@@ -57,13 +58,14 @@ export function SceneBackground({
 
   return (
     <View style={styles.container} pointerEvents="none" testID="scene-background">
-      <LinearGradient
+      <SkyGradient
         colors={getSceneBackgroundTones(sceneIndex) as [string, string, ...string[]]}
-        locations={SCENE_BACKGROUND_TONE_STOPS as [number, number, ...number[]]}
+        locations={SCENE_BACKGROUND_TONE_STOPS}
         style={StyleSheet.absoluteFill}
         testID="scene-background-tones"
       />
       <Image
+        {...SCREEN_PICTURE}
         source={scene}
         style={styles.image}
         contentFit="cover"

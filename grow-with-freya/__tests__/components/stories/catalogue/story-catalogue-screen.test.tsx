@@ -611,6 +611,24 @@ describe('StoryCatalogueScreen', () => {
     expect(card.findAll((n: any) => n.props.children === 'home.pagePosition (page:2, total:5)').length).toBeGreaterThan(0);
   });
 
+  it('leaves the shelves alone while a book is being read, then shows the page the child reached', async () => {
+    const onPage = (pageIndex: number) => ({ wombat: { pageIndex, totalPages: 6, updatedAt: '2026-09-05T09:00:00Z', completedCount: 0 } });
+    const pageShown = (tree: ReturnType<typeof render>, page: number) =>
+      byTestId(tree, 'featured-story-card')[0].findAll((n: any) => n.props.accessibilityLabel === `home.pagePosition (page:${page}, total:5)`).length > 0;
+    mockAppState.storyProgress = onPage(2);
+    const tree = render(<StoryCatalogueScreen />);
+    await waitFor(() => expect(byTestId(tree, 'featured-story-card').length).toBeGreaterThan(0));
+
+    mockAppState.storyProgress = onPage(3);
+    tree.rerender(<StoryCatalogueScreen bookOpen />);
+    mockAppState.storyProgress = onPage(4);
+    tree.rerender(<StoryCatalogueScreen bookOpen />);
+    expect(pageShown(tree, 2)).toBe(true);
+
+    tree.rerender(<StoryCatalogueScreen bookOpen={false} />);
+    expect(pageShown(tree, 4)).toBe(true);
+  });
+
   it('keeps the day\'s pick a different book from the one being continued', async () => {
     mockAppState.storyProgress = {
       wombat: { pageIndex: 2, totalPages: 6, updatedAt: '2026-09-05T09:00:00Z', completedCount: 0 },

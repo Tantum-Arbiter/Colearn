@@ -1,7 +1,8 @@
 import React, { memo } from 'react';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Ellipse } from 'react-native-svg';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
+import { usePageWindow } from '@/contexts/page-window-context';
 import { CLOUD_PUFFS, VOYAGE_COVER, fogOpacity, isTravelling, puffPose } from '@/constants/island-voyage';
 import { useIslandVoyage } from '@/contexts/island-voyage-context';
 
@@ -61,7 +62,7 @@ const Puff = memo(function Puff({ index, clouds, width, height }: PuffProps) {
 
 export function VoyageLayer() {
   const voyage = useIslandVoyage();
-  const { width, height } = useWindowDimensions();
+  const { width, height } = usePageWindow();
   const clouds = voyage.clouds;
 
   const fog = useAnimatedStyle(() => ({ opacity: fogOpacity(clouds.value) }));

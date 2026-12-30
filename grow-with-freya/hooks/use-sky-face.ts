@@ -10,10 +10,12 @@ export interface SkyFaceOptions {
 export function useSkyFace({ enabled = true, nudge = 0 }: SkyFaceOptions = {}): SkyFaceExpression {
   const [expression, setExpression] = useState<SkyFaceExpression>('resting');
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const answeredRef = useRef(0);
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     if (!enabled || reduceMotion) {
+      answeredRef.current = nudge;
       setExpression('resting');
       return;
     }
@@ -53,7 +55,8 @@ export function useSkyFace({ enabled = true, nudge = 0 }: SkyFaceOptions = {}): 
       timerRef.current = setTimeout(laugh, delay);
     };
 
-    if (nudge > 0) {
+    if (nudge !== answeredRef.current) {
+      answeredRef.current = nudge;
       laugh();
     } else {
       schedule();

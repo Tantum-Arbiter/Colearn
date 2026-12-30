@@ -1,10 +1,11 @@
 import React, { memo, useMemo } from 'react';
-import { StyleSheet, Text, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { type AnimatedStyle } from 'react-native-reanimated';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import { usePageWindow } from '@/contexts/page-window-context';
 import { Fonts } from '@/constants/theme';
 import { ROADMAP, roadmapArtFor, roadmapLayout, roadmapMirrors, roadmapStopFrame, roadmapTitleFrame, type ScreenRect } from '@/constants/roadmap';
 
@@ -16,7 +17,7 @@ export interface RoadmapSceneProps {
 
 export const RoadmapScene = memo(function RoadmapScene({ controls, titleStyle, testID = 'roadmap-scene' }: RoadmapSceneProps) {
   const { t } = useTranslation();
-  const { width, height } = useWindowDimensions();
+  const { width, height } = usePageWindow();
   const insets = useSafeAreaInsets();
   const art = roadmapArtFor(width, height);
   const layout = useMemo(

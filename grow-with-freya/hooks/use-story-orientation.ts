@@ -9,7 +9,7 @@ export type StoryOrientation = 'portrait' | 'landscape';
 
 export const ORIENTATION_SETTLE_TIMEOUT_MS = 1500;
 
-const TABLET_SHORT_EDGE = 768;
+export const TABLET_SHORT_EDGE = 768;
 
 interface RemovableSubscription {
   remove?: () => void;

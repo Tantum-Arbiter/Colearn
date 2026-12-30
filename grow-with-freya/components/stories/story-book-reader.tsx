@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useLayoutEffect, useMemo, useCallback, useRef } from 'react';
 import { View, Text, StyleSheet, Pressable, Dimensions, StatusBar, ImageBackground, ScrollView, TextInput, Alert, KeyboardAvoidingView, Platform, BackHandler, useWindowDimensions, Image as RNImage, AppState, type LayoutChangeEvent } from 'react-native';
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
+import { SkyGradient } from '@/components/ui/sky-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, {
@@ -57,6 +57,7 @@ import {
 } from '@/services/music-analytics';
 import { Fonts } from '@/constants/theme';
 import { useStoryTransition } from '@/contexts/story-transition-context';
+import { SCREEN_PICTURE } from '@/constants/picture-sizing';
 import { usePerfCommand } from '@/modules/device-performance';
 import { MusicControl } from '../ui/music-control';
 import { ParentsOnlyModal } from '../ui/parents-only-modal';
@@ -1820,6 +1821,7 @@ export function StoryBookReader({
         {wholeScene ? (
           <>
             <Image
+              {...SCREEN_PICTURE}
               testID="story-page-scene-bands"
               source={outcome && outcomeSource && coversMaster(outcome) ? outcomeSource : pageSource}
               style={StyleSheet.absoluteFill}
@@ -1833,6 +1835,7 @@ export function StoryBookReader({
           </>
         ) : null}
         <Image
+          {...SCREEN_PICTURE}
           source={pageSource}
           style={[
             styles.backgroundImageStyle,
@@ -1847,6 +1850,7 @@ export function StoryBookReader({
         />
         {outcome && outcomeSource ? (
           <Image
+            {...SCREEN_PICTURE}
             testID="learning-outcome-picture"
             source={outcomeSource}
             style={{ position: 'absolute', ...patchFrame(outcome, art ?? { left: 0, top: 0, width: screenWidth, height: screenHeight }) }}
@@ -1859,6 +1863,7 @@ export function StoryBookReader({
         {revealed.map((picture, index) => (
           <Animated.View key={`revealed-${index}`} entering={withAnimation && !reduceMotion ? FadeIn.duration(REVEAL_MS) : undefined} style={StyleSheet.absoluteFill} pointerEvents="none">
             <Image
+              {...SCREEN_PICTURE}
               testID="learning-revealed-picture"
               source={typeof picture.image === 'string' ? { uri: picture.image } : picture.image}
               style={{ position: 'absolute', ...patchFrame(picture, art ?? { left: 0, top: 0, width: screenWidth, height: screenHeight }) }}
@@ -1872,6 +1877,7 @@ export function StoryBookReader({
         {/* Character overlay */}
         {page.characterImage && (
           <Image
+            {...SCREEN_PICTURE}
             source={typeof page.characterImage === 'string' ? { uri: page.characterImage } : page.characterImage}
             style={styles.characterImage}
             contentFit="contain"
@@ -2479,7 +2485,8 @@ export function StoryBookReader({
       <View style={styles.background}>
         {/* Gradient background -matches story selection screen so the exit
             animation doesn't reveal a transparent/white gap behind the reader */}
-        <LinearGradient
+        <SkyGradient
+          testID="reader-sky"
           colors={['#4ECDC4', '#3B82F6', '#1E3A8A']}
           style={StyleSheet.absoluteFill}
         />

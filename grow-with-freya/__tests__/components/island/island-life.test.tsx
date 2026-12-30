@@ -537,3 +537,16 @@ describe('IslandLights', () => {
     expect(lights.props.importantForAccessibility).toBe('no-hide-descendants');
   });
 });
+
+describe('the island\'s pictures', () => {
+  it.each([
+    ['by day', false, 1],
+    ['by night', true, 2],
+  ])('are never shrunk on the way to the screen, %s', (_, night, layers) => {
+    const tree = render(<MoonlitImage testID="piece" source={{ uri: 'test://piece' }} frame={{ left: 0, top: 0, width: 10, height: 10 }} night={night} />);
+    const pictures = tree.UNSAFE_root.findAll((node: any) => node.props.source && node.props.contentFit);
+
+    expect(new Set(pictures.map((node: any) => node.props.testID)).size).toBe(layers);
+    pictures.forEach((node: any) => expect(node.props.allowDownscaling).toBe(false));
+  });
+});
