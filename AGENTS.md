@@ -38,6 +38,7 @@ colearn/
 ├── website/                  # Marketing + legal site — Next.js 15 (earlyroots.co.uk) · see AGENTS.md
 ├── scripts/                  # CMS pipeline, uploads, Firestore schema, i18n      · see AGENTS.md
 ├── game-sandbox/             # Dev-only story-game sandbox: concepts + server for the app's sandbox · see AGENTS.md
+├── tools/perf/               # On-device performance runs, budgets and comparisons · see README.md
 ├── .ai/                      # Local multi-model review orchestrator (`ai doctor`) · see .ai/README.md
 ├── security/                 # Penetration / security test suite (pytest)        · see AGENTS.md
 ├── TESTING-STANDARD.md       # ⭐ What every change must prove: layers, edge-case checklist, done list
@@ -76,6 +77,7 @@ colearn/
 | Backend API / endpoints | [`gateway-service/README.md`](gateway-service/README.md) + [`gateway-service/AGENTS.md`](gateway-service/AGENTS.md) |
 | E2E / functional tests | [`func-tests/AGENTS.md`](func-tests/AGENTS.md) |
 | Load / performance tests | [`nft/AGENTS.md`](nft/AGENTS.md) |
+| App performance on real devices | [`tools/perf/README.md`](tools/perf/README.md) + [`grow-with-freya/modules/device-performance/README.md`](grow-with-freya/modules/device-performance/README.md) |
 | Marketing / legal website | [`website/AGENTS.md`](website/AGENTS.md) |
 | CMS pipeline / story uploads / i18n | [`scripts/AGENTS.md`](scripts/AGENTS.md) (+ [`grow-with-freya/scripts/TRANSLATIONS.md`](grow-with-freya/scripts/TRANSLATIONS.md)) |
 | Story-game sandbox: concepts, dev server, game picker | [`game-sandbox/AGENTS.md`](game-sandbox/AGENTS.md) + [`game-sandbox/README.md`](game-sandbox/README.md) |

@@ -52,7 +52,7 @@ import { INSTANT_PAGES, PAGE_TRANSITION_DURATION_MS, SLIDE_AFTER_SECTION_SWITCH_
 import { IslandVoyageProvider, useIslandVoyageController } from '@/contexts/island-voyage-context';
 import { IslandScene } from '@/components/island/island-scene';
 import { VoyageLayer } from '@/components/island/voyage-layer';
-import type { VoyagePage } from '@/constants/island-voyage';
+import type { VoyagePage, VoyagePhase } from '@/constants/island-voyage';
 
 import { StoryTransitionProvider, useStoryTransition } from '@/contexts/story-transition-context';
 import { GlobalSoundProvider } from '@/contexts/global-sound-context';
@@ -73,6 +73,8 @@ import Constants from 'expo-constants';
 import { isE2eAllowed, sandboxBootRequest } from '@/services/e2e-state';
 import * as NativeSplashScreen from 'expo-splash-screen';
 import { useE2eLinks } from '@/hooks/use-e2e-links';
+import { usePerformanceRun } from '@/hooks/use-performance-run';
+import ScreenTimeService from '@/services/screen-time-service';
 
 // Disable Reanimated strict mode warnings -our shared value reads are all inside
 // useAnimatedStyle / useDerivedValue, but Reanimated's heuristic still fires false positives.
@@ -248,6 +250,7 @@ function AppContent() {
   const settleVoyageHome = voyage.settleHome;
   const comeBackFromIsland = voyage.comeBack;
   const launchedFromIslandRef = useRef(false);
+  const performanceStoryRef = useRef<string | null>(null);
   const storyCardReturnRef = useRef<PageKey>('stories');
   const leavePlanStep = useAppStore((state) => state.leavePlanStep);
   const [gameLaunch, setGameLaunch] = useState<GameLaunch | null>(null);
@@ -825,6 +828,45 @@ function AppContent() {
         setCurrentScreen('game');
     }
   }, [requestStoryOpen, setCurrentScreen]);
+
+  const readForPerformanceRun = (storyId: string): boolean => {
+    if (showStoryReader || !ALL_STORIES.some((story) => story.id === storyId)) return false;
+    const { clearStoryProgress, setLastRatingPromptBookCount, totalStoriesRead } = useAppStore.getState();
+    clearStoryProgress(storyId);
+    setLastRatingPromptBookCount(totalStoriesRead + 1);
+    performanceStoryRef.current = storyId;
+    void ScreenTimeService.getInstance().resetTodayUsage();
+    handleStartActivity({ kind: 'story', storyId, mode: 'read' });
+
+    return true;
+  };
+
+  const openForPerformanceRun = (page: string): boolean => {
+    if (performanceStoryRef.current) useAppStore.getState().clearStoryProgress(performanceStoryRef.current);
+    if (page === 'main') handleBackToMainMenu();
+    else void handleMainMenuNavigate(page);
+
+    return true;
+  };
+
+  const voyageForPerformanceRun = (from: VoyagePhase, sail: () => void): boolean => {
+    if (voyage.phase !== from) return false;
+    sail();
+
+    return true;
+  };
+
+  usePerformanceRun({
+    allowed: e2eAllowed,
+    ready: splashGone && menuRevealed(currentView),
+    screen: showStoryReader ? 'reader' : currentPage,
+    actions: {
+      open: openForPerformanceRun,
+      depart: () => voyageForPerformanceRun('home', voyage.depart),
+      comeBack: () => voyageForPerformanceRun('island', comeBackFromIsland),
+      read: readForPerformanceRun,
+    },
+  });
 
   const handleGameDone = useCallback(() => {
     setCurrentPage('island');

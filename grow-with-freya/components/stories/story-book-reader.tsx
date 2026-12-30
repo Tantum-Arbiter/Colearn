@@ -57,6 +57,7 @@ import {
 } from '@/services/music-analytics';
 import { Fonts } from '@/constants/theme';
 import { useStoryTransition } from '@/contexts/story-transition-context';
+import { usePerfCommand } from '@/modules/device-performance';
 import { MusicControl } from '../ui/music-control';
 import { ParentsOnlyModal } from '../ui/parents-only-modal';
 import { SubscriptionOverlay } from '../ui/subscription-overlay';
@@ -2237,6 +2238,20 @@ export function StoryBookReader({
   handlePreviousPageRef.current = handlePreviousPage;
   closeMusicPracticeRef.current = closeMusicPractice;
   handleCloseMusicSheetRef.current = handleCloseMusicSheet;
+
+  usePerfCommand('reader-begin', () => setShowInstrumentPicker(false));
+  usePerfCommand('reader-next', () => {
+    if (isTransitioning || showInstrumentPicker) return false;
+    void handleNextPage();
+
+    return true;
+  });
+  usePerfCommand('reader-close', () => {
+    if (isExiting) return false;
+    void handleExit();
+
+    return true;
+  });
 
   // Animated style for image (fades in only)
   const imageAnimatedStyle = useAnimatedStyle(() => ({

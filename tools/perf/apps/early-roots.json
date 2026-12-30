@@ -1,0 +1,13 @@
+{
+  "name": "Early Roots",
+  "ios": { "id": "com.growwithfreya.app", "scheme": "com.growwithfreya.app" },
+  "android": { "id": "com.growwithfreya.app", "scheme": "growwithfreya" },
+  "seed": "e2e=1&onboarded=1&guest=1&tutorials=done&screenTime=reset&progress=clear&planDone=0&language=en&tier=free&childAgeMonths=36",
+  "scenarios": ["app-tour", "reader-loop", "home-idle", "by-hand"],
+  "budgets": {
+    "hitchMsPerSecond": 5,
+    "frameP99Ms": 34,
+    "memoryGrowthMBPer10Min": 10,
+    "thermalWorst": "fair"
+  }
+}

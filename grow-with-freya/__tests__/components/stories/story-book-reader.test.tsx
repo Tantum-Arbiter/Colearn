@@ -10,6 +10,8 @@ beforeAll(() => {
 });
 import { render, fireEvent, waitFor, act } from '@testing-library/react-native';
 import { StoryBookReader } from '@/components/stories/story-book-reader';
+import { StoryAccessService } from '@/services/story-access-service';
+import { sendPerfCommand } from '@/modules/device-performance/src/commands';
 import { Story } from '@/types/story';
 import {
   createMockSharedValue,
@@ -2232,5 +2234,34 @@ describe('StoryBookReader: a book drawn for cover fit', () => {
     const host = openChallenge(view);
     expect(host.props.art).toBeUndefined();
     view.unmount();
+  });
+});
+
+describe('StoryBookReader: a performance run reads the pages themselves', () => {
+  const withSong: Story = { ...mockStory, pages: (mockStory.pages ?? []).map((page, i) => (i === 2 ? { ...page, interactionType: 'music_challenge', musicChallenge: { enabled: true } as never } : page)) };
+  const panel = (view: ReturnType<typeof render>) => view.UNSAFE_root.findAll((n: any) => n.props.testID === 'instrument-picker-overlay').length;
+  const step = (name: string) => {
+    let answer: boolean | undefined;
+    act(() => { answer = sendPerfCommand(name); });
+    return answer;
+  };
+
+  beforeEach(() => { jest.spyOn(StoryAccessService, 'getEffectiveTier').mockReturnValue('free'); });
+  afterEach(() => { jest.restoreAllMocks(); });
+
+  it('will not count a turn while the instrument panel covers the page, and turns once one is picked', () => {
+    const view = render(<StoryBookReader story={withSong} onExit={jest.fn()} skipCoverPage skipInitialFadeIn />);
+    expect(panel(view)).toBeGreaterThan(0);
+    expect(step('reader-next')).toBe(false);
+
+    expect(step('reader-begin')).toBe(true);
+    expect(panel(view)).toBe(0);
+    expect(step('reader-next')).toBe(true);
+  });
+
+  it('begins a book that has no song without a panel to answer', () => {
+    render(<StoryBookReader story={mockStory} onExit={jest.fn()} skipCoverPage skipInitialFadeIn />);
+
+    expect(step('reader-begin')).toBe(true);
   });
 });

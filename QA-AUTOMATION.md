@@ -13,6 +13,7 @@ How CoLearn is tested, what each layer is for, and how to run it.
 | API end-to-end | Cucumber + WireMock | `func-tests/` | A running gateway | Minutes |
 | App journeys | **Maestro** | `grow-with-freya/.maestro/` | The real app on a simulator or emulator | Minutes |
 | Website | **Playwright** | `website/e2e/` | The built Next.js site | Seconds |
+| App performance | `tools/perf` | `tools/perf/`, `grow-with-freya/modules/device-performance/` | A release build on a real phone or tablet | 5 to 45 min, on demand |
 | Load | Gatling | `nft/` | A deployed gateway | Long, on demand |
 | Security | pytest | `security/` | A deployed gateway | On demand |
 
