@@ -138,8 +138,9 @@ public class StoryCmsStepDefs extends BaseStepDefs {
 
     @Then("device {string} should receive all available stories")
     public void deviceShouldReceiveAllAvailableStories(String deviceId) {
-        int updatedStories = lastResponse.jsonPath().getInt("updatedStories");
-        assertThat("Device should receive stories", updatedStories, greaterThan(0));
+        int updatedCount = lastResponse.jsonPath().getInt("updatedCount");
+        assertThat("Device should receive stories", updatedCount, greaterThan(0));
+        assertThat("Device should receive every story", updatedCount, equalTo(lastResponse.jsonPath().getInt("totalStories")));
     }
 
     @Then("device {string} sync state should be unchanged")

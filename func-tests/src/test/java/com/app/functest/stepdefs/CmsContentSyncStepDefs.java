@@ -683,7 +683,8 @@ public class CmsContentSyncStepDefs extends BaseStepDefs {
         }
 
         syncRequest = new HashMap<>();
-        syncRequest.put("clientVersion", versionResponse.jsonPath().getInt("version"));
+        boolean holdsEveryStory = storyChecksums != null && serverChecksums.size() == storyChecksums.size();
+        syncRequest.put("clientVersion", holdsEveryStory ? versionResponse.jsonPath().getInt("version") : 0);
         syncRequest.put("storyChecksums", serverChecksums);
         Object lastUpdatedValue = versionResponse.jsonPath().get("lastUpdated");
         long lastSyncTimestamp = parseLastUpdated(lastUpdatedValue);

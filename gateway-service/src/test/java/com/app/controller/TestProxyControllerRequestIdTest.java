@@ -36,6 +36,7 @@ class TestProxyControllerRequestIdTest {
 
         TestProxyController controller = new TestProxyController(defaultRt, builder, registry, flagsProvider);
         ReflectionTestUtils.setField(controller, "wiremockBaseUrl", "http://example.com");
+        ReflectionTestUtils.setField(controller, "defaultTimeoutSeconds", 10);
 
         // Mock downstream response
         when(defaultRt.exchange(any(RequestEntity.class), eq(byte[].class)))
