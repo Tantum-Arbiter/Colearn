@@ -1987,10 +1987,10 @@ persisted state is loaded.
 Arabic (`ar`) is RTL but the app does not yet have full RTL layout support -text renders correctly
 but layout remains LTR.
 
-### The web page Lighthouse looks at
+### The app in a browser
 
-Lighthouse loads the web export three times and may look while the launch screen is still up or after it has
-gone, so both must pass. Two things made its accessibility score 0.88 or 0.97 by luck (2026-12-31):
+The app opens in a browser (`npm run web`), but it is not a product and CI does not build it: the app
+pipeline builds the iPhone and Android bundles instead. Two things keep the page accessible:
 
 - `expo-image` 57 drops `alt` from the picture itself on the web, though iOS and Android treat it as
   `accessibilityLabel`. A picture that can be on screen as the app opens takes `accessibilityLabel` instead, empty

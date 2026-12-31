@@ -7,11 +7,13 @@ on:
     paths:
       - 'grow-with-freya/**'
       - '.github/workflows/grow-with-freya-ci-cd.yml'
+      - '.github/scripts/app-bundles.py'
   pull_request:
     branches: [ main, mvp, develop ]
     paths:
       - 'grow-with-freya/**'
       - '.github/workflows/grow-with-freya-ci-cd.yml'
+      - '.github/scripts/app-bundles.py'
 
 # CRITICAL: Prevent multiple simultaneous runs
 concurrency:
@@ -164,9 +166,11 @@ jobs:
       app-key: ${{ needs.build-android.outputs.app-key }}
       tags: smoke
 
-  # Job 6: Build Web Application
-  build-web:
-    name: Build Web App
+  # Job 6: Build the iPhone and Android bundles
+  # The JavaScript, pictures and sounds the two apps ship with, compiled to Hermes
+  # bytecode as a store build does. The native shells around them are built by EAS.
+  build-bundles:
+    name: Build iPhone & Android Bundles
     runs-on: ubuntu-latest
     needs: [security-audit, test-and-lint, type-check]
     defaults:
@@ -188,97 +192,17 @@ jobs:
       - name: Expo doctor (dependencies must match the SDK)
         run: npx expo-doctor
 
-      - name: Export for web
-        run: npx expo export --platform web
+      - name: Export the iPhone and Android bundles
+        run: npm run build:bundles
 
-      - name: Check the bundle can actually run
-        working-directory: ${{ env.WORKING_DIRECTORY }}
-        run: |
-          if grep -rl "import\.meta" dist/_expo/static/js/web/ >/dev/null 2>&1; then
-            echo "The web bundle contains import.meta, which a classic script cannot parse:" >&2
-            echo "the app will stop at the splash. See babel.config.js unstable_transformImportMeta." >&2
-            exit 1
-          fi
-          echo "The web bundle has no import.meta, so a classic script can run it."
+      - name: Check both apps came out whole
+        run: python3 ../.github/scripts/app-bundles.py dist
 
-      - name: Archive web build
-        uses: actions/upload-artifact@v7
-        with:
-          name: expo-web-build-${{ github.sha }}
-          path: ${{ env.WORKING_DIRECTORY }}/dist
-          retention-days: 30
-
-  # Job 7: Performance Testing
-  # Runs after web build completes
-  performance-test:
-    name: Lighthouse
-    runs-on: ubuntu-latest
-    needs: [build-web]
-    if: needs.build-web.result == 'success'
-    defaults:
-      run:
-        working-directory: ${{ env.WORKING_DIRECTORY }}
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-
-      - name: Install dependencies
-        run: npm ci --legacy-peer-deps
-
-      - name: Download web build
-        uses: actions/download-artifact@v8
-        with:
-          name: expo-web-build-${{ github.sha }}
-          path: ${{ env.WORKING_DIRECTORY }}/dist
-
-      - name: Setup Lighthouse CI
-        run: npm install -g @lhci/cli@0.12.x
-
-      - name: Run Lighthouse CI (accessibility below 0.9 fails; the other scores warn)
-        run: lhci autorun
-
-      - name: Summarise the scores
-        if: always()
-        run: |
-          python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
-          import glob, json
-          runs = sorted(glob.glob(".lighthouseci/lhr-*.json"))
-          print("### Lighthouse")
-          print()
-          if not runs:
-              print("No Lighthouse result was written.")
-          else:
-              cats = ["performance", "accessibility", "best-practices", "seo", "pwa"]
-              print("| Run | " + " | ".join(cats) + " |")
-              print("|---|" + "---|" * len(cats))
-              for i, path in enumerate(runs, 1):
-                  c = json.load(open(path)).get("categories", {})
-                  print(f"| {i} | " + " | ".join(str(round((c.get(k) or {}).get("score") or 0, 2)) for k in cats) + " |")
-          PY
-
-      - name: Keep the Lighthouse report
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: lighthouse-report-${{ github.sha }}
-          path: |
-            ${{ env.WORKING_DIRECTORY }}/.lighthouseci
-            ${{ env.WORKING_DIRECTORY }}/lighthouse-report
-          include-hidden-files: true
-          if-no-files-found: ignore
-          retention-days: 30
-
-  # Job 8: Deployment Summary
+  # Job 7: Deployment Summary
   deployment-summary:
     name: Deployment Summary
     runs-on: ubuntu-latest
-    needs: [test-and-lint, type-check, security-audit, build-android, app-journeys, build-web, performance-test]
+    needs: [test-and-lint, type-check, security-audit, build-android, app-journeys, build-bundles]
     if: always()
 
     steps:
@@ -287,8 +211,7 @@ jobs:
           TESTS: ${{ needs.test-and-lint.result }}
           TYPES: ${{ needs.type-check.result }}
           AUDIT: ${{ needs.security-audit.result }}
-          WEB: ${{ needs.build-web.result }}
-          LIGHTHOUSE: ${{ needs.performance-test.result }}
+          BUNDLES: ${{ needs.build-bundles.result }}
           ANDROID_BUILD: ${{ needs.build-android.result }}
           JOURNEYS: ${{ needs.app-journeys.result }}
         run: |
@@ -303,12 +226,11 @@ jobs:
             echo "| 1 checks | Test & Lint | $TESTS |"
             echo "| 1 checks | TypeScript | $TYPES |"
             echo "| 1 checks | Security audit (informational) | $AUDIT |"
-            echo "| 2 build | Web build | $WEB |"
+            echo "| 2 build | iPhone and Android bundles | $BUNDLES |"
             echo "| 2 build | Android E2E app | $(shown "$ANDROID_BUILD") |"
-            echo "| 3 test | Lighthouse | $LIGHTHOUSE |"
             echo "| 3 test | Smoke journeys | $(shown "$JOURNEYS") |"
             echo ""
-            if [ "$TESTS" = success ] && [ "$TYPES" = success ] && [ "$WEB" = success ] && [ "$LIGHTHOUSE" = success ] \
+            if [ "$TESTS" = success ] && [ "$TYPES" = success ] && [ "$BUNDLES" = success ] \
               && [ "$ANDROID_BUILD" != failure ] && [ "$JOURNEYS" != failure ] && [ "$JOURNEYS" != cancelled ]; then
               echo "### Release readiness"
               echo "Every gate that ran passed for this commit."
@@ -324,8 +246,6 @@ jobs:
             echo ""
             echo "### Kept with this run"
             echo "- Unit test report and coverage summary (30 days)"
-            echo "- Lighthouse report (30 days)"
-            echo "- Web build (30 days)"
             if [ "$JOURNEYS" = success ] || [ "$JOURNEYS" = failure ]; then echo "- Journeys report (30 days)"; fi
             echo ""
             echo "### Quick Links"

@@ -81,12 +81,12 @@ else
     print_warning "Security audit found issues (continuing...)"
 fi
 
-# Step 6: Build for web
-print_status " Building for web..."
-if npm run build:web; then
-    print_success "Web build completed successfully"
+# Step 6: Build the iPhone and Android bundles
+print_status " Building the iPhone and Android bundles..."
+if npm run build:bundles; then
+    print_success "iPhone and Android bundles built"
 else
-    print_error "Web build failed"
+    print_error "Building the bundles failed"
     exit 1
 fi
 
@@ -108,7 +108,7 @@ echo " TypeScript check passed"
 echo " Linting completed"
 echo " Tests passed with coverage"
 echo " Security audit completed"
-echo " Web build successful"
+echo " iPhone and Android bundles built"
 echo " Project health check completed"
 echo ""
 echo "Your app is ready for deployment!"
@@ -117,5 +117,4 @@ echo "Next steps:"
 echo "• Test on physical device: npm start (scan QR code)"
 echo "• Test on simulator: npm run ios / npm run android"
 echo "• View coverage report: open coverage/lcov-report/index.html"
-echo "• Deploy web build: serve dist/ directory"
 echo ""

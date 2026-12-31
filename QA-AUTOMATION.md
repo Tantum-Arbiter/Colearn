@@ -24,8 +24,7 @@ The two new layers are Maestro and Playwright. Everything above them was already
 ## Why Maestro and not Playwright for the app
 
 Playwright drives browsers. The mobile app is React Native running natively, so Playwright cannot
-reach it. The web export exists (`npm run build:web`) but does not currently run: it stops at the
-splash with `Cannot use 'import.meta' outside a module`. Even once that is fixed, the journeys that
+reach it. The app can be opened in a browser (`npm run web`), but nobody uses it that way, and the journeys that
 matter most — Google and Apple sign-in, RevenueCat purchases, audio, notifications, orientation,
 secure storage — are native, so a browser harness would be testing a different app from the one that
 ships.
@@ -258,7 +257,7 @@ the stub reaches the shelf and the search — a flow finds it by name. Its cover
 | Every push and pull request touching the website | Playwright, both viewports | ubuntu | 2 min |
 | Push to `main`, `mvp` or `develop` | **Smoke journeys on an Android emulator** | ubuntu | 20-30 min |
 | Nightly, and on demand | **Every journey, Android and iOS** | ubuntu + macOS | 30-60 min |
-| Push to `main`/`develop` | Web export, Lighthouse | ubuntu | 5 min |
+| Every push and pull request touching the app | Expo version check, then the iPhone and Android bundles (`npm run build:bundles`) | ubuntu | 3-5 min |
 
 Both pipelines test **one build per source**: `app-e2e-build-android.yml` / `-ios.yml` build the
 E2E release app, or find it already built from the same source, and `app-e2e-journeys-android.yml`

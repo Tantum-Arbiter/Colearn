@@ -37,7 +37,7 @@
       "workflows": [
         {
           "file": "grow-with-freya-ci-cd.yml",
-          "label": "App pipeline: tests, lint, types, web build",
+          "label": "App pipeline: tests, lint, types, iPhone and Android bundles",
           "blocks": "EAS store builds: deploy-eas.yml refuses to build without a green run on the branch",
           "blocking": true
         },

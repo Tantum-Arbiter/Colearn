@@ -482,7 +482,7 @@ describe('what the dashboard says about a failure', () => {
 
   it('pulls the telling lines from the failed job log, before the error marker, timestamps dropped', () => {
     const failed = at(31, 'failure');
-    const doctor = job(failed.id, 'Build Web App', 'failure', ['Expo doctor']);
+    const doctor = job(failed.id, 'Build iPhone & Android Bundles', 'failure', ['Expo doctor']);
     const log = [
       '2026-11-02T15:58:15.6690207Z ##[group]Run npx expo-doctor',
       '2026-11-02T15:58:15.6690481Z npx expo-doctor',
