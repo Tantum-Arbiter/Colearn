@@ -289,24 +289,7 @@ class ScreenTimeService {
       // Save the filtered sessions back to storage
       await AsyncStorage.setItem('screen_time_sessions', JSON.stringify(filteredSessions));
 
-      // Reset current session if active (restart it from now)
-      if (this.currentSession) {
-        const activity = this.currentSession.activity;
-        this.currentSession = null;
-        this.stopWarningMonitor();
-
-        // Restart the session from now (this resets the start time)
-        const now = Date.now();
-        this.currentSession = {
-          id: `session_${now}`,
-          startTime: now,
-          duration: 0,
-          activity,
-          date: today,
-        };
-      }
-
-      // Reset warning date for today
+      this.restartOpenSession();
       this.resetWarningDate();
     } catch (error) {
       log.error('Failed to reset today\'s usage:', error);
@@ -318,27 +301,25 @@ class ScreenTimeService {
     try {
       await AsyncStorage.removeItem('screen_time_sessions');
 
-      // Reset current session if active (restart it from now)
-      if (this.currentSession) {
-        const activity = this.currentSession.activity;
-        this.currentSession = null;
-        this.stopWarningMonitor();
-
-        const now = Date.now();
-        this.currentSession = {
-          id: `session_${now}`,
-          startTime: now,
-          duration: 0,
-          activity,
-          date: localDateKey(now),
-        };
-      }
-
+      this.restartOpenSession();
       this.resetWarningDate();
     } catch (error) {
       log.error('Failed to reset all screen time usage:', error);
       throw error;
     }
+  }
+
+  private restartOpenSession(): void {
+    if (!this.currentSession) return;
+
+    const now = Date.now();
+    this.currentSession = {
+      id: `session_${now}`,
+      startTime: now,
+      duration: 0,
+      activity: this.currentSession.activity,
+      date: localDateKey(now),
+    };
   }
 
   async checkAndResetDailyData(): Promise<void> {

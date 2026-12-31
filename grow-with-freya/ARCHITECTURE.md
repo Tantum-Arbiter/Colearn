@@ -2109,8 +2109,10 @@ backgrounded.
 
 The service says each of the two warnings, five minutes left and limit reached, at most once a day
 (`lastWarningDates` in `services/screen-time-service.ts`), so the second still comes after the
-first. That memory lasts as long as the app is running: a relaunch on the same day, or a parent
-clearing the day's usage, can bring one again.
+first. That memory lasts as long as the app is running: a relaunch on the same day, or a
+reset of the usage, can bring one again. The two reset buttons on the account page show only in
+developer mode. A reset during an open session starts its time again from zero and leaves the
+30-second check running, because that check both raises the warnings and saves the time as it goes.
 
 The owl never speaks during a story, a song or a game. `useActivityInProgress`
 (`hooks/use-activity-in-progress.ts`), called once in `app/_layout.tsx`, keeps the store's

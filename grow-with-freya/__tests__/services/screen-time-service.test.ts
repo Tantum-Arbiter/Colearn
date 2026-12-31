@@ -684,6 +684,89 @@ describe('ScreenTimeService', () => {
     });
   });
 
+  describe('after a parent resets usage', () => {
+    const resets = [
+      { name: 'today', reset: (service: ScreenTimeService) => service.resetTodayUsage() },
+      { name: 'all history', reset: (service: ScreenTimeService) => service.resetAllUsage() },
+    ];
+    const ages = [
+      { months: 20, limit: SCREEN_TIME_LIMITS.MONTHS_18_24 },
+      { months: 36, limit: SCREEN_TIME_LIMITS.YEARS_2_6 },
+      { months: 80, limit: SCREEN_TIME_LIMITS.YEARS_6_PLUS },
+    ];
+    let store: string | null;
+    let heard: string[];
+    const hear = (warning: { type: string }) => heard.push(warning.type);
+
+    beforeEach(() => {
+      jest.useFakeTimers({ now: new Date(2026, 7, 13, 9, 0) });
+      store = null;
+      heard = [];
+      (AsyncStorage.getItem as jest.Mock).mockImplementation(async () => store);
+      (AsyncStorage.setItem as jest.Mock).mockImplementation(async (_key: string, value: string) => {
+        store = value;
+      });
+      (AsyncStorage.removeItem as jest.Mock).mockImplementation(async () => {
+        store = null;
+      });
+      screenTimeService.onWarning(hear);
+    });
+
+    afterEach(async () => {
+      screenTimeService.removeWarningCallback(hear);
+      await screenTimeService.endSession();
+      jest.useRealTimers();
+    });
+
+    for (const { name, reset } of resets) {
+      for (const { months, limit } of ages) {
+        it(`${name}: a child of ${months} months hears both warnings again, each at the right time`, async () => {
+          await screenTimeService.startSession('story', months);
+          await jest.advanceTimersByTimeAsync((limit + 60) * 1000);
+          expect(heard).toEqual(['approaching_limit', 'limit_reached']);
+
+          await reset(screenTimeService);
+          heard = [];
+
+          await jest.advanceTimersByTimeAsync((limit - 5 * 60 - 30) * 1000);
+          expect(heard).toEqual([]);
+          await jest.advanceTimersByTimeAsync(60 * 1000);
+          expect(heard).toEqual(['approaching_limit']);
+          await jest.advanceTimersByTimeAsync((4 * 60 - 30) * 1000);
+          expect(heard).toEqual(['approaching_limit']);
+          await jest.advanceTimersByTimeAsync(90 * 1000);
+          expect(heard).toEqual(['approaching_limit', 'limit_reached']);
+        });
+      }
+
+      it(`${name}: time is saved as it goes again, so closing the app suddenly loses at most half a minute`, async () => {
+        await screenTimeService.startSession('story', 36);
+        await jest.advanceTimersByTimeAsync(2 * 60 * 1000);
+
+        await reset(screenTimeService);
+        await jest.advanceTimersByTimeAsync(3 * 60 * 1000);
+
+        const saved = JSON.parse(store ?? '[]') as { duration: number }[];
+        expect(saved.reduce((total, session) => total + session.duration, 0)).toBe(3 * 60);
+      });
+
+      it(`${name}: resetting twice still leaves one check running, not two`, async () => {
+        await screenTimeService.startSession('story', 36);
+        await reset(screenTimeService);
+        await reset(screenTimeService);
+
+        expect(jest.getTimerCount()).toBe(1);
+      });
+
+      it(`${name}: nothing starts by itself when no session is open`, async () => {
+        await reset(screenTimeService);
+
+        expect(jest.getTimerCount()).toBe(0);
+        expect(screenTimeService.getCurrentSessionDuration()).toBe(0);
+      });
+    }
+  });
+
   describe('checkAndResetDailyData', () => {
     afterEach(() => {
       jest.useRealTimers();
