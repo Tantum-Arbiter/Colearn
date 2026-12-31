@@ -9,8 +9,10 @@
 import React from 'react';
 import { Dimensions, PixelRatio, StyleSheet, Text } from 'react-native';
 import { act, render } from '@testing-library/react-native';
-import { useSharedValue, withTiming } from 'react-native-reanimated';
-import { COLD_PAGE_FRAMES, EnhancedPageTransition } from '@/components/ui/enhanced-page-transition';
+import { runOnUI, useSharedValue, withTiming } from 'react-native-reanimated';
+import { COLD_PAGE_FRAMES, EnhancedPageTransition, PAGE_BUILD_MAX_MS } from '@/components/ui/enhanced-page-transition';
+import { BuiltInPieces, Piece } from '@/components/ui/built-in-pieces';
+import { usePageShowing } from '@/contexts/page-showing-context';
 import { NIGHT_VOID } from '@/constants/night-palette';
 import { getScreenDimensions } from '@/components/main-menu/constants';
 import { cloudGap } from '@/constants/earth';
@@ -150,7 +152,11 @@ describe('EnhancedPageTransition', () => {
     act(() => {
       jest.advanceTimersByTime(800);
     });
+    expect(guard(view).props.pointerEvents).toBe('auto');
 
+    act(() => {
+      jest.advanceTimersByTime(16 * COLD_PAGE_FRAMES + 16);
+    });
     expect(guard(view).props.pointerEvents).toBe('none');
   });
 
@@ -191,12 +197,14 @@ describe('EnhancedPageTransition', () => {
       expect(Object.keys(renders).sort()).toEqual(['main', 'stories']);
     });
 
-    it('should warm every listed page together, so the library and Grown-ups are both ready', () => {
+    it('should warm the listed pages one after another, so two are never built at once', () => {
       render(<EnhancedPageTransition currentPage="main" pages={PAGES} duration={800} prewarm={['stories', 'account']} prewarmAfterMs={1200} />);
 
-      act(() => {
-        jest.advanceTimersByTime(1200);
-      });
+      act(() => { jest.advanceTimersByTime(1200); });
+      expect(Object.keys(renders).sort()).toEqual(['main', 'stories']);
+      act(() => { jest.advanceTimersByTime(1199); });
+      expect(renders.account).toBeUndefined();
+      act(() => { jest.advanceTimersByTime(1); });
 
       expect(Object.keys(renders).sort()).toEqual(['account', 'main', 'stories']);
     });
@@ -528,6 +536,276 @@ describe('EnhancedPageTransition', () => {
         jest.advanceTimersByTime(16 * COLD_PAGE_FRAMES + 16);
       });
       expect(offset(view, 'account')).toBe(0);
+    });
+
+    describe('a page that builds in pieces', () => {
+      const PIECES = 6;
+      const Pieces = () => (
+        <BuiltInPieces count={PIECES}>
+          {Array.from({ length: PIECES }, (_, index) => (
+            <Piece key={index} at={index + 1}><Page name={`piece-${index + 1}`} /></Piece>
+          ))}
+        </BuiltInPieces>
+      );
+      const WITH_PIECES = { ...PAGES, account: <Pieces /> };
+      const at = (page: string, extra: Partial<React.ComponentProps<typeof EnhancedPageTransition>> = {}) => (
+        <EnhancedPageTransition currentPage={page} pages={WITH_PIECES} duration={800} piecemeal={['account']} {...extra} />
+      );
+      const piecesUp = (view: ReturnType<typeof render>) => shown(view).filter((name) => name.startsWith('piece-')).length;
+      const frames = (count: number) => {
+        for (let index = 0; index < count; index += 1) act(() => { jest.advanceTimersByTime(17); });
+      };
+
+      it('goes up a piece a frame off screen, and only slides in once it is whole', () => {
+        const view = render(at('stories'));
+        view.rerender(at('account'));
+
+        frames(COLD_PAGE_FRAMES + 1);
+        expect(piecesUp(view)).toBeGreaterThan(0);
+        expect(piecesUp(view)).toBeLessThan(PIECES);
+        expect(offset(view, 'account')).toBe(HEIGHT);
+
+        frames(PIECES + COLD_PAGE_FRAMES);
+        expect(piecesUp(view)).toBe(PIECES);
+        expect(offset(view, 'account')).toBe(0);
+      });
+
+      it('waits for a page still being warmed when the child opens it', () => {
+        const warming = { prewarm: ['account'], prewarmAfterMs: 10 };
+        const view = render(at('stories', warming));
+        act(() => { jest.advanceTimersByTime(10); });
+        frames(1);
+        expect(piecesUp(view)).toBeLessThan(PIECES);
+
+        view.rerender(at('account', warming));
+        expect(offset(view, 'account')).toBe(HEIGHT);
+
+        frames(PIECES + COLD_PAGE_FRAMES + 1);
+        expect(offset(view, 'account')).toBe(0);
+      });
+
+      it('moves at once when it was warmed whole', () => {
+        const warming = { prewarm: ['account'], prewarmAfterMs: 10 };
+        const view = render(at('stories', warming));
+        act(() => { jest.advanceTimersByTime(10); });
+        frames(PIECES + 1);
+
+        view.rerender(at('account', warming));
+
+        expect(offset(view, 'account')).toBe(0);
+      });
+
+      it('is put up whole and slid in when the building takes too long', () => {
+        const onScreen = jest.mocked(runOnUI);
+        const drawn = onScreen.getMockImplementation();
+        onScreen.mockImplementation(() => () => undefined);
+        const view = render(at('stories'));
+        view.rerender(at('account'));
+        act(() => { jest.advanceTimersByTime(PAGE_BUILD_MAX_MS - 32); });
+        expect(piecesUp(view)).toBe(0);
+        expect(offset(view, 'account')).toBe(HEIGHT);
+
+        act(() => { jest.advanceTimersByTime(32 + 16 * (COLD_PAGE_FRAMES + 2)); });
+        onScreen.mockImplementation(drawn);
+
+        expect(piecesUp(view)).toBe(PIECES);
+        expect(offset(view, 'account')).toBe(0);
+      });
+
+      it('waits all over again for a page that was let go and is built afresh', () => {
+        const view = render(at('main'));
+        const visit = (page: string) => {
+          view.rerender(at(page));
+          frames(70);
+        };
+        visit('account');
+        visit('stories');
+        visit('main');
+        expect(piecesUp(view)).toBe(0);
+
+        view.rerender(at('account'));
+        frames(COLD_PAGE_FRAMES + 1);
+        expect(piecesUp(view)).toBeLessThan(PIECES);
+        expect(offset(view, 'account')).toBe(HEIGHT);
+
+        frames(PIECES + COLD_PAGE_FRAMES);
+        expect(offset(view, 'account')).toBe(0);
+      });
+
+      it('never strands a page that says nothing of its pieces', () => {
+        const silent = { ...PAGES };
+        const page = (name: string) => <EnhancedPageTransition currentPage={name} pages={silent} duration={800} piecemeal={['account']} />;
+        const view = render(page('stories'));
+        view.rerender(page('account'));
+
+        act(() => { jest.advanceTimersByTime(PAGE_BUILD_MAX_MS + 16 * (COLD_PAGE_FRAMES + 2)); });
+
+        expect(offset(view, 'account')).toBe(0);
+      });
+
+      it('holds touches off until the late slide has finished, not just for its usual length', () => {
+        const view = render(at('stories'));
+        view.rerender(at('account'));
+        while (offset(view, 'account') !== 0) frames(1);
+
+        act(() => { jest.advanceTimersByTime(780); });
+        expect(guard(view).props.pointerEvents).toBe('auto');
+        act(() => { jest.advanceTimersByTime(40); });
+        expect(guard(view).props.pointerEvents).toBe('none');
+      });
+
+      it('holds touches off for the whole slide even when the wait was longer than one', () => {
+        const quick = { duration: 60 };
+        const view = render(at('stories', quick));
+        view.rerender(at('account', quick));
+        while (offset(view, 'account') !== 0) {
+          frames(1);
+          expect(guard(view).props.pointerEvents).toBe('auto');
+        }
+
+        act(() => { jest.advanceTimersByTime(40); });
+        expect(guard(view).props.pointerEvents).toBe('auto');
+        act(() => { jest.advanceTimersByTime(40); });
+        expect(guard(view).props.pointerEvents).toBe('none');
+      });
+
+      it('counts as shown only once it sets off, so what it plays on arrival waits for the slide', () => {
+        const seen: Record<string, boolean> = {};
+        const Watcher = ({ name }: { name: string }) => {
+          seen[name] = usePageShowing();
+          return null;
+        };
+        const watched = {
+          ...WITH_PIECES,
+          stories: <Watcher name="stories" />,
+          account: <><Watcher name="account" /><Pieces /></>,
+        };
+        const page = (name: string) => <EnhancedPageTransition currentPage={name} pages={watched} duration={800} piecemeal={['account']} />;
+        const view = render(page('stories'));
+        view.rerender(page('account'));
+        frames(2);
+        expect(offset(view, 'account')).toBe(HEIGHT);
+        expect(seen).toEqual({ stories: true, account: false });
+
+        while (offset(view, 'account') !== 0) frames(1);
+        expect(seen).toEqual({ stories: true, account: true });
+        act(() => { jest.advanceTimersByTime(900); });
+        expect(seen).toEqual({ stories: false, account: true });
+      });
+
+      it('warms nothing else until its slide is well over', () => {
+        const wait = 900;
+        const both = { prewarm: ['account', 'stories'], prewarmAfterMs: wait };
+        const view = render(at('main', both));
+        view.rerender(at('account', both));
+        while (offset(view, 'account') !== 0) frames(1);
+
+        act(() => { jest.advanceTimersByTime(wait - 40); });
+        expect(shown(view)).not.toContain('stories');
+        act(() => { jest.advanceTimersByTime(60); });
+        expect(shown(view)).toContain('stories');
+      });
+
+      it('leaves the page being left in view when the screen is turned meanwhile, and slides by the new size', () => {
+        let turned: () => void = () => undefined;
+        const listen = jest.spyOn(Dimensions, 'addEventListener').mockImplementation(((_type: string, handler: () => void) => {
+          turned = handler;
+          return { remove: jest.fn() };
+        }) as never);
+        const upright = mockScreen;
+        const wide = slideTravel(844, 390);
+        const view = render(at('main'));
+        view.rerender(at('account'));
+        frames(1);
+
+        act(() => {
+          mockScreen = { width: 844, height: 390 };
+          turned();
+        });
+        expect(offset(view, 'main')).toBe(0);
+        expect(offset(view, 'account')).toBe(wide);
+        for (let frame = 0; frame < 20; frame += 1) frames(1);
+        mockScreen = upright;
+        listen.mockRestore();
+
+        expect(offset(view, 'account')).toBe(0);
+        expect(offset(view, 'main')).toBe(-wide);
+      });
+
+      it('takes touches away again if the whole app had stalled for longer than the wait and the slide together', () => {
+        const onScreen = jest.mocked(runOnUI);
+        const drawn = onScreen.getMockImplementation();
+        onScreen.mockImplementation(() => () => undefined);
+        const view = render(at('stories'));
+        const stopped = Date.now();
+        const clock = jest.spyOn(Date, 'now').mockReturnValue(stopped);
+        view.rerender(at('account'));
+        act(() => { jest.advanceTimersByTime(800 + PAGE_BUILD_MAX_MS + 50); });
+        expect(offset(view, 'account')).toBe(HEIGHT);
+
+        clock.mockReturnValue(stopped + 2000);
+        frames(COLD_PAGE_FRAMES + 2);
+        clock.mockRestore();
+        onScreen.mockImplementation(drawn);
+
+        expect(offset(view, 'account')).toBe(0);
+        expect(guard(view).props.pointerEvents).toBe('auto');
+      });
+
+      it('goes on warming the other pages when the child turns back before it was built', () => {
+        const warming = { prewarm: ['stories'], prewarmAfterMs: 1200 };
+        const view = render(at('main', warming));
+        view.rerender(at('account', warming));
+        frames(1);
+        view.rerender(at('main', warming));
+
+        act(() => { jest.advanceTimersByTime(1250); });
+
+        expect(shown(view)).toContain('stories');
+      });
+
+      it('warms nothing while it is still going up, however soon the warming was due', () => {
+        const soon = { prewarm: ['account', 'stories'], prewarmAfterMs: 20 };
+        const view = render(at('main', soon));
+        view.rerender(at('account', soon));
+        while (offset(view, 'account') !== 0) {
+          expect(shown(view)).not.toContain('stories');
+          frames(1);
+        }
+
+        frames(3);
+        expect(shown(view)).toContain('stories');
+      });
+
+      it('stays put, and lets touches through again, when the child turns back before it was built', () => {
+        const view = render(at('stories'));
+        view.rerender(at('account'));
+        frames(1);
+        view.rerender(at('stories'));
+
+        act(() => { jest.advanceTimersByTime(PAGE_BUILD_MAX_MS + 900); });
+
+        expect(offset(view, 'stories')).toBe(0);
+        expect(offset(view, 'account')).toBe(HEIGHT);
+        expect(guard(view).props.pointerEvents).toBe('none');
+      });
+
+      it.each([
+        ['it is the page the app opens on', {}],
+        ['nothing slides', { animate: false }],
+      ])('is whole on its first draw when %s', (_when, extra) => {
+        const view = render(at('account', extra));
+
+        expect(piecesUp(view)).toBe(PIECES);
+      });
+
+      it('is whole on its first draw when it is opened with no slide to wait on', () => {
+        const view = render(at('stories', { animate: false }));
+        view.rerender(at('account', { animate: false }));
+
+        expect(piecesUp(view)).toBe(PIECES);
+        expect(offset(view, 'account')).toBe(0);
+      });
     });
 
     it('moves an already mounted page at once', () => {

@@ -147,4 +147,25 @@ above, whose runs were longer.
 | Peak memory (MB) | 342 | 341 | 430 | 432 |
 
 The iPad is under the 5 ms/s limit and the iPhone 11 on it (its runs were 5.0, 4.5 and 5.1). What is left on the
-island falls under the shut cloud, where nothing can be seen to stop. The library is now the roughest screen on both.
+island falls under the shut cloud, where nothing can be seen to stop. The library was then the roughest screen on both.
+
+### The library, the same night
+
+Before (417892e2) and after the library and Grown-ups went up a piece a frame out of sight, with the slide waiting
+for them. `app-tour`, 4 min, middle of three runs each, taken in turn on both devices.
+
+| | iPhone 11: before | after | iPad Pro 12.9-inch: before | after |
+|---|---|---|---|---|
+| Hitch, library (ms/s) | 10.1 | 1.8 | 9.7 | 5.1 |
+| Worst frame in the library (ms) | 60 | 34 | 54 | 26 |
+| Hitch, whole run | 5.1 | 4.3 | 4.1 | 3.7 |
+| Hitch, home | 5.1 | 5.5 | 3.0 | 3.7 |
+| Hitch, island | 1.6 | 1.6 | 8.3 | 8.5 |
+| Hitch, reader | 5.5 | 4.7 | 1.8 | 1.7 |
+| Peak memory (MB) | 320 | 356 | 436 | 467 |
+
+Both devices are now under the 5 ms/s limit for the whole run. The library is under a tenth of the tour, so `compare`,
+which looks at the whole run, calls the change noise: read the library's own line. It marks the iPhone's memory as
+worse. The same earlier build peaked anywhere from 321 to 403 MB on that phone on this day, the difference is there
+from the library's first opening and does not grow, and the three runs after (391, 356, 337) lie inside that range, so
+nothing here shows the change costs memory, or that it does not. Peak memory needs more than three runs to compare.

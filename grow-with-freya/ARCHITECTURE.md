@@ -543,6 +543,19 @@ measured frame by frame on the iPad:
 - **Any page built in the same commit as its slide.** Its native views were created during the
   slide's first frames. `EnhancedPageTransition` now waits `COLD_PAGE_FRAMES` (2) before sliding
   onto a page that was not already mounted; a mounted page slides at once.
+- **The library and Grown-ups go up in pieces** (2026-12-30). Built in one go, the library held the main
+  thread through four frames of 40-65 ms at the tap, and Grown-ups, warmed 1.2 s later, cost another while
+  the child was looking at the library. A page in `PIECEMEAL_PAGES` now wraps itself in `BuiltInPieces` and
+  puts each part in a `Piece at={n}` (`components/ui/built-in-pieces.tsx`): off screen they go up one for
+  each frame the screen draws, without drawing the page again. `EnhancedPageTransition` waits for the page
+  to say it is whole, then `COLD_PAGE_FRAMES`, then slides; an iPhone 11 has the library up in 290 ms with
+  no frame lost. After `PAGE_BUILD_MAX_MS` (500) it puts the rest up at once and slides anyway. While it
+  waits, the page does not count as showing (`PageShowing`), nothing else is warmed, and turning the screen
+  leaves the page being left where it is. The page is whole on its first draw when the app opens on it or nothing
+  slides, and pieces added once it has been whole show at once. Pages are warmed one after another, 1.2 s
+  apart, the library first. A new part of either page needs a `Piece`; keep the heavy ones (arched words,
+  theme pills, featured books, each shelf) apart. The library's progress, search and profile sections are not
+  split, so opening one of those within about a second of reaching home still builds it in one go.
 
 Every slide still shows at most one long frame in the slow tail of the ease-out on the
 simulator, with the JS thread idle; it was not reproducible to a cause and is not visible as

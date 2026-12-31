@@ -23,6 +23,7 @@ import { reminderService } from '../../services/reminder-service';
 import { ChildSyncService } from '../../services/child-sync-service';
 import { DeviceInfoService } from '../../services/device-info-service';
 import { TEXT_SIZE_OPTIONS, useAccessibility } from '../../hooks/use-accessibility';
+import { BuiltInPieces, Piece } from '../ui/built-in-pieces';
 import { OwlGuide } from '../owl-guide';
 import { useGuideScroller } from '../owl-guide/use-guide-scroller';
 import { Logger } from '@/utils/logger';
@@ -47,6 +48,9 @@ import * as Notifications from 'expo-notifications';
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 type SlideView = 'main' | 'terms' | 'privacy';
+
+const PIECE = { sky: 1, face: 2, settings: 3, terms: 4, privacy: 5, guide: 6 } as const;
+export const ACCOUNT_PIECES = Object.keys(PIECE).length;
 
 // Animation duration for slide transitions
 const SLIDE_DURATION = 300;
@@ -436,9 +440,10 @@ export function AccountScreen({ onBack, onNavigate, isActive = true }: AccountSc
   }, [guideScroller.scrollRef, insets.top, onNavigate]);
 
   return (
+    <BuiltInPieces count={ACCOUNT_PIECES}>
     <View style={styles.container}>
       <View testID="account-background" style={styles.gradient}>
-        <SettingsSkyBackdrop active={isActive} />
+        <Piece at={PIECE.sky}><SettingsSkyBackdrop active={isActive} /></Piece>
 
         {/* Shared page header component - title changes based on current view */}
         <PageHeader
@@ -465,11 +470,12 @@ export function AccountScreen({ onBack, onNavigate, isActive = true }: AccountSc
                 contentContainerStyle={[styles.content, { paddingBottom: navClearance(insets.bottom) + guideScroller.reserve }, isTablet && { alignItems: 'center' }]}
               >
                 <View testID="account-sky" style={[styles.sky, { height: heroContentTop(insets.top, sun.size), paddingTop: sun.top }]}>
-                  <SleepingSkyFace size={sun.size} timeOfDay={timeOfDay} animated={skyAnimated} />
+                  <Piece at={PIECE.face}><SleepingSkyFace size={sun.size} timeOfDay={timeOfDay} animated={skyAnimated} /></Piece>
                 </View>
                 <Text testID="account-heading" style={[styles.heading, { fontSize: scaledFontSize(isTablet ? 40 : 34) }]}>
                   {t('account.title')}
                 </Text>
+                <Piece at={PIECE.settings}>
                 <View style={isTablet ? { maxWidth: contentMaxWidth, width: '100%' } : undefined}>
 
           {/* Accessibility: inline text size pills */}
@@ -741,6 +747,7 @@ export function AccountScreen({ onBack, onNavigate, isActive = true }: AccountSc
           </Text>
 
                 </View>
+                </Piece>
               </ScrollView>
         </View>
 
@@ -748,14 +755,14 @@ export function AccountScreen({ onBack, onNavigate, isActive = true }: AccountSc
         {/* Terms & Conditions Page */}
         <Animated.View style={[styles.overlayPage, termsStyle]}>
           <PageShowing.Provider value={showing && currentView === 'terms'}>
-            <TermsConditionsContent paddingTop={insets.top + 90 + (textSizeScale - 1) * 40 + 10} />
+            <Piece at={PIECE.terms}><TermsConditionsContent paddingTop={insets.top + 90 + (textSizeScale - 1) * 40 + 10} /></Piece>
           </PageShowing.Provider>
         </Animated.View>
 
         {/* Privacy Policy Page */}
         <Animated.View style={[styles.overlayPage, privacyStyle]}>
           <PageShowing.Provider value={showing && currentView === 'privacy'}>
-            <PrivacyPolicyContent paddingTop={insets.top + 90 + (textSizeScale - 1) * 40 + 10} />
+            <Piece at={PIECE.privacy}><PrivacyPolicyContent paddingTop={insets.top + 90 + (textSizeScale - 1) * 40 + 10} /></Piece>
           </PageShowing.Provider>
         </Animated.View>
 
@@ -767,8 +774,11 @@ export function AccountScreen({ onBack, onNavigate, isActive = true }: AccountSc
       )}
 
       {/* The owl's settings walkthrough - shown on first visit, key forces remount after reset */}
-      <OwlGuide key={`settings-guide-${lastResetTimestamp}`} id="settings_walkthrough" active={isActive && currentView === 'main'} targets={guideTargets} scroller={guideScroller.scroller} />
+      <Piece at={PIECE.guide}>
+        <OwlGuide key={`settings-guide-${lastResetTimestamp}`} id="settings_walkthrough" active={isActive && currentView === 'main'} targets={guideTargets} scroller={guideScroller.scroller} />
+      </Piece>
     </View>
+    </BuiltInPieces>
   );
 }
 

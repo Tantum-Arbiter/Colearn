@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, memo } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState, memo } from 'react';
 import { View, StyleSheet, Text, Dimensions, PixelRatio } from 'react-native';
 import Animated, {
   useSharedValue,
@@ -9,6 +9,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { getScreenDimensions } from '@/components/main-menu/constants';
+import { PageBuildContext } from '@/contexts/page-build-context';
 import { PageShowing } from '@/contexts/page-showing-context';
 import { useHeldPageWindow } from '@/contexts/page-window-context';
 import { crossesView, pageOffset, slideTravel, snapToPixel } from '@/constants/page-slide';
@@ -17,10 +18,12 @@ import { NIGHT_VOID } from '@/constants/night-palette';
 import { CloudRing, GapSky } from './cloud-ring';
 
 export const COLD_PAGE_FRAMES = 2;
+export const PAGE_BUILD_MAX_MS = 500;
 const PIXEL_SCALE = PixelRatio.get();
 const ALWAYS_MOUNTED = 'main';
 const NO_PREWARM: readonly string[] = [];
 const NONE_INSTANT: readonly string[] = [];
+const NONE_PIECEMEAL: readonly string[] = [];
 
 interface EnhancedPageTransitionProps {
   currentPage: string;
@@ -33,6 +36,7 @@ interface EnhancedPageTransitionProps {
   prewarm?: readonly string[];
   prewarmAfterMs?: number;
   instant?: readonly string[];
+  piecemeal?: readonly string[];
 }
 
 interface AnimatedPageProps {
@@ -40,13 +44,19 @@ interface AnimatedPageProps {
   pageComponent: React.ReactNode;
   isActive: boolean;
   showing: boolean;
+  gradual: boolean;
+  onWhole: (pageKey: string, whole: boolean) => void;
   animationValue: SharedValue<number>;
 }
 
 // Memoized page component to prevent unnecessary re-renders
 const AnimatedPage: React.FC<AnimatedPageProps> = memo(function AnimatedPage({
-  pageKey, pageComponent, isActive, showing, animationValue,
+  pageKey, pageComponent, isActive, showing, gradual, onWhole, animationValue,
 }) {
+  const build = useMemo(
+    () => ({ gradual, onWhole: (whole: boolean) => onWhole(pageKey, whole) }),
+    [gradual, onWhole, pageKey]
+  );
   // Normal slide animation
   const slideStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: snapToPixel(animationValue.value, PIXEL_SCALE) }],
@@ -64,11 +74,13 @@ const AnimatedPage: React.FC<AnimatedPageProps> = memo(function AnimatedPage({
       pointerEvents={isActive ? 'auto' : 'none'}
     >
       <PageShowing.Provider value={showing}>
-        {pageComponent || (
-          <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: 'red' }}>
-            <Text style={{ color: 'white', fontSize: 18 }}>Missing component for {pageKey}</Text>
-          </View>
-        )}
+        <PageBuildContext.Provider value={build}>
+          {pageComponent || (
+            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: 'red' }}>
+              <Text style={{ color: 'white', fontSize: 18 }}>Missing component for {pageKey}</Text>
+            </View>
+          )}
+        </PageBuildContext.Provider>
       </PageShowing.Provider>
     </Animated.View>
   );
@@ -86,6 +98,7 @@ export const EnhancedPageTransition: React.FC<EnhancedPageTransitionProps> = ({
   prewarm = NO_PREWARM,
   prewarmAfterMs = 1200,
   instant = NONE_INSTANT,
+  piecemeal = NONE_PIECEMEAL,
 }) => {
   // Get initial screen height and track changes
   const heldWindow = useHeldPageWindow();
@@ -110,18 +123,28 @@ export const EnhancedPageTransition: React.FC<EnhancedPageTransitionProps> = ({
   const showing = [currentPage, slide.from, slide.recent];
   const opened = prewarm.filter((key) => !warmed.includes(key) && showing.includes(key));
   if (opened.length > 0) setWarmed([...warmed, ...opened]);
-  const coldKey = prewarm.filter((key) => !warmed.includes(key) && !showing.includes(key)).join('|');
+  const coldKey = prewarm.find((key) => !warmed.includes(key) && !showing.includes(key));
+
+  const [waiting, setWaiting] = useState<string | null>(null);
 
   useEffect(() => {
-    if (coldKey === '') return undefined;
-    const timer = setTimeout(() => setWarmed((current) => [...current, ...coldKey.split('|')]), prewarmAfterMs);
+    if (coldKey === undefined || waiting !== null) return undefined;
+    const timer = setTimeout(() => setWarmed((current) => [...current, coldKey]), prewarmAfterMs);
     return () => clearTimeout(timer);
-  }, [currentPage, coldKey, prewarmAfterMs]);
+  }, [currentPage, coldKey, waiting, prewarmAfterMs]);
 
   const mounted = new Set(
     [ALWAYS_MOUNTED, currentPage, slide.from, slide.recent, ...warmed].filter((key): key is string => key !== null)
   );
   const committedMounted = useRef<ReadonlySet<string>>(mounted);
+  const [firstPage] = useState(currentPage);
+  const [hurried, setHurried] = useState<string | null>(null);
+  const wholePages = useRef(new Set<string>());
+  const onWhole = useCallback((pageKey: string, whole: boolean) => {
+    if (whole) wholePages.current.add(pageKey);
+    else wholePages.current.delete(pageKey);
+  }, []);
+  const buildsInPieces = (pageKey: string) => animate && piecemeal.includes(pageKey) && pageKey !== firstPage;
 
   // Update screen height when dimensions change (orientation changes)
   useEffect(() => {
@@ -140,6 +163,7 @@ export const EnhancedPageTransition: React.FC<EnhancedPageTransitionProps> = ({
   const gap = cloudGap(screenWidth, screenHeight);
   const travel = slideTravel(screenWidth, screenHeight);
   const restingAt = (pageKey: string) => pageOffset(pageKey, currentPage, travel);
+  const latestTravel = useRef(travel);
   const mainTranslateY = useSharedValue(restingAt('main'));
   const storiesTranslateY = useSharedValue(restingAt('stories'));
   const sensoryTranslateY = useSharedValue(restingAt('sensory'));
@@ -166,8 +190,10 @@ export const EnhancedPageTransition: React.FC<EnhancedPageTransitionProps> = ({
   // Update animation values when screen height changes (orientation change)
   // Set values immediately without animation to prevent visual glitches
   useEffect(() => {
+    latestTravel.current = travel;
+    const inView = waiting !== null && slide.from !== null ? slide.from : currentPage;
     Object.entries(pageAnimations).forEach(([pageKey, value]) => {
-      if (pageKey !== currentPage) value.value = restingAt(pageKey);
+      if (pageKey !== inView) value.value = pageOffset(pageKey, inView, travel);
     });
   }, [travel]);
 
@@ -186,13 +212,8 @@ export const EnhancedPageTransition: React.FC<EnhancedPageTransitionProps> = ({
       sv.value = slides && !crossesView(sv.value, target) ? withTiming(target, animationConfig) : target;
     };
 
-    // Block touch input while the slide animation is in progress
-    if (prevPageRef.current !== currentPage) {
-      const leaving = prevPageRef.current;
+    const finishAfter = (leaving: string, ms: number) => {
       if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
-      if (slides) {
-        setIsTransitioning(true);
-      }
       transitionTimerRef.current = setTimeout(() => {
         setIsTransitioning(false);
         transitionTimerRef.current = null;
@@ -201,26 +222,49 @@ export const EnhancedPageTransition: React.FC<EnhancedPageTransitionProps> = ({
           from: current.from === leaving ? null : current.from,
           recent: leaving === ALWAYS_MOUNTED ? current.recent : leaving,
         }));
-      }, slides ? duration : 0);
+      }, ms);
+    };
+
+    const cameFrom = prevPageRef.current;
+    const goingUp = () => buildsInPieces(currentPage) && !wholePages.current.has(currentPage);
+    const waits = slides && cameFrom !== currentPage && goingUp();
+    setWaiting(waits ? currentPage : null);
+    // Block touch input while the slide animation is in progress
+    if (prevPageRef.current !== currentPage) {
+      const leaving = prevPageRef.current;
+      if (slides) {
+        setIsTransitioning(true);
+      }
+      finishAfter(leaving, slides ? duration + (waits ? PAGE_BUILD_MAX_MS : 0) : 0);
     }
     const arriving = prevPageRef.current !== currentPage;
     prevPageRef.current = currentPage;
 
     const slideAll = () => {
       Object.entries(pageAnimations).forEach(([pageKey, value]) => {
-        set(value, restingAt(pageKey));
+        set(value, pageOffset(pageKey, currentPage, latestTravel.current));
       });
     };
 
-    if (!slides || !arriving || committedMounted.current.has(currentPage)) {
+    if (!slides || !arriving || (committedMounted.current.has(currentPage) && !waits)) {
       slideAll();
       return undefined;
     }
+    const askedAt = Date.now();
+    let late = false;
     let frame = 0;
     let handle = requestAnimationFrame(function wait() {
-      frame += 1;
+      if (late || !goingUp()) {
+        frame += 1;
+      } else if (Date.now() - askedAt >= PAGE_BUILD_MAX_MS) {
+        late = true;
+        setHurried(currentPage);
+      }
       if (frame >= COLD_PAGE_FRAMES) {
         slideAll();
+        setWaiting(null);
+        setIsTransitioning(true);
+        finishAfter(cameFrom, duration);
         return;
       }
       handle = requestAnimationFrame(wait);
@@ -251,7 +295,9 @@ export const EnhancedPageTransition: React.FC<EnhancedPageTransitionProps> = ({
             pageKey={pageKey}
             pageComponent={pageComponent}
             isActive={isActive}
-            showing={isActive || slide.from === pageKey}
+            showing={(isActive && waiting !== pageKey) || slide.from === pageKey}
+            gradual={buildsInPieces(pageKey) && hurried !== pageKey}
+            onWhole={onWhole}
             animationValue={pageAnimations[pageKey]}
           />
         );

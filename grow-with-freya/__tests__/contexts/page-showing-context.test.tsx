@@ -1,6 +1,6 @@
 import React from 'react';
 import { act, render, renderHook } from '@testing-library/react-native';
-import { EnhancedPageTransition } from '@/components/ui/enhanced-page-transition';
+import { COLD_PAGE_FRAMES, EnhancedPageTransition } from '@/components/ui/enhanced-page-transition';
 import { PagesAtRest, PageShowing, usePageShowing } from '@/contexts/page-showing-context';
 import { PageWindowProvider } from '@/contexts/page-window-context';
 import { PAGE_TRANSITION_DURATION_MS } from '@/constants/page-transition';
@@ -54,6 +54,8 @@ describe('whether a page is really showing', () => {
     expect(seen).toEqual({ main: true, stories: true });
 
     act(() => { jest.advanceTimersByTime(1); });
+    expect(seen.main).toBe(true);
+    act(() => { jest.advanceTimersByTime(16 * COLD_PAGE_FRAMES + 16); });
     expect(seen.main).toBe(false);
   });
 

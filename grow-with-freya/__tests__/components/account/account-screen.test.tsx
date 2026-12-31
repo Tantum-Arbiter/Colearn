@@ -11,13 +11,14 @@ import React from 'react';
 import { render, fireEvent, act, waitFor } from '@testing-library/react-native';
 import { Alert, Dimensions, ScrollView, StyleSheet } from 'react-native';
 
-import { AccountScreen } from '@/components/account/account-screen';
+import { ACCOUNT_PIECES, AccountScreen } from '@/components/account/account-screen';
 import { navClearance } from '@/components/child-ui/child-bottom-navigation';
 import { SleepingSkyFace } from '@/components/account/sleeping-sky-face';
 import { heroContentTop, heroSunFrame } from '@/constants/home-sky';
 import { reminderService } from '@/services/reminder-service';
 import { GUIDE_STEPS } from '@/constants/owl-guide';
 import { ApiClient } from '@/services/api-client';
+import { PageBuildContext } from '@/contexts/page-build-context';
 import { PageShowing } from '@/contexts/page-showing-context';
 
 const mockTimeOfDay = jest.fn(() => 'night');
@@ -52,6 +53,7 @@ jest.mock('react-native-reanimated', () => {
     cancelAnimation: jest.fn(),
     Easing: { out: jest.fn((e: any) => e), in: jest.fn((e: any) => e), inOut: jest.fn((e: any) => e), cubic: jest.fn(), sin: jest.fn(), linear: jest.fn() },
     runOnJS: jest.fn((fn: any) => fn),
+    runOnUI: jest.fn((fn: any) => fn),
   };
 });
 
@@ -95,14 +97,16 @@ jest.mock('@/components/reminders', () => {
 const mockInnerPages = { terms: true, privacy: true };
 jest.mock('@/components/account/terms-conditions-screen', () => ({
   TermsConditionsContent: () => {
+    const { View } = require('react-native');
     mockInnerPages.terms = require('@/contexts/page-showing-context').usePageShowing();
-    return null;
+    return <View testID="account-terms-content" />;
   },
 }));
 jest.mock('@/components/account/privacy-policy-screen', () => ({
   PrivacyPolicyContent: () => {
+    const { View } = require('react-native');
     mockInnerPages.privacy = require('@/contexts/page-showing-context').usePageShowing();
-    return null;
+    return <View testID="account-privacy-content" />;
   },
 }));
 jest.mock('@/components/account/edit-profile-screen', () => {
@@ -253,6 +257,42 @@ function settleSlide() {
 function renderAccount(onBack = jest.fn()) {
   return { tree: render(<AccountScreen onBack={onBack} />), onBack };
 }
+
+describe('AccountScreen built off screen', () => {
+  const PARTS = ['settings-sky-backdrop', 'sleeping-sky-face', 'account-text-size', 'account-terms-content', 'account-privacy-content'];
+  const upIn = (tree: ReturnType<typeof render>) => PARTS.filter((id) => byTestId(tree, id).length > 0);
+  const page = (gradual: boolean, onWhole: (whole: boolean) => void) => (
+    <PageBuildContext.Provider value={{ gradual, onWhole }}>
+      <AccountScreen onBack={jest.fn()} />
+    </PageBuildContext.Provider>
+  );
+
+  beforeEach(() => jest.useFakeTimers());
+
+  afterEach(() => {
+    jest.clearAllTimers();
+    jest.useRealTimers();
+  });
+
+  it('goes up a piece a frame, sky first, and says when it is whole', () => {
+    const onWhole = jest.fn();
+    const tree = render(page(true, onWhole));
+    expect(upIn(tree)).toEqual([]);
+
+    for (let frame = 1; frame <= ACCOUNT_PIECES; frame += 1) {
+      expect(onWhole).not.toHaveBeenCalled();
+      act(() => { jest.advanceTimersByTime(17); });
+      expect(upIn(tree)).toEqual(PARTS.slice(0, frame));
+    }
+
+    expect(upIn(tree)).toEqual(PARTS);
+    expect(onWhole.mock.calls).toEqual([[true]]);
+  });
+
+  it('is all there on its first draw when nothing hides the building', () => {
+    expect(upIn(render(page(false, jest.fn())))).toEqual(PARTS);
+  });
+});
 
 describe('AccountScreen developer options', () => {
   const devControls = (tree: ReturnType<typeof render>) =>

@@ -26,6 +26,7 @@ import * as reanimatedModule from 'react-native-reanimated';
 import * as reducedMotionModule from '@/hooks/use-reduced-motion';
 import * as swapHoldModule from '@/components/stories/catalogue/use-swap-hold';
 import { useStoryTransition } from '@/contexts/story-transition-context';
+import { PageBuildContext } from '@/contexts/page-build-context';
 
 const mockStartTransition = jest.fn();
 let mockIsTablet = false;
@@ -260,6 +261,96 @@ describe('StoryCatalogueScreen', () => {
     const call = mockStartTransition.mock.calls[mockStartTransition.mock.calls.length - 1];
     return (call?.[3] ?? []).map((story: any) => story.id);
   }
+
+  describe('built off screen, a piece a frame', () => {
+    const PARTS = [
+      'planet-header-artwork', 'catalogue-planet-over-shelves', 'catalogue-tagline', 'story-filter-bar', 'story-filter-slot-bedtime',
+      'catalogue-chooser-sky', 'shelf-foot', 'featured-story-card', 'todays-pick-card', 'tour-first-shelf', 'owl-guide-catalogue_tour',
+    ];
+    const upIn = (tree: ReturnType<typeof render>) => PARTS.filter((id) => byTestId(tree, id).length > 0);
+    const page = (gradual: boolean, onWhole: (whole: boolean) => void) => (
+      <PageBuildContext.Provider value={{ gradual, onWhole }}>
+        <StoryCatalogueScreen isActive />
+      </PageBuildContext.Provider>
+    );
+
+    beforeEach(() => jest.useFakeTimers());
+
+    afterEach(() => {
+      cleanup();
+      jest.runOnlyPendingTimers();
+      jest.useRealTimers();
+      mockIsTablet = false;
+    });
+
+    it.each([['a phone', false, 402, 874], ['a tablet', true, 834, 1194], ['a tablet on its side', true, 1194, 834]])('puts up each heavy part in a frame of its own on %s, and ends with them all', (_device, tablet, width, height) => {
+      mockIsTablet = tablet;
+      Object.defineProperty(document.documentElement, 'clientWidth', { value: width, configurable: true });
+      Object.defineProperty(document.documentElement, 'clientHeight', { value: height, configurable: true });
+      window.dispatchEvent(new Event('resize'));
+      glanceProps.length = 0;
+      const onWhole = jest.fn();
+      const tree = render(page(true, onWhole));
+      const LIGHT = ['shelf-foot', 'catalogue-chooser-sky', 'owl-guide-catalogue_tour'];
+      const arrivals: string[][] = [];
+      let before = upIn(tree);
+      expect(before).toEqual([]);
+      expect(glanceProps).toEqual([]);
+
+      for (let frame = 0; frame < 40 && !onWhole.mock.calls.length; frame += 1) {
+        act(() => { jest.advanceTimersByTime(17); });
+        const now = upIn(tree);
+        arrivals.push(now.filter((id) => !before.includes(id) && !LIGHT.includes(id)));
+        before = now;
+      }
+
+      expect(onWhole).toHaveBeenCalledWith(true);
+      expect(upIn(tree)).toEqual(PARTS);
+      expect(byTestId(tree, 'catalogue-top-row').length > 0).toBe(tablet && width > height);
+      expect(arrivals.filter((together) => together.length > 1)).toEqual([]);
+    });
+
+    it('puts up each shelf in a frame of its own', () => {
+      const onWhole = jest.fn();
+      const tree = render(page(true, onWhole));
+      const rows = () => new Set(tree.UNSAFE_root
+        .findAll((n: any) => /^story-row-[a-z-]+$/.test(n.props.testID ?? '') && !/(shelf|heading|action)/.test(n.props.testID))
+        .map((n: any) => n.props.testID)).size;
+      const counts = [rows()];
+
+      for (let frame = 0; frame < 40 && !onWhole.mock.calls.length; frame += 1) {
+        act(() => { jest.advanceTimersByTime(17); });
+        counts.push(rows());
+      }
+
+      expect(counts[counts.length - 1]).toBeGreaterThan(1);
+      counts.slice(1).forEach((count, index) => expect(count - counts[index]).toBeLessThanOrEqual(1));
+    });
+
+    it('is all there on its first draw when nothing hides the building', () => {
+      const tree = render(page(false, jest.fn()));
+
+      expect(upIn(tree)).toEqual(PARTS);
+    });
+
+    it.each([['a piece at a time', true], ['at once', false]])('lays its parts over one another in the same order when built %s', (_way, gradual) => {
+      const onWhole = jest.fn();
+      const tree = render(page(gradual, onWhole));
+      for (let frame = 0; frame < 40 && !onWhole.mock.calls.length; frame += 1) {
+        act(() => { jest.advanceTimersByTime(17); });
+      }
+
+      const order = tree.UNSAFE_root
+        .findAll((n: any) => PARTS.includes(n.props.testID))
+        .map((n: any) => n.props.testID)
+        .filter((id: string, index: number, all: string[]) => all.indexOf(id) === index);
+
+      expect(order).toEqual([
+        'planet-header-artwork', 'featured-story-card', 'tour-first-shelf', 'todays-pick-card', 'shelf-foot', 'catalogue-chooser-sky',
+        'catalogue-planet-over-shelves', 'catalogue-tagline', 'story-filter-bar', 'story-filter-slot-bedtime', 'owl-guide-catalogue_tour',
+      ]);
+    });
+  });
 
   it('carries no view toggle in the filter row', async () => {
     const tree = render(<StoryCatalogueScreen />);

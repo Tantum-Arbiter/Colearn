@@ -113,6 +113,7 @@ import { FeaturedStoryCard } from './featured-story-card';
 import { catalogueLayout, coverColumns, coverWidthFor } from '@/constants/catalogue-columns';
 import { SearchPanel } from './search-panel';
 import { StoryCoverCard } from './story-cover-card';
+import { BuiltInPieces, Piece } from '@/components/ui/built-in-pieces';
 import { StoryRow } from './story-row';
 import { SavedSongCard } from './saved-song-card';
 import { useSwapHold } from './use-swap-hold';
@@ -133,6 +134,19 @@ const TAGLINE_LINES: Record<'home' | 'search' | 'profile' | 'screensafe', (t: (k
   // from never changes what is behind it -- this is only here for the type
   screensafe: (t) => [t('catalogue.tagline.one'), t('catalogue.tagline.two')],
 };
+
+const PIECE = {
+  planet: 1,
+  tagline: 2,
+  planetCover: 3,
+  chooser: 4,
+  edges: 5,
+  pills: 6,
+  windows: 7,
+  featured: 8,
+  pick: 9,
+} as const;
+const FIRST_SHELF_PIECE = Object.keys(PIECE).length + 1;
 
 export interface CatalogueSectionRequest {
   section: ChildNavItemId;
@@ -852,11 +866,13 @@ export function StoryCatalogueScreen({ onStorySelect, initialMode, sectionReques
   const firstRowShelf = shelves.findIndex((shelf) => shelf.kind !== 'pick');
   const ringable = (index: number, key: string, row: React.ReactElement) =>
     index === firstRowShelf ? (
-      <View key={key} ref={shelvesRef} collapsable={false} testID="tour-first-shelf">
-        {row}
-      </View>
+      <Piece key={key} at={FIRST_SHELF_PIECE + index}>
+        <View ref={shelvesRef} collapsable={false} testID="tour-first-shelf">
+          {row}
+        </View>
+      </Piece>
     ) : (
-      row
+      <Piece key={key} at={FIRST_SHELF_PIECE + index}>{row}</Piece>
     );
   const shelvesView = (
     <View testID="story-shelves" style={styles.shelves}>
@@ -864,16 +880,18 @@ export function StoryCatalogueScreen({ onStorySelect, initialMode, sectionReques
         if (shelf.kind === 'pick') {
           if (layout.pickBesideFeatured) return null;
           return (
-            <View key="pick" style={styles.pickSpacing}>
-              <FeaturedStoryCard
-                story={shelf.story}
-                width={layout.pickWidth}
-                language={currentLanguage}
-                label={t('catalogue.todaysPick')}
-                onOpen={handleOpenStory}
-                testID="todays-pick-card"
-              />
-            </View>
+            <Piece key="pick" at={PIECE.pick}>
+              <View style={styles.pickSpacing}>
+                <FeaturedStoryCard
+                  story={shelf.story}
+                  width={layout.pickWidth}
+                  language={currentLanguage}
+                  label={t('catalogue.todaysPick')}
+                  onOpen={handleOpenStory}
+                  testID="todays-pick-card"
+                />
+              </View>
+            </Piece>
           );
         }
         if (shelf.kind === 'more') {
@@ -1001,6 +1019,7 @@ export function StoryCatalogueScreen({ onStorySelect, initialMode, sectionReques
   );
 
   return (
+    <BuiltInPieces count={FIRST_SHELF_PIECE - 1 + shelves.length}>
     <View style={styles.fill}>
     <JourneyShell
       navigationSlotKey="stories"
@@ -1017,7 +1036,7 @@ export function StoryCatalogueScreen({ onStorySelect, initialMode, sectionReques
       navigationCollapsed={navCollapsed}
     >
       <CelestialBackground>
-        <PlanetHeaderArtwork />
+        <Piece at={PIECE.planet}><PlanetHeaderArtwork /></Piece>
 
         <SectionCrossfade sectionKey={navSection} instant={sectionInstant}>
           {navSection === 'progress' ? (
@@ -1103,21 +1122,23 @@ export function StoryCatalogueScreen({ onStorySelect, initialMode, sectionReques
                   ) : layout.pickBesideFeatured && featured && todaysPick?.kind === 'pick' ? (
                     <>
                       <View style={styles.landscapeTopRow} testID="catalogue-top-row">
-                        <View ref={featuredRef} collapsable={false}>{featuredSection}</View>
-                        <FeaturedStoryCard
-                          story={todaysPick.story}
-                          width={layout.pickWidth}
-                          language={currentLanguage}
-                          label={t('catalogue.todaysPick')}
-                          onOpen={handleOpenStory}
-                          testID="todays-pick-card"
-                        />
+                        <Piece at={PIECE.featured}><View ref={featuredRef} collapsable={false}>{featuredSection}</View></Piece>
+                        <Piece at={PIECE.pick}>
+                          <FeaturedStoryCard
+                            story={todaysPick.story}
+                            width={layout.pickWidth}
+                            language={currentLanguage}
+                            label={t('catalogue.todaysPick')}
+                            onOpen={handleOpenStory}
+                            testID="todays-pick-card"
+                          />
+                        </Piece>
                       </View>
                       {shelvesView}
                     </>
                   ) : (
                     <>
-                      <View ref={featuredRef} collapsable={false}>{featuredSection}</View>
+                      <Piece at={PIECE.featured}><View ref={featuredRef} collapsable={false}>{featuredSection}</View></Piece>
                       {shelvesView}
                     </>
                   )}
@@ -1125,8 +1146,9 @@ export function StoryCatalogueScreen({ onStorySelect, initialMode, sectionReques
                 </ContentSwap>
               )}
             </Animated.ScrollView>
-            <ShelfFoot />
+            <Piece at={PIECE.edges}><ShelfFoot /></Piece>
             {showsChooser && (
+              <Piece at={PIECE.edges}>
               <Animated.View
                 testID="catalogue-chooser-sky"
                 pointerEvents="none"
@@ -1136,6 +1158,7 @@ export function StoryCatalogueScreen({ onStorySelect, initialMode, sectionReques
                   <SkyGradient colors={chooserSky.colours} locations={chooserSky.locations} style={StyleSheet.absoluteFill} />
                 </Reanimated.View>
               </Animated.View>
+              </Piece>
             )}
             {onProfile ? (
               <View
@@ -1155,7 +1178,7 @@ export function StoryCatalogueScreen({ onStorySelect, initialMode, sectionReques
                 />
               </View>
             ) : (
-              <PlanetCover height={coverHeight} testID="catalogue-planet-over-shelves" />
+              <Piece at={PIECE.planetCover}><PlanetCover height={coverHeight} testID="catalogue-planet-over-shelves" /></Piece>
             )}
             <View
               testID="catalogue-header"
@@ -1210,6 +1233,7 @@ export function StoryCatalogueScreen({ onStorySelect, initialMode, sectionReques
               }
             />
             {!storyMode && (
+              <Piece at={PIECE.tagline}>
               <View
                 testID="catalogue-tagline"
                 style={[styles.tagline, { marginHorizontal: margin }]}
@@ -1222,9 +1246,11 @@ export function StoryCatalogueScreen({ onStorySelect, initialMode, sectionReques
                   starOpacity={showsChooser ? chooserHeadingOpacity : 1}
                 />
               </View>
+              </Piece>
             )}
             </View>
             {showsChooser && (
+              <Piece at={PIECE.chooser}>
               <Animated.View
                 testID="catalogue-chooser"
                 pointerEvents="box-none"
@@ -1243,13 +1269,16 @@ export function StoryCatalogueScreen({ onStorySelect, initialMode, sectionReques
                   headingOpacity={chooserHeadingOpacity}
                   drawer={filterDrawer}
                   onDrawerChange={setFilterDrawerOpen}
+                  pillsPiece={PIECE.pills}
                 />
               </Animated.View>
+              </Piece>
             )}
             </View>
           )}
         </SectionCrossfade>
 
+        <Piece at={PIECE.windows}>
         <ScreenTimeGlance
           visible={showScreenTime}
           timeOfDay={timeOfDay}
@@ -1291,9 +1320,11 @@ export function StoryCatalogueScreen({ onStorySelect, initialMode, sectionReques
           onClose={parentsOnly.handleClose}
           isInputValid={parentsOnly.isInputValid}
         />
+        </Piece>
       </CelestialBackground>
     </JourneyShell>
 
+    <Piece at={FIRST_SHELF_PIECE - 1 + shelves.length}>
     {/* one tour per page, over the whole shell so the bar can be pointed at;
         each starts only while its own section is the one on show */}
     <OwlGuide
@@ -1320,8 +1351,10 @@ export function StoryCatalogueScreen({ onStorySelect, initialMode, sectionReques
       targets={profileTourTargets}
       scroller={pageScroller.scroller}
     />
+    </Piece>
     <ScreenTimeInputLock held={screenTimeHeld} />
     </View>
+    </BuiltInPieces>
   );
 }
 

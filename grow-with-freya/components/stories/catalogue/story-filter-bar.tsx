@@ -30,6 +30,7 @@ import {
   typeSize,
 } from '@/components/child-ui/tokens';
 import { CATALOGUE_THEMES, CatalogueTheme } from './catalogue-story';
+import { Piece } from '@/components/ui/built-in-pieces';
 import { StoryFilterPill } from './story-filter-pill';
 
 /**
@@ -87,6 +88,7 @@ interface StoryFilterBarProps {
   headingOpacity?: Animated.WithAnimatedValue<number>;
   drawer?: SharedValue<number>;
   onDrawerChange?: (open: boolean) => void;
+  pillsPiece?: number;
 }
 
 export function chooserGap(isTablet: boolean): number {
@@ -215,6 +217,7 @@ export function StoryFilterBar({
   headingOpacity = 1,
   drawer,
   onDrawerChange,
+  pillsPiece = 0,
 }: StoryFilterBarProps) {
   const { t } = useTranslation();
   const { isTablet, scaledFontSize } = useAccessibility();
@@ -359,16 +362,18 @@ export function StoryFilterBar({
           style={[styles.pillRow, { marginTop: chooserGap(isTablet) }]}
           contentContainerStyle={styles.pillContent}
         >
-          {tags.map((tag) => (
-            <PillSlot
-              key={tag}
-              tag={tag}
-              shown={expanded || selectedTags.has(tag)}
-              selected={selectedTags.has(tag)}
-              duration={duration}
-              onToggle={onToggleTag}
-            />
-          ))}
+          <Piece at={pillsPiece}>
+            {tags.map((tag) => (
+              <PillSlot
+                key={tag}
+                tag={tag}
+                shown={expanded || selectedTags.has(tag)}
+                selected={selectedTags.has(tag)}
+                duration={duration}
+                onToggle={onToggleTag}
+              />
+            ))}
+          </Piece>
         </ScrollView>
       </Reanimated.View>
     </View>
