@@ -34,6 +34,7 @@
     "eas:build:preview": "eas build --profile preview",
     "eas:build:prod": "eas build --profile production",
     "eas:submit": "eas submit",
+    "eas-build-post-install": "node scripts/check-store-build.js",
     "dev:reset": "npm run start:clear && npm run prebuild:clean",
     "ci:setup": "npm ci && npm run type-check && npm run test:ci",
     "local:build": "npm run type-check && npm run test:ci && npm run build:bundles",

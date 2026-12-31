@@ -5,7 +5,7 @@ phase: 4
 status: in-progress
 owner: CoLearn
 tags: [phase-4, production, infrastructure, monitoring, roadmap]
-updated: 2026-09-30
+updated: 2026-12-31
 ---
 
 
@@ -365,7 +365,7 @@ deploy-production:
     - name: Health check
       run: |
         sleep 15
-        curl -f https://api.earlyroots.co.uk/actuator/health || exit 1
+        curl -f -A "HealthCheck/1.0" https://api.earlyroots.co.uk/auth/status || exit 1
 ```
 
 ---
@@ -374,33 +374,14 @@ deploy-production:
 
 ### 7.1 CORS -Add earlyroots domains
 
-Files to update:
-- `gateway-service/src/main/resources/application-prod.yml`
-- `gateway-service/src/main/resources/application-gcp-dev.yml`
+Done 2026-12-31 in `application-prod.yml` and `application-gcp-dev.yml`. Keep these values as
+comma-separated text: `SecurityConfig` cannot read a YAML list and silently falls back to the
+developer defaults.
 
-```yaml
-cors:
-  allowed-origins:
-    # New domains
-    - https://earlyroots.co.uk
-    - https://www.earlyroots.co.uk
-    - https://api.earlyroots.co.uk
-    - https://assets.earlyroots.co.uk
-    # Legacy domains (keep during transition)
-    - https://colearnwithfreya.co.uk
-    - https://www.colearnwithfreya.co.uk
-    - https://app.colearnwithfreya.co.uk
-    - https://assets.colearnwithfreya.co.uk
-```
+### 7.2 Cloudflare Validation
 
-### 7.2 Cloudflare Validation -Update Allowed User-Agents
-
-```yaml
-app:
-  security:
-    cloudflare:
-      allowed-user-agents: EarlyRoots,GrowWithFreya,EarlyRoots-FuncTest
-```
+Production lists no user agents, on purpose. Requests that come through Cloudflare pass on its
+headers; a listed user agent would only weaken that check.
 
 ### 7.3 GCS Bucket
 
@@ -489,6 +470,10 @@ Only change the user-facing brand name, not the technical identifiers.
 
 ## 9. Task Checklist
 
+> Every item in §9.4 to §9.7 was checked against the code on 2026-12-31. Ticks below carry their
+> evidence. §9.1 to §9.3, §9.8 and the EAS dashboard live outside the repository, so what is still
+> open there could not be checked from here.
+
 ### 9.1 Infrastructure
 
 - [ ] Create `gateway-prod-sa` service account with required roles
@@ -521,17 +506,19 @@ Only change the user-facing brand name, not the technical identifiers.
 
 ### 9.4 Config & Code
 
-- [ ] Update CORS origins in `application-prod.yml` (add earlyroots domains)
-- [ ] Update CORS origins in `application-gcp-dev.yml` (add earlyroots domains)
-- [ ] Update Cloudflare allowed user-agents
+- [x] **CORS origins in `application-prod.yml` and `application-gcp-dev.yml`** (2026-12-31): the earlyroots domains are in, beside the old ones. The lists were written as YAML lists, which `SecurityConfig` cannot read, so both profiles had been running on the developer defaults in `application.properties`: pages on `localhost` were let in and the real sites were not. They are now comma-separated text, and `DeployedProfileSettingsTest` reads both files the way the server does. The lists in `application-dev.yml` and `application-test.yml` have the same shape and are still not read; those profiles want the defaults.
 - [ ] Update `GCS_BUCKET` env var for prod to `earlyroots-assets`
-- [ ] Keep legacy `colearnwithfreya` domains in CORS during transition
-- [ ] **🔴 LAUNCH BLOCKER — `eas.json` sets no environment at all.** Re-verified 2026-09-07: `eas.json` contains **zero `env` blocks**, and the profiles are `development` / `preview` / `production` (there is no `staging`). `app.config.js:20` reads `gatewayUrl: process.env.EXPO_PUBLIC_GATEWAY_URL`, so in an EAS build that value is `undefined`, and all four consumers — `services/api-client.ts:10`, `services/auth-service.ts:29`, `services/analytics-service.ts:26`, `services/story-sync-service.ts:18` — fall through to the same hardcoded default:
-      `const GATEWAY_URL = extra.gatewayUrl || process.env.EXPO_PUBLIC_GATEWAY_URL || 'http://localhost:8080';`
-      A store build today would therefore ship pointing at `http://localhost:8080`. No `NSAppTransportSecurity` exception is configured, so iOS blocks the cleartext request outright: auth, catalogue sync and analytics all fail silently rather than hitting the wrong host. **Fix:** add an `env` block to the `production` profile with `EXPO_PUBLIC_GATEWAY_URL: https://api.earlyroots.co.uk` (and the Google/Apple/RevenueCat keys the same warning names), then confirm with a preview build before submission. Consider removing the `localhost:8080` fallback in favour of a build-time failure, so a missing value can never ship quietly again.
-- [ ] **Add `allowed-user-agents` to `application-prod.yml` Cloudflare config** — the prod Cloudflare section has `require-validation: true` but no `allowed-user-agents` list. Without this, the Cloudflare validation filter will reject every request. Add: `allowed-user-agents: EarlyRoots,GrowWithFreya,EarlyRoots-FuncTest` (matching Section 7.2).
-- [ ] **Verify `application-prod.yml` JWT property paths** — prod uses `jwt.secret` (line 86) while gcp-dev uses `app.jwt.secret` (line 34). Confirm the `JwtConfig` class resolves both paths correctly, otherwise auth will fail silently on the production VM. Run a local test with `SPRING_PROFILES_ACTIVE=prod` to validate.
-- [ ] **Rebrand `app.config.js` display name** — done 2026-09-22: the app is `'Early Roots'` (`(Dev)` and `(Preview)` builds too). Still to do: update `associatedDomains` from `applinks:colearnwithfreya.co.uk` to `applinks:earlyroots.co.uk` (line 37). Keep `bundleIdentifier` and `package` as `com.growwithfreya.app` to avoid store re-submission.
+- [x] Keep legacy `colearnwithfreya` domains in CORS during transition (2026-12-31, same change)
+- [x] **`eas.json` environment** (checked 2026-12-31). `grow-with-freya/eas.json` gives every profile its gateway address and sign-in ids; production uses `https://api.colearnwithfreya.co.uk`, not `localhost`. `scripts/check-store-build.js` runs inside every EAS build (`eas-build-post-install`) and stops a `production` build whose gateway address, sign-in ids or RevenueCat key is missing or of the wrong kind, or which carries the E2E or sandbox switches. It reads the settings through `expo config`, so it sees what the app will ship with, wherever the values came from.
+- [ ] **🔴 LAUNCH BLOCKER — RevenueCat keys for the store build.** `eas.json` has none, so unless `EXPO_PUBLIC_RC_APPLE_KEY` (`appl_…`) and `EXPO_PUBLIC_RC_GOOGLE_KEY` (`goog_…`) reach the build from the EAS dashboard or `.env.production` (⚠️ UNVERIFIED: neither can be read from here), nobody can subscribe. The check above now stops such a build. The preview profile named both keys with blank values, which could hide the dashboard's; they are gone.
+- [ ] **🔴 LAUNCH BLOCKER — a production server for the store app.** The only gateway deployed from this repository is the Cloud Run service on the `gcp-dev` profile, the functional-test environment (§6.1). Before a store release: stand up the `prod` gateway (§9.1), point the production profile at it, and close the open items of the 2026-10-29 security review. ⚠️ UNVERIFIED from here: which service `api.colearnwithfreya.co.uk` reaches.
+- [ ] **A second, stale `eas.json` and `app.json` at the repository root** point at a different Expo project and set no environment. A build started from the root would use them. Delete them once it is confirmed nothing needs that project.
+- [x] **`allowed-user-agents` in production: not needed, and not to be added** (checked 2026-12-31). The earlier note here said that without it every request would be refused. Requests that come through Cloudflare carry its headers and pass; a listed user agent only weakens that check. `DeployedProfileSettingsTest` holds both halves.
+- [x] **The container's own health check** (2026-12-31). The Dockerfile asks `/auth/status` from inside the container, which the production Cloudflare check refused, so the container would always have looked unhealthy. That one path is now let through.
+- [ ] **Web pages calling the production server.** No page does today. The production request filter refuses some headers every Chrome browser sends (`sec-ch-ua`), so a future web dashboard needs that settled first.
+- [ ] **Monitoring settings in `application-prod.yml` sit under `spring:`** (`spring.management`, `spring.logging`), where Spring does not look, so the percentiles, tags and log file settings there do nothing. Production also refuses `/actuator/**`, `/private/**` and `/health/**` to everyone (`SecurityConfig`), so Prometheus has nothing to scrape. Decide how monitoring reaches the server when §9.3 is built, and fix both together.
+- [x] **JWT property paths** (checked 2026-12-31): `JwtConfig` reads `app.jwt.secret` and then `jwt.secret`, and refuses to start without a real one. `jwt.expiration-seconds` in `application-prod.yml` is not read: access tokens last the 15-minute default, not the hour written there.
+- [ ] **Rebrand `app.config.js` display name** — done 2026-09-22: the app is `'Early Roots'` (`(Dev)` and `(Preview)` builds too). Still to do: `associatedDomains` is `applinks:colearnwithfreya.co.uk`. It does nothing today: no website serves the matching file, Android has no counterpart and no screen opens from a web link. Move it to `applinks:earlyroots.co.uk` when web links are built, or remove it. Keep `bundleIdentifier` and `package` as `com.growwithfreya.app` to avoid store re-submission.
 - [x] **Rebrand share text** (2026-09-22; also in `story-catalogue-screen.tsx`) — `story-selection-screen.tsx` line 767 says "Check out X on Grow with Freya!". Update to "Early Roots".
 - [x] **Rebrand notification text** (2026-09-22; the body no longer names Freya) — `notification-service.ts` lines 106 and 223 say "Time for Grow with Freya! 🌟". Update to "Early Roots".
 - [ ] **Rename Sentry project references** — the `@sentry/react-native/expo` plugin (with `project: "grow-with-freya"` and `organization: "grow-with-freya"`) was only ever listed in `app.json`, which Expo never read, so no build has applied it (source maps are not uploaded). `app.json` was removed on 2026-09-22; add the plugin to `app.config.js` with the right project and org. Update to match the new Sentry project/org name (or rename in Sentry dashboard). Not user-facing but avoids dashboard confusion.
@@ -545,22 +532,22 @@ Only change the user-facing brand name, not the technical identifiers.
 
 ### 9.6 App Stores (Pre-Launch)
 
-- [ ] Configure RevenueCat production API keys in EAS Production profile
+- [ ] Configure RevenueCat production API keys in EAS Production profile (§9.4; a store build now stops without them)
 - [ ] Submit to Apple App Store review
 - [ ] Submit to Google Play review
 - [ ] Verify deep links / universal links use new domain
-- [ ] Update app privacy policy URLs to earlyroots.co.uk
+- [x] Update app privacy policy URLs to earlyroots.co.uk (checked 2026-12-31: the app names no other site)
 
 ### 9.7 Security & Legal (Launch Blockers)
 
 - [x] **Privacy policy rewrite** — updated to disclose voice recordings (on-device), Sentry (crash reports), RevenueCat (subscriptions), new brand name (Early Roots), and correct contact email (contact@earlyroots.co.uk). Effective date set to May 23, 2026, version 2.0.
 - [x] **Sentry mobile replay disabled in production** — `mobileReplayIntegration()` only loads when `__DEV__` is true. `replaysSessionSampleRate` and `replaysOnErrorSampleRate` are both `0` in production. This prevents children's screens (names, avatars) from being captured and sent to Sentry.
 - [x] **CORS wildcard annotations removed** — `@CrossOrigin(origins = "*")` removed from `AuthController`, `AccountController`, `ProfileController`, and `FirebaseAuthController`. All CORS is now handled centrally via `SecurityConfig.corsConfigurationSource()`.
-- [ ] **A real JWT signing secret, everywhere the gateway runs** (2026-10-29). `JwtConfig` read `app.jwt.secret` with a committed placeholder as its default, while this runbook and `application-prod.yml` set `jwt.secret`, so production may have been signing with the public placeholder. The gateway now reads both names and refuses to start with a blank, short (< 32 characters) or placeholder secret, and `application-gcp-dev.yml` no longer carries a committed default. The only gateway deployed from GitHub Actions is the Cloud Run `gcp-dev` service (the GCE VM above is not provisioned yet), and it had no `JWT_SECRET`, so it has been signing with the placeholder. `gateway-build.yml` now passes `JWT_SECRET=${{ secrets.JWT_SECRET }}`; the repository secret must exist before the next push that touches `gateway-service/**`, or the deploy will not start. Setting it rotates the secret: every existing token is invalidated, which is the point. When the VM is provisioned, its `JWT_SECRET` should be a different value, set from the same GitHub secret store, never typed into the VM by hand.
+- [x] **A real JWT signing secret on the Cloud Run gateway** (the GitHub secret exists and the last deploy, 2026-12-06, passed; the future production VM needs its own, different one) (2026-10-29). `JwtConfig` read `app.jwt.secret` with a committed placeholder as its default, while this runbook and `application-prod.yml` set `jwt.secret`, so production may have been signing with the public placeholder. The gateway now reads both names and refuses to start with a blank, short (< 32 characters) or placeholder secret, and `application-gcp-dev.yml` no longer carries a committed default. The only gateway deployed from GitHub Actions is the Cloud Run `gcp-dev` service (the GCE VM above is not provisioned yet), and it had no `JWT_SECRET`, so it has been signing with the placeholder. `gateway-build.yml` now passes `JWT_SECRET=${{ secrets.JWT_SECRET }}`; the repository secret must exist before the next push that touches `gateway-service/**`, or the deploy will not start. Setting it rotates the secret: every existing token is invalidated, which is the point. When the VM is provisioned, its `JWT_SECRET` should be a different value, set from the same GitHub secret store, never typed into the VM by hand.
 - [x] **The `test` profile's sign-in stub is fenced** (2026-10-29). Under `test`, `JwtConfig` signs in only the functional tests' token strings and refuses to start when `test` is active beside `prod` or `gcp-dev`, so a copied profile list cannot open sign-in on a deployment.
-- [ ] **Web-based account deletion page** — Google Play requires a web URL (not just in-app) for account deletion requests. Host a simple form or info page at `https://earlyroots.co.uk/delete-account` that links to the support email or submits a deletion request to the API.
+- [x] **Web-based account deletion page** (2026-12-31): the page is `/support/delete-account`. The app's privacy policy prints `https://earlyroots.co.uk/delete-account`, which did not exist; it now leads there. The website still has to be live (§9.2) before Google Play can check it.
 - [ ] **Sentry DSN via environment config** — move the hardcoded DSN in `sentry-service.ts` into `app.config.js` (via `extra` or env vars) so dev and prod can use different Sentry projects. Not a security issue (DSNs are client-side), but best practice for environment separation.
-- [ ] **Privacy policy processor list audit** — before each submission, verify that the processor list in the privacy policy matches the actual SDKs in the app. Any new SDK (analytics, A/B testing, push notifications) must be disclosed under Section 6.
+- [ ] **Privacy policy processor list audit** — before each submission, verify that the processor list in the privacy policy matches the actual SDKs in the app. Any new SDK (analytics, A/B testing, push notifications) must be disclosed under Section 6. Checked 2026-12-31: Google Cloud, Apple and Google sign-in, RevenueCat and Sentry are listed. Two services the app also contacts are not: **Cloudflare**, which all traffic to the gateway passes through, and **Expo**, whose update server the app asks for new versions (`updates.url`). The wording is for the operator and an adviser.
 - [x] **Rebrand Terms & Conditions screen** (2026-09-22: `Early Roots`, `contact@earlyroots.co.uk`) — `terms-conditions-screen.tsx` has 9 references to "Grow with Freya" and `contact@earlyroots.co.uk` across both the full and embedded versions. Must match the privacy policy branding ("Early Roots", `contact@earlyroots.co.uk`). Apple/Google reviewers will flag inconsistent branding between privacy policy and T&Cs.
 
 ### 9.8 Data Protection & Backup
@@ -606,10 +593,10 @@ The research behind these is in [`PHASE-9-LEARNING-THROUGH-PLAY.md`](PHASE-9-LEA
 
 #### C. The launch blockers already listed above
 
-- [ ] §9.4 — `eas.json` production environment (the app would ship pointing at `localhost`)
-- [ ] §9.4 — `allowed-user-agents` and JWT property paths in `application-prod.yml`
-- [ ] §9.6 — store submissions, privacy policy URLs on `earlyroots.co.uk`
-- [ ] §9.7 — web-based account deletion page
+- [ ] §9.4 — RevenueCat keys for the store build
+- [ ] §9.4 — a production server for the store app
+- [ ] §9.6 — store submissions
+- [ ] §9.7 — Cloudflare and Expo in the privacy policy
 - [ ] §9.8 — Firestore exports and bucket versioning
 
 #### Sign-off

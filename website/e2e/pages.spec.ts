@@ -40,6 +40,14 @@ test('the footer leads to every page the stores require', async ({ page }) => {
   }
 });
 
+test('the account deletion address printed in the app leads to the page', async ({ page }) => {
+  const response = await page.goto('/delete-account');
+
+  expect(response?.status()).toBe(200);
+  expect(new URL(page.url()).pathname).toBe('/support/delete-account');
+  await expect(page.locator('h1').first()).toBeVisible();
+});
+
 test('a page that does not exist says so rather than failing', async ({ page }) => {
   const response = await page.goto('/no-such-page');
 

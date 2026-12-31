@@ -569,7 +569,12 @@ binaries of its own version. A release with new features runs `npm run version:m
 of fixes runs `npm run version:patch`; there is no script for the major, and
 `__tests__/constants/app-version.test.ts` fails on anything that is not `1.<minor>.<patch>`, or on
 a config that no longer takes its version from `package.json`. Store build numbers are EAS's
-(`appVersionSource: remote`, `autoIncrement` on production), never edited by hand. Any change that
+(`appVersionSource: remote`, `autoIncrement` on production), never edited by hand.
+
+A store build checks itself: EAS runs `scripts/check-store-build.js` once the packages are in
+(`eas-build-post-install`), and a `production` build stops there if the gateway address, a sign-in id
+or the RevenueCat key for that phone is missing or wrong. Keys are set in the EAS dashboard; a blank
+value in `eas.json` could hide them, so `__tests__/config/store-build.test.ts` refuses one. Any change that
 touches native code or native assets (the launch image, a new native module) needs at least a
 patch bump, or an update would reach binaries built without it. Grown-ups shows the version with
 the store build beside it, as the App Store lists it (`DeviceInfoService.getVersionLabel`, for
