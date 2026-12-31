@@ -1987,6 +1987,17 @@ persisted state is loaded.
 Arabic (`ar`) is RTL but the app does not yet have full RTL layout support -text renders correctly
 but layout remains LTR.
 
+### The web page Lighthouse looks at
+
+Lighthouse loads the web export three times and may look while the launch screen is still up or after it has
+gone, so both must pass. Two things made its accessibility score 0.88 or 0.97 by luck (2026-12-31):
+
+- `expo-image` 57 drops `alt` from the picture itself on the web, though iOS and Android treat it as
+  `accessibilityLabel`. A picture that can be on screen as the app opens takes `accessibilityLabel` instead, empty
+  if it is decoration (`EarthHorizon`, `CloudRing`).
+- The page had no title. `DocumentTitle` (`components/ui/document-title.web.tsx`) gives it one from the root layout; in
+  the app it draws nothing.
+
 ### Pictures and skies that never hold up the screen
 
 On iOS, `expo-image` shrinks an oversized picture to its frame on the main thread, each time it loads or

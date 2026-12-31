@@ -75,12 +75,12 @@ describe('EarthHorizon', () => {
     expect(view.UNSAFE_queryAllByProps({ testID: 'earth-horizon-cloud' })).toHaveLength(0);
   });
 
-  it.each(['bottom', 'top'] as const)('should mark the painting as decoration at the %s edge, and load it without a fade', (edge) => {
+  it.each(['bottom', 'top'] as const)('should mark the painting as decoration at the %s edge by the one name expo-image carries to the web, and load it without a fade', (edge) => {
     const view = renderEarth({ edge });
 
     const planet = byTestId(view, 'earth-horizon-planet')[0];
 
-    expect(planet.props.alt).toBe('');
+    expect(planet.props.accessibilityLabel).toBe('');
     expect(planet.props.transition).toBe(0);
   });
 

@@ -56,7 +56,7 @@ export const GapSky = memo(function GapSky({ mainOffset, width, height, gap, tes
           ]}
           contentFit="fill"
           transition={0}
-          alt=""
+          accessibilityLabel=""
         />
       </View>
     </Animated.View>
@@ -92,7 +92,7 @@ export const CloudRing = memo(function CloudRing({ mainOffset, width, height, ga
         style={[styles.art, { left: ring.left, top: ring.top, width: ring.width, height: ring.height }]}
         contentFit="fill"
         transition={0}
-        alt=""
+        accessibilityLabel=""
       />
     </Animated.View>
   );

@@ -45,6 +45,7 @@ import { FreeplayScreen } from '@/components/music/freeplay-screen';
 import { ScreenTimeProvider } from '@/components/screen-time/screen-time-provider';
 import { Story } from '@/types/story';
 import { preloadCriticalImages, preloadSecondaryImages } from '@/services/image-preloader';
+import { DocumentTitle } from '@/components/ui/document-title';
 import { EnhancedPageTransition } from '@/components/ui/enhanced-page-transition';
 import { JourneyBarProvider, JourneyBarOutlet } from '@/components/child-ui/journey-bar-slot';
 import { OwlGuideLayer, OwlGuideLayerProvider, guidePages } from '@/components/owl-guide/owl-guide-layer';
@@ -139,6 +140,7 @@ export default function RootLayout() {
 
   return (
     <View style={{ flex: 1, backgroundColor: ROOT_BACKGROUND }}>
+      <DocumentTitle />
       <GlobalSoundProvider>
         <OwlGuideProvider>
           <ScreenTimeProvider>

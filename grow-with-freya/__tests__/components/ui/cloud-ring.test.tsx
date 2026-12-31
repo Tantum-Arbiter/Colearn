@@ -95,7 +95,7 @@ describe('GapSky', () => {
     expect(placed.transform).toEqual([{ scaleY: -1 }]);
     expect(planet.props.contentFit).toBe('fill');
     expect(planet.props.transition).toBe(0);
-    expect(planet.props.alt).toBe('');
+    expect(planet.props.accessibilityLabel).toBe('');
   });
 });
 
@@ -115,7 +115,7 @@ describe('CloudRing', () => {
     );
     expect(image.props.contentFit).toBe('fill');
     expect(image.props.transition).toBe(0);
-    expect(image.props.alt).toBe('');
+    expect(image.props.accessibilityLabel).toBe('');
   });
 
   it('should be out of the way of touches and of a screen reader', () => {

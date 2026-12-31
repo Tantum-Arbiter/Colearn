@@ -46,7 +46,7 @@ export const EarthHorizon = memo(function EarthHorizon({
         ]}
         contentFit="fill"
         transition={0}
-        alt=""
+        accessibilityLabel=""
       />
     </View>
   );
