@@ -153,7 +153,11 @@ or `gcp-dev` is active, matched by exact name, and never when `prod` is active o
 the functional tests (`/private/reset`, `/private/seed/story`, `/private/rebuild-content-version`,
 `/private/test/create-session`, …). `/auth/refresh` verifies that a presented refresh token is one
 the gateway signed, unexpired and of the refresh type before any session is looked up, so a planted
-session cannot be redeemed with a made-up token.
+session cannot be redeemed with a made-up token. Only the sessions of the token's own user are then
+compared, and every refresh token is unique, so two sign-ins in the same second stay apart.
+
+`/private/delete/story/{id}` removes the story document only; `/private/rebuild-content-version` is what
+takes it out of the content version and reports it. A URL the server refuses as malformed answers `400`.
 
 With the `test` profile active (local Docker Compose, the functional-test stack, CI) the provider token
 checks are stubbed: `JwtConfig` signs in exactly the tokens the functional tests send — `valid-google-…`,

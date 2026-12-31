@@ -444,38 +444,16 @@ public class TestAdminController {
     private static final com.fasterxml.jackson.databind.ObjectMapper CHECKSUM_MAPPER =
             new com.fasterxml.jackson.databind.ObjectMapper().findAndRegisterModules();
 
+    private static final com.fasterxml.jackson.databind.ObjectMapper STORY_MAPPER =
+            new com.fasterxml.jackson.databind.ObjectMapper().findAndRegisterModules()
+                    .configure(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+
+    static Story storyFrom(Map<String, Object> storyData) {
+        return STORY_MAPPER.convertValue(storyData, Story.class);
+    }
+
     private String calculateStoryChecksum(Story story) {
         return StoryChecksums.of(CHECKSUM_MAPPER.valueToTree(story));
-    }
-
-    private LocalizedText parseLocalizedText(Map<?, ?> map) {
-        LocalizedText lt = new LocalizedText();
-        if (map.get("en") != null) lt.setEn((String) map.get("en"));
-        if (map.get("pl") != null) lt.setPl((String) map.get("pl"));
-        if (map.get("es") != null) lt.setEs((String) map.get("es"));
-        if (map.get("de") != null) lt.setDe((String) map.get("de"));
-        if (map.get("fr") != null) lt.setFr((String) map.get("fr"));
-        if (map.get("it") != null) lt.setIt((String) map.get("it"));
-        if (map.get("pt") != null) lt.setPt((String) map.get("pt"));
-        if (map.get("ja") != null) lt.setJa((String) map.get("ja"));
-        if (map.get("ar") != null) lt.setAr((String) map.get("ar"));
-        if (map.get("tr") != null) lt.setTr((String) map.get("tr"));
-        if (map.get("nl") != null) lt.setNl((String) map.get("nl"));
-        if (map.get("da") != null) lt.setDa((String) map.get("da"));
-        if (map.get("la") != null) lt.setLa((String) map.get("la"));
-        if (map.get("zh") != null) lt.setZh((String) map.get("zh"));
-        return lt;
-    }
-
-    private Map<String, LocalizedText> parseAgeGroupedText(Map<?, ?> map) {
-        Map<String, LocalizedText> result = new HashMap<>();
-        for (Map.Entry<?, ?> entry : map.entrySet()) {
-            String ageGroup = (String) entry.getKey();
-            if (entry.getValue() instanceof Map<?, ?> langMap) {
-                result.put(ageGroup, parseLocalizedText(langMap));
-            }
-        }
-        return result;
     }
 
     @PostMapping("/flags")
@@ -569,100 +547,7 @@ public class TestAdminController {
                 return ResponseEntity.badRequest().body(Map.of("error", "Story id is required"));
             }
 
-            Story story = new Story();
-            story.setId(storyId);
-            story.setTitle((String) storyData.get("title"));
-            story.setCategory((String) storyData.get("category"));
-            story.setDescription((String) storyData.get("description"));
-            story.setAgeRange((String) storyData.get("ageRange"));
-            story.setAuthor((String) storyData.get("author"));
-            story.setCoverImage((String) storyData.get("coverImage"));
-
-            if (storyData.get("pageCount") != null) {
-                story.setPageCount(((Number) storyData.get("pageCount")).intValue());
-            }
-            if (storyData.get("version") != null) {
-                story.setVersion(((Number) storyData.get("version")).intValue());
-            }
-            if (storyData.get("isAvailable") != null) {
-                story.setAvailable(Boolean.TRUE.equals(storyData.get("isAvailable")));
-            }
-            if (storyData.get("isPremium") != null) {
-                story.setPremium(Boolean.TRUE.equals(storyData.get("isPremium")));
-            }
-            if (storyData.get("tags") instanceof List<?> tagsList) {
-                story.setTags(tagsList.stream().map(Object::toString).toList());
-            }
-
-            if (storyData.get("localizedTitle") instanceof Map<?, ?> localizedTitleMap) {
-                story.setLocalizedTitle(parseLocalizedText(localizedTitleMap));
-            }
-            if (storyData.get("localizedDescription") instanceof Map<?, ?> localizedDescMap) {
-                story.setLocalizedDescription(parseLocalizedText(localizedDescMap));
-            }
-            if (storyData.get("pages") instanceof List<?> pagesList) {
-                List<StoryPage> pages = new ArrayList<>();
-                for (Object pageObj : pagesList) {
-                    if (pageObj instanceof Map<?, ?> pageMap) {
-                        StoryPage page = new StoryPage();
-                        page.setId((String) pageMap.get("id"));
-                        if (pageMap.get("pageNumber") != null) {
-                            page.setPageNumber(((Number) pageMap.get("pageNumber")).intValue());
-                        }
-                        page.setType((String) pageMap.get("type"));
-                        page.setText((String) pageMap.get("text"));
-                        page.setBackgroundImage((String) pageMap.get("backgroundImage"));
-                        page.setCharacterImage((String) pageMap.get("characterImage"));
-
-                        if (pageMap.get("localizedText") instanceof Map<?, ?> localizedTextMap) {
-                            page.setLocalizedText(parseAgeGroupedText(localizedTextMap));
-                        }
-
-                        // Parse interactiveElements
-                        if (pageMap.get("interactiveElements") instanceof List<?> elementsList) {
-                            List<InteractiveElement> elements = new ArrayList<>();
-                            for (Object elemObj : elementsList) {
-                                if (elemObj instanceof Map<?, ?> elemMap) {
-                                    InteractiveElement elem = new InteractiveElement();
-                                    elem.setId((String) elemMap.get("id"));
-                                    elem.setType((String) elemMap.get("type"));
-                                    elem.setImage((String) elemMap.get("image"));
-
-                                    // Parse position
-                                    if (elemMap.get("position") instanceof Map<?, ?> posMap) {
-                                        InteractiveElement.Position pos = new InteractiveElement.Position();
-                                        if (posMap.get("x") != null) {
-                                            pos.setX(((Number) posMap.get("x")).doubleValue());
-                                        }
-                                        if (posMap.get("y") != null) {
-                                            pos.setY(((Number) posMap.get("y")).doubleValue());
-                                        }
-                                        elem.setPosition(pos);
-                                    }
-
-                                    // Parse size
-                                    if (elemMap.get("size") instanceof Map<?, ?> sizeMap) {
-                                        InteractiveElement.Size size = new InteractiveElement.Size();
-                                        if (sizeMap.get("width") != null) {
-                                            size.setWidth(((Number) sizeMap.get("width")).doubleValue());
-                                        }
-                                        if (sizeMap.get("height") != null) {
-                                            size.setHeight(((Number) sizeMap.get("height")).doubleValue());
-                                        }
-                                        elem.setSize(size);
-                                    }
-
-                                    elements.add(elem);
-                                }
-                            }
-                            page.setInteractiveElements(elements);
-                        }
-
-                        pages.add(page);
-                    }
-                }
-                story.setPages(pages);
-            }
+            Story story = storyFrom(storyData);
 
             // Calculate checksum if not provided
             String checksum = (String) storyData.get("checksum");
@@ -803,19 +688,6 @@ public class TestAdminController {
         try {
             logger.info("Deleting story: {}", storyId);
             firestore.collection("stories").document(storyId).delete().get();
-            var docRef = firestore.collection("content_versions").document("current");
-            var doc = docRef.get().get();
-
-            if (doc.exists()) {
-                ContentVersion contentVersion = doc.toObject(ContentVersion.class);
-                if (contentVersion != null && contentVersion.getStoryChecksums() != null) {
-                    contentVersion.getStoryChecksums().remove(storyId);
-                    contentVersion.setTotalStories(contentVersion.getStoryChecksums().size());
-                    contentVersion.setVersion(contentVersion.getVersion() + 1);
-                    contentVersion.setLastUpdated(com.google.cloud.Timestamp.now());
-                    docRef.set(contentVersion).get();
-                }
-            }
 
             logger.info("Deleted story: {}", storyId);
 

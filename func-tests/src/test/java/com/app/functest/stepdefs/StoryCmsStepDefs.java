@@ -39,12 +39,6 @@ public class StoryCmsStepDefs extends BaseStepDefs {
         // In a full implementation, we would seed test data
     }
 
-    @Given("{int} stories exist in the system")
-    public void storiesExistInTheSystem(int count) {
-        // For now, we assume stories exist in the system
-        // In a full implementation, we would seed test data
-    }
-
     @Given("device {string} has synced all stories")
     public void deviceHasSyncedAllStories(String deviceId) {
         // Track device sync state

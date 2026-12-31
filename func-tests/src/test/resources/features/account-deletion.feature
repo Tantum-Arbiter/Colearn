@@ -13,8 +13,8 @@ Feature: Account Deletion
 
   @smoke
   Scenario: Successfully delete account with valid authentication
-    Given a valid "Google" OAuth token
-    When I make an authenticated DELETE request to "/api/account" with token "valid-google-token"
+    Given I authenticate with Google using a valid ID token
+    When I make a DELETE request to "/api/account"
     Then the response status code should be 200
     And the response should contain JSON field "status"
     And the response JSON field "status" should be "deleted"

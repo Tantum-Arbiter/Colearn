@@ -54,6 +54,19 @@ class JwtConfigTest {
     }
 
     @Test
+    void everyRefreshTokenIsDifferentEvenWithinOneSecond() {
+        JwtConfig jwtConfig = withSecret("exactly-thirty-two-characters-ok");
+        org.springframework.test.util.ReflectionTestUtils.setField(jwtConfig, "refreshExpirationInSeconds", 60);
+
+        java.util.Set<String> tokens = new java.util.HashSet<>();
+        for (int i = 0; i < 20; i++) {
+            tokens.add(jwtConfig.generateRefreshToken("one-user"));
+        }
+
+        assertEquals(20, tokens.size());
+    }
+
+    @Test
     void jwtConfig_ShouldInstantiate() {
         // When
         JwtConfig jwtConfig = new JwtConfig(new MockEnvironment(), new RestTemplate(), metricsService);

@@ -2,6 +2,8 @@
 
 server:
   shutdown: graceful
+  tomcat:
+    max-swallow-size: 12MB  # the functional tests send 10 MB and must be able to read the 413
 
 spring:
   lifecycle:

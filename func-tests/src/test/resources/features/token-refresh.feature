@@ -11,12 +11,7 @@ Feature: Token Refresh
   @smoke
   Scenario: Successfully refresh access token with valid refresh token
     Given I have a valid refresh token
-    When I send a POST request to "/auth/refresh" with body:
-      """
-      {
-        "refreshToken": "gateway-refresh-token-abc123"
-      }
-      """
+    When I send my refresh token to "/auth/refresh"
     Then the response status should be 200
     And the response should have field "success" with value "true"
     And the response should have field "tokens.accessToken"
@@ -88,12 +83,7 @@ Feature: Token Refresh
 
   Scenario: Refresh token updates session in database
     Given I have a valid refresh token
-    When I send a POST request to "/auth/refresh" with body:
-      """
-      {
-        "refreshToken": "gateway-refresh-token-abc123"
-      }
-      """
+    When I send my refresh token to "/auth/refresh"
     Then the response status should be 200
     And the response should have field "tokens.refreshToken"
     And the new refresh token should be different from the old one
@@ -113,42 +103,22 @@ Feature: Token Refresh
   @concurrency
   Scenario: Multiple concurrent refresh requests with same token
     Given I have a valid refresh token
-    When I send 3 concurrent POST requests to "/auth/refresh" with body:
-      """
-      {
-        "refreshToken": "gateway-refresh-token-abc123"
-      }
-      """
+    When I send my refresh token to "/auth/refresh" 3 times at once
     Then at least 1 request should return status 200
     And the successful response should have field "tokens.accessToken"
 
   Scenario: Refresh token after token revocation
     Given I have a valid refresh token
-    When I send a POST request to "/auth/revoke" with body:
-      """
-      {
-        "refreshToken": "gateway-refresh-token-abc123"
-      }
-      """
+    When I send my refresh token to "/auth/revoke"
     Then the response status should be 200
-    When I send a POST request to "/auth/refresh" with body:
-      """
-      {
-        "refreshToken": "gateway-refresh-token-abc123"
-      }
-      """
+    When I send my refresh token to "/auth/refresh"
     Then the response status should be 401
     And the response should have field "errorCode" with value "GTW-006"
     And the response should have field "error" with value "Invalid or expired refresh token"
 
   Scenario: Refresh token response includes correct token expiration
     Given I have a valid refresh token
-    When I send a POST request to "/auth/refresh" with body:
-      """
-      {
-        "refreshToken": "gateway-refresh-token-abc123"
-      }
-      """
+    When I send my refresh token to "/auth/refresh"
     Then the response status should be 200
     And the response field "tokens.expiresAt" should be a future timestamp
     And the token expiration should be approximately 3600 seconds from now

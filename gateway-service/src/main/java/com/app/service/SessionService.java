@@ -2,6 +2,8 @@ package com.app.service;
 
 import com.app.model.UserSession;
 import com.app.repository.UserSessionRepository;
+import com.auth0.jwt.JWT;
+import com.auth0.jwt.exceptions.JWTDecodeException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -98,7 +100,7 @@ public class SessionService {
     public CompletableFuture<Optional<UserSession>> getSessionByRefreshToken(String refreshToken) {
         logger.debug("Getting session by refresh token");
 
-        return sessionRepository.findAllActiveSessions()
+        return sessionsOfTheTokensOwner(refreshToken)
                 .thenApply(sessions -> {
                     for (UserSession session : sessions) {
                         if (hashingService.validateToken(refreshToken, session.getRefreshToken())) {
@@ -114,6 +116,18 @@ public class SessionService {
                     metricsService.recordSessionLookup("refresh_token", "not_found");
                     return Optional.empty();
                 });
+    }
+
+    private CompletableFuture<List<UserSession>> sessionsOfTheTokensOwner(String refreshToken) {
+        String userId;
+        try {
+            userId = JWT.decode(refreshToken).getSubject();
+        } catch (JWTDecodeException notOneOfOurs) {
+            userId = null;
+        }
+        return userId == null
+                ? CompletableFuture.completedFuture(List.of())
+                : sessionRepository.findActiveSessionsByUserId(userId);
     }
 
     public CompletableFuture<UserSession> validateAndRefreshSession(String refreshToken, String newRefreshToken) {

@@ -149,6 +149,7 @@ Feature: User Profile Management
 
   @reminders @validation
   Scenario Outline: A reminder is saved exactly as the parent typed it
+    Given I have a valid access token
     When I send an authenticated POST request to "/api/profile" with body:
       """
       {"nickname":"Freya","avatarType":"girl","avatarId":"girl-1",

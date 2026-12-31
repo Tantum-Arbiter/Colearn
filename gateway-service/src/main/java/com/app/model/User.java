@@ -2,6 +2,7 @@ package com.app.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.google.cloud.firestore.annotation.PropertyName;
 import com.google.cloud.firestore.annotation.IgnoreExtraProperties;
 
 import java.time.Instant;
@@ -73,10 +74,12 @@ public class User {
         this.providerId = providerId;
     }
 
+    @PropertyName("isActive")
     public boolean isActive() {
         return isActive;
     }
 
+    @PropertyName("isActive")
     public void setActive(boolean active) {
         isActive = active;
     }

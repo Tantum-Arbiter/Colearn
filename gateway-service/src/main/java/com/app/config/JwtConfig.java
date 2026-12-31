@@ -321,6 +321,7 @@ public class JwtConfig {
                 .withIssuer("grow-with-freya-gateway")
                 .withSubject(userId)
                 .withClaim("type", "refresh")
+                .withJWTId(java.util.UUID.randomUUID().toString())
                 .withIssuedAt(new java.util.Date())
                 .withExpiresAt(new java.util.Date(System.currentTimeMillis() + (refreshExpirationInSeconds * 1000L)))
                 .sign(jwtAlgorithm());

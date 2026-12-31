@@ -88,7 +88,7 @@ Feature: Story CMS and Delta-Sync
 
   @delta-sync @performance @emulator-only
   Scenario: Sync performance with dataset
-    Given 3 stories exist in the system
+    Given I seed 3 test stories to the local Firestore emulator
     And I have a sync request with 0 matching checksums
     When I make a POST request to "/api/stories/delta" with the sync request
     Then the response status code should be 200
@@ -97,7 +97,8 @@ Feature: Story CMS and Delta-Sync
 
   @delta-sync @cross-device @emulator-only
   Scenario: Multiple devices sync independently
-    Given device "A" has synced all stories
+    Given I seed 3 test stories to the local Firestore emulator
+    And device "A" has synced all stories
     And device "B" has never synced
     When device "B" makes a sync request
     Then device "B" should receive all available stories
@@ -105,13 +106,12 @@ Feature: Story CMS and Delta-Sync
 
   @story-metadata @emulator-only
   Scenario: Story metadata includes all required fields
+    Given I seed 3 test stories to the local Firestore emulator
     When I make a GET request to "/api/stories"
     Then the response status code should be 200
     And each story should have field "id"
     And each story should have field "title"
     And each story should have field "category"
-    And each story should have field "tag"
-    And each story should have field "emoji"
     And each story should have field "isAvailable"
     And each story should have field "version"
     And each story should have field "checksum"

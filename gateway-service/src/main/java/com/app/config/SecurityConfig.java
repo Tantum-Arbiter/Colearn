@@ -9,6 +9,7 @@ import com.app.exception.ErrorCode;
 import com.app.exception.ErrorResponse;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PostConstruct;
+import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -121,6 +122,7 @@ public class SecurityConfig {
             .formLogin(form -> form.disable())
             .httpBasic(basic -> basic.disable())
             .authorizeHttpRequests(auth -> {
+                auth.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll();
                 if (allowPrivateEndpoints) {
                     logger.info("Non-prod: allowing /private/**, /actuator/**, /health/**");
                     auth.requestMatchers("/private/**").permitAll();

@@ -85,6 +85,7 @@ public class CrossDeviceSyncStepDefs extends BaseStepDefs {
                 """, this.lastIdToken, deviceId))
             .when()
             .post("/auth/google");
+        currentAuthToken = lastResponse.jsonPath().getString("tokens.accessToken");
     }
 
     @When("I authenticate with Google using the same ID token for device {string}")

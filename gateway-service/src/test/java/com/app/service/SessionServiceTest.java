@@ -2,8 +2,12 @@ package com.app.service;
 
 import com.app.model.UserSession;
 import com.app.repository.UserSessionRepository;
+import com.auth0.jwt.JWT;
+import com.auth0.jwt.algorithms.Algorithm;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -35,6 +39,8 @@ class SessionServiceTest {
     @Mock
     private RefreshTokenHashingService hashingService;
 
+    private static final String REFRESH_TOKEN = refreshTokenOf("test-user-id");
+
     private SessionService sessionService;
     private UserSession testSession;
 
@@ -58,7 +64,7 @@ class SessionServiceTest {
         testSession = new UserSession();
         testSession.setId("test-session-id");
         testSession.setUserId("test-user-id");
-        testSession.setRefreshToken("hashed_test-refresh-token"); // Now hashed
+        testSession.setRefreshToken("hashed_" + REFRESH_TOKEN); // Now hashed
         testSession.setDeviceId("test-device-id");
         testSession.setDeviceType("mobile");
         testSession.setPlatform("ios");
@@ -227,11 +233,11 @@ class SessionServiceTest {
     void getSessionByRefreshToken_Success() throws Exception {
         // Arrange
         List<UserSession> allSessions = List.of(testSession);
-        when(sessionRepository.findAllActiveSessions())
+        when(sessionRepository.findActiveSessionsByUserId("test-user-id"))
                 .thenReturn(CompletableFuture.completedFuture(allSessions));
 
         // Act - provide the plaintext token, it will be validated against the hashed version
-        CompletableFuture<Optional<UserSession>> result = sessionService.getSessionByRefreshToken("test-refresh-token");
+        CompletableFuture<Optional<UserSession>> result = sessionService.getSessionByRefreshToken(REFRESH_TOKEN);
         Optional<UserSession> foundSession = result.get();
 
         // Assert
@@ -239,13 +245,38 @@ class SessionServiceTest {
         assertEquals(testSession.getRefreshToken(), foundSession.get().getRefreshToken());
 
         // Verify repository interaction
-        verify(sessionRepository).findAllActiveSessions();
+        verify(sessionRepository).findActiveSessionsByUserId("test-user-id");
 
         // Verify hashing service was called to validate
-        verify(hashingService).validateToken("test-refresh-token", "hashed_test-refresh-token");
+        verify(hashingService).validateToken(REFRESH_TOKEN, "hashed_" + REFRESH_TOKEN);
 
         // Verify metrics
         verify(metricsService).recordSessionLookup("refresh_token", "found");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"not-a-token", "gateway-refresh-token-abc123", "a.b.c"})
+    void aTokenThatNamesNobodyFindsNoSessionAndCostsNoHashing(String token) throws Exception {
+        assertTrue(sessionService.getSessionByRefreshToken(token).get().isEmpty());
+
+        verifyNoInteractions(sessionRepository);
+        verify(hashingService, never()).validateToken(anyString(), anyString());
+    }
+
+    @Test
+    void onlyTheTokensOwnerHasTheirSessionsCompared() throws Exception {
+        String anothersToken = refreshTokenOf("another-user");
+        when(sessionRepository.findActiveSessionsByUserId("another-user"))
+                .thenReturn(CompletableFuture.completedFuture(List.of()));
+
+        assertTrue(sessionService.getSessionByRefreshToken(anothersToken).get().isEmpty());
+
+        verify(sessionRepository, never()).findAllActiveSessions();
+        verify(sessionRepository, never()).findActiveSessionsByUserId("test-user-id");
+    }
+
+    private static String refreshTokenOf(String userId) {
+        return JWT.create().withSubject(userId).sign(Algorithm.HMAC256("a-secret-for-tests-only"));
     }
 
     @Test
@@ -261,7 +292,7 @@ class SessionServiceTest {
         updatedSession.setRefreshToken(hashedNewRefreshToken);
 
         List<UserSession> allSessions = List.of(testSession);
-        when(sessionRepository.findAllActiveSessions())
+        when(sessionRepository.findActiveSessionsByUserId("test-user-id"))
                 .thenReturn(CompletableFuture.completedFuture(allSessions));
         when(sessionRepository.updateRefreshToken(testSession.getId(), hashedNewRefreshToken))
                 .thenReturn(CompletableFuture.completedFuture(updatedSession));
@@ -272,7 +303,7 @@ class SessionServiceTest {
 
         // Act - provide plaintext token
         CompletableFuture<UserSession> result = sessionService.validateAndRefreshSession(
-                "test-refresh-token", newRefreshToken);
+                REFRESH_TOKEN, newRefreshToken);
         UserSession refreshedSession = result.get();
 
         // Assert
@@ -280,11 +311,11 @@ class SessionServiceTest {
         assertEquals(testSession.getId(), refreshedSession.getId());
 
         // Verify repository interactions
-        verify(sessionRepository).findAllActiveSessions();
+        verify(sessionRepository).findActiveSessionsByUserId("test-user-id");
         verify(sessionRepository).updateRefreshToken(testSession.getId(), hashedNewRefreshToken);
 
         // Verify hashing service was called
-        verify(hashingService).validateToken("test-refresh-token", "hashed_test-refresh-token");
+        verify(hashingService).validateToken(REFRESH_TOKEN, "hashed_" + REFRESH_TOKEN);
         verify(hashingService).hashToken(newRefreshToken);
 
         // Verify metrics
@@ -294,19 +325,19 @@ class SessionServiceTest {
     @Test
     void validateAndRefreshSession_InvalidToken() throws Exception {
         // Arrange - return empty list (no sessions match)
-        when(sessionRepository.findAllActiveSessions())
+        when(sessionRepository.findActiveSessionsByUserId("test-user-id"))
                 .thenReturn(CompletableFuture.completedFuture(List.of()));
 
         // Act & Assert
         CompletableFuture<UserSession> result = sessionService.validateAndRefreshSession(
-                "invalid-token", "new-refresh-token");
+                REFRESH_TOKEN, "new-refresh-token");
 
         ExecutionException exception = assertThrows(ExecutionException.class, () -> result.get());
         assertTrue(exception.getCause() instanceof IllegalArgumentException);
         assertEquals("Invalid refresh token", exception.getCause().getMessage());
 
         // Verify repository interactions
-        verify(sessionRepository).findAllActiveSessions();
+        verify(sessionRepository).findActiveSessionsByUserId("test-user-id");
         verify(sessionRepository, never()).updateRefreshToken(anyString(), anyString());
     }
 
@@ -347,13 +378,13 @@ class SessionServiceTest {
         revokedSession.setRevokedAt(Instant.now());
 
         List<UserSession> allSessions = List.of(testSession);
-        when(sessionRepository.findAllActiveSessions())
+        when(sessionRepository.findActiveSessionsByUserId("test-user-id"))
                 .thenReturn(CompletableFuture.completedFuture(allSessions));
         when(sessionRepository.revokeSession(testSession.getId()))
                 .thenReturn(CompletableFuture.completedFuture(revokedSession));
 
         // Act - provide plaintext token
-        CompletableFuture<Optional<UserSession>> result = sessionService.revokeSessionByRefreshToken("test-refresh-token");
+        CompletableFuture<Optional<UserSession>> result = sessionService.revokeSessionByRefreshToken(REFRESH_TOKEN);
         Optional<UserSession> resultSession = result.get();
 
         // Assert
@@ -361,7 +392,7 @@ class SessionServiceTest {
         assertEquals(testSession.getId(), resultSession.get().getId());
 
         // Verify repository interactions
-        verify(sessionRepository).findAllActiveSessions();
+        verify(sessionRepository).findActiveSessionsByUserId("test-user-id");
         verify(sessionRepository).revokeSession(testSession.getId());
 
         // Verify metrics

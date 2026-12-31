@@ -9,6 +9,7 @@ import io.restassured.specification.RequestSpecification;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 
@@ -23,53 +24,28 @@ public class TokenRefreshStepDefs extends BaseStepDefs {
 
     @Given("I have a valid refresh token")
     public void iHaveAValidRefreshToken() {
-        this.refreshToken = "gateway-refresh-token-abc123";
+        Response signIn = applyDefaultClientHeaders(given())
+            .header("Content-Type", "application/json")
+            .body(Map.of("idToken", "mock-id-token-" + System.currentTimeMillis()))
+            .when()
+            .post("/auth/google");
+        assertEquals(200, signIn.getStatusCode(), signIn.getBody().asString());
+
+        this.refreshToken = signIn.jsonPath().getString("tokens.refreshToken");
         this.oldRefreshToken = this.refreshToken;
+    }
 
-        // Create a user and session in Firestore with this refresh token
-        // Use the test admin endpoint to create the session
-        String userId = "test-user-refresh-" + System.currentTimeMillis();
-        String sessionId = "test-session-" + System.currentTimeMillis();
+    @When("I send my refresh token to {string}")
+    public void iSendMyRefreshTokenTo(String endpoint) {
+        lastResponse = postRefreshToken(endpoint);
+    }
 
-        // Create user via test admin endpoint
-        Response createUserResponse = applyDefaultClientHeaders(given())
+    private Response postRefreshToken(String endpoint) {
+        return applyDefaultClientHeaders(given())
             .header("Content-Type", "application/json")
-            .body(String.format("""
-                {
-                  "userId": "%s",
-                  "email": "refresh-test@example.com",
-                  "displayName": "Refresh Test User",
-                  "provider": "google",
-                  "providerId": "google-refresh-test-123"
-                }
-                """, userId))
+            .body(Map.of("refreshToken", refreshToken))
             .when()
-            .post("/private/test/create-user");
-
-        if (createUserResponse.getStatusCode() != 200) {
-            throw new RuntimeException("Failed to create test user: " + createUserResponse.getBody().asString());
-        }
-
-        // Create session via test admin endpoint
-        Response createSessionResponse = applyDefaultClientHeaders(given())
-            .header("Content-Type", "application/json")
-            .body(String.format("""
-                {
-                  "sessionId": "%s",
-                  "userId": "%s",
-                  "refreshToken": "%s",
-                  "deviceId": "device-123",
-                  "deviceType": "mobile",
-                  "platform": "ios",
-                  "appVersion": "1.0.0"
-                }
-                """, sessionId, userId, this.refreshToken))
-            .when()
-            .post("/private/test/create-session");
-
-        if (createSessionResponse.getStatusCode() != 200) {
-            throw new RuntimeException("Failed to create test session: " + createSessionResponse.getBody().asString());
-        }
+            .post(endpoint);
     }
 
     @When("I send a POST request to {string} with raw body:")
@@ -89,19 +65,13 @@ public class TokenRefreshStepDefs extends BaseStepDefs {
             .post(endpoint);
     }
 
-    @When("I send {int} concurrent POST requests to {string} with body:")
-    public void iSendConcurrentPostRequests(int count, String endpoint, String body) throws ExecutionException, InterruptedException {
+    @When("I send my refresh token to {string} {int} times at once")
+    public void iSendMyRefreshTokenAtOnce(String endpoint, int count) throws ExecutionException, InterruptedException {
         concurrentResponses = new ArrayList<>();
         List<CompletableFuture<Response>> futures = new ArrayList<>();
 
         for (int i = 0; i < count; i++) {
-            CompletableFuture<Response> future = CompletableFuture.supplyAsync(() ->
-                applyDefaultClientHeaders(given())
-                    .header("Content-Type", "application/json")
-                    .body(body)
-                    .when()
-                    .post(endpoint)
-            );
+            CompletableFuture<Response> future = CompletableFuture.supplyAsync(() -> postRefreshToken(endpoint));
             futures.add(future);
         }
 

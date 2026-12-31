@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.google.cloud.firestore.annotation.Exclude;
+import com.google.cloud.firestore.annotation.PropertyName;
 
 
 import java.time.Instant;
@@ -122,10 +123,12 @@ public class UserSession {
         this.appVersion = appVersion;
     }
 
+    @PropertyName("isActive")
     public boolean isActive() {
         return isActive;
     }
 
+    @PropertyName("isActive")
     public void setActive(boolean active) {
         isActive = active;
     }
