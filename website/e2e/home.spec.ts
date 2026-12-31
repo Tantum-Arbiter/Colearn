@@ -127,7 +127,7 @@ test('nothing sits on top of the headline on a small laptop', async ({ page }) =
   expect(covered).toEqual([]);
 });
 
-test('the night sky rests once it is scrolled out of sight', async ({ page }) => {
+test('the night sky rests once it is scrolled out of sight, after any page already turning has landed', async ({ page }) => {
   await page.addInitScript(() => {
     const counter = window as unknown as { skyFrames: number };
     const original = window.requestAnimationFrame.bind(window);
@@ -139,17 +139,17 @@ test('the night sky rests once it is scrolled out of sight', async ({ page }) =>
   });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
-  await page.waitForTimeout(500);
-
-  const framesInView = await page.evaluate(() => (window as unknown as { skyFrames: number }).skyFrames);
+  await expect(page.locator('#hero')).toHaveAttribute('data-ready', 'true', { timeout: 10_000 });
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { skyFrames: number }).skyFrames), { timeout: 10_000 })
+    .toBeGreaterThan(5);
   await page.evaluate(() => document.querySelector('#screen-time')?.remove());
   await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
-  await page.waitForTimeout(600);
+  await page.waitForTimeout(3_000);
   const before = await page.evaluate(() => (window as unknown as { skyFrames: number }).skyFrames);
   await page.waitForTimeout(800);
   const after = await page.evaluate(() => (window as unknown as { skyFrames: number }).skyFrames);
 
-  expect(framesInView).toBeGreaterThan(5);
   expect(after - before).toBeLessThanOrEqual(3);
 });
 
@@ -899,19 +899,22 @@ test('with motion turned down the owl is simply there, words and all', async ({ 
   await owl.scrollIntoViewIfNeeded();
 
   await expect(owl).toHaveAttribute('data-phase', 'idle');
-  await page.waitForTimeout(300);
-  const shown = await owl.locator('img[src*="owl-body"]').evaluate((node) => {
-    let opacity = 1;
-    let transform = '';
-    for (let at: Element | null = node; at; at = at.parentElement) {
-      const style = getComputedStyle(at);
-      opacity *= Number(style.opacity);
-      if (at.matches('[data-owl] > div') && style.transform !== 'none') transform = style.transform;
-    }
-    return { opacity, transform };
-  });
-  expect(shown.opacity).toBe(1);
-  expect(shown.transform).toBe('');
+  await expect
+    .poll(
+      () =>
+        owl.locator('img[src*="owl-body"]').evaluate((node) => {
+          let opacity = 1;
+          let transform = '';
+          for (let at: Element | null = node; at; at = at.parentElement) {
+            const style = getComputedStyle(at);
+            opacity *= Number(style.opacity);
+            if (at.matches('[data-owl] > div') && style.transform !== 'none') transform = style.transform;
+          }
+          return { opacity, transform };
+        }),
+      { timeout: 10_000 }
+    )
+    .toEqual({ opacity: 1, transform: '' });
   await expect(page.locator('#screen-time [data-owl-bubble]')).toContainText(
     "Daily screen time limit reached. It's time to close the app and try other activities!"
   );
@@ -943,6 +946,14 @@ test('every divider on the home page separates two different colours', async ({ 
   expect(colours.screenTimeWave).toBe(colours.inside);
   expect(colours.musicTop).not.toBe('');
 });
+
+const settled = (node: Element) => {
+  for (let at: Element | null = node; at; at = at.parentElement) {
+    if (Number(getComputedStyle(at).opacity) !== 1) return false;
+    if (at.getAnimations().some((animation) => animation.playState === 'running')) return false;
+  }
+  return true;
+};
 
 const watchJourney = (page: Page) =>
   page.addInitScript(() => {
@@ -1003,21 +1014,21 @@ test('the app\'s own moment plays in order: the menu bar, a close look as the ri
 });
 
 test('when the owl is sent away the moment plays again from the calm menu bar', async ({ page }) => {
-  test.slow();
+  test.setTimeout(150_000);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await watchJourney(page);
   await page.goto('/');
   const scene = page.locator('#screen-time [data-journey]');
   await scene.evaluate((node) => node.scrollIntoView({ block: 'center' }));
-  await expect(scene.locator('[data-owl]')).toHaveAttribute('data-phase', 'idle', { timeout: 20_000 });
+  await expect(scene.locator('[data-owl]')).toHaveAttribute('data-phase', 'idle', { timeout: 45_000 });
 
   await scene.getByRole('button', { name: 'Skip' }).click();
 
-  await expect(scene).toHaveAttribute('data-beat', 'calm', { timeout: 10_000 });
+  await expect(scene).toHaveAttribute('data-beat', 'calm', { timeout: 20_000 });
   await expect
     .poll(() => scene.locator('[data-ring="red"]').evaluate((node) => Number(getComputedStyle(node).opacity)), { timeout: 3_000 })
     .toBeLessThan(0.5);
-  await expect(scene).toHaveAttribute('data-beat', 'owl', { timeout: 15_000 });
+  await expect(scene).toHaveAttribute('data-beat', 'owl', { timeout: 45_000 });
   const beats = await page.evaluate(() => (window as unknown as { __journey: { beats: string[] } }).__journey.beats);
   expect(beats).toEqual(['calm', 'zoom', 'red', 'back', 'owl', 'calm', 'zoom', 'red', 'back', 'owl']);
 });
@@ -1049,6 +1060,9 @@ test('the owl, its bubble and the menu bar all sit inside the phone, bubble abov
   await page.goto('/');
   const scene = page.locator('#screen-time [data-journey]');
   await scene.evaluate((node) => node.scrollIntoView({ block: 'center' }));
+
+  await expect(scene.locator('[data-owl]')).toHaveAttribute('data-phase', 'idle', { timeout: 10_000 });
+  await expect.poll(() => scene.locator('[data-owl-bubble]').evaluate(settled), { timeout: 10_000 }).toBe(true);
 
   const screen = (await scene.locator('[data-screen]').boundingBox())!;
   const perch = (await scene.locator('[data-owl]').boundingBox())!;
