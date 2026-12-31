@@ -1689,7 +1689,7 @@ island day 3 → PlanLaunch { kind: 'game', packId, missionId } → _layout: pag
 | Sounds: one `expo-audio` player per pack sound, made with the scene and released with it; silent when the app is muted | `components/experience/pack-sounds.ts` |
 | What is remembered: `gameSaves[child][pack]` (persisted, never synced, cleared with the profile and by the `progress=clear` seed), `challengeCounts.mission`, the plan day ticked through `planRun` | `store/app-store.ts` (`saveGame`, `clearGameSave`, `gameSaveFor`, `recordMissionFinished`) |
 | The page's three registration points, as every page has | `app/_layout.tsx` (`PageKey`, `handleStartActivity`), `constants/page-slide.ts` (`ISLAND_ACTIVITY_PAGES`), `components/ui/enhanced-page-transition.tsx` |
-| Screensafe: the game page is immersive (warnings wait), and the shell leaves on the day's limit so the owl speaks on the island | `components/screen-time/screen-time-provider.tsx`, `experience-shell.tsx` |
+| Screensafe: the game page counts as an activity (warnings wait), and the shell leaves on the day's limit so the owl speaks on the island | `hooks/use-activity-in-progress.ts`, `components/screen-time/screen-time-provider.tsx`, `experience-shell.tsx` |
 | Making a pack's art and sounds from a book | `scripts/prepare-pack-art.py` |
 
 Not yet built (M3 onwards): packs downloaded from the CMS, free play from the Library and the Make
@@ -2000,7 +2000,7 @@ counts, earned badges.
 The store is persisted at `version: 1`. `migrateAppState` moves a version-0 store forward by
 counting as finished every book with `completedCount > 0`.
 
-**Not persisted**: `isAppReady`, `hasHydrated`, loading states, navigation state.
+**Not persisted**: `isAppReady`, `hasHydrated`, `activityInProgress`, loading states, navigation state.
 
 The store hydrates on app launch. `hasHydrated` gates the UI to prevent rendering before
 persisted state is loaded.
@@ -2106,6 +2106,21 @@ and, when a limit is near or reached, mounts `ScreenTimeOwlAlert` over the app: 
 bottom-left and delivers the message in a run of four small speech bubbles (the warning, then one
 real-world tip each) rather than a full-screen panel. Time tracking pauses when the app is
 backgrounded.
+
+The service says each of the two warnings, five minutes left and limit reached, at most once a day
+(`lastWarningDates` in `services/screen-time-service.ts`), so the second still comes after the
+first. That memory lasts as long as the app is running: a relaunch on the same day, or a parent
+clearing the day's usage, can bring one again.
+
+The owl never speaks during a story, a song or a game. `useActivityInProgress`
+(`hooks/use-activity-in-progress.ts`), called once in `app/_layout.tsx`, keeps the store's
+`activityInProgress` true while the reader is open, a book is opening or closing, or the page is
+`practise`, `freeplay` or `game`. The provider hides the alert while it is true and shows the latest
+warning when it turns false, unless the day it was given has passed; a story card at rest does not
+hold it. The provider used to go by
+`currentScreen`, which the reader and the island's music never set and leaving a song never cleared,
+so an alert could land on a story or never come at all. The notification, where a family has turned
+them on, still goes out at once.
 
 In the parents' dashboard, the trend chart colours each day against that limit
 (`constants/usage-trend-bars.ts`): a day that went past it is amber -- the same `#F59E0B` the rest

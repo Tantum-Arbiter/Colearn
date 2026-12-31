@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import { AppState, AppStateStatus } from 'react-native';
 import { useAppStore } from '../../store/app-store';
-import ScreenTimeService, { ScreenTimeWarning } from '../../services/screen-time-service';
+import ScreenTimeService, { localDateKey, ScreenTimeWarning } from '../../services/screen-time-service';
 import NotificationService from '../../services/notification-service';
 import { ScreenTimeOwlAlert } from './screen-time-owl-alert';
 import { useOwlGuide } from '@/contexts/owl-guide-context';
@@ -53,10 +53,6 @@ interface ScreenTimeProviderProps {
 // Screens where screen time tracking should be paused (passive listening, not active use)
 const EXEMPT_SCREENS = ['sleep'];
 
-// Immersive screens where warning modals should NOT interrupt the user.
-// Warnings are queued and shown when the user returns to a non-immersive screen.
-const IMMERSIVE_SCREENS = ['story-reader', 'practise', 'freeplay', 'game'];
-
 export function ScreenTimeProvider({ children }: ScreenTimeProviderProps) {
   const { activeGuide } = useOwlGuide();
   const {
@@ -64,6 +60,7 @@ export function ScreenTimeProvider({ children }: ScreenTimeProviderProps) {
     childAgeInMonths,
     notificationsEnabled,
     currentScreen,
+    activityInProgress,
   } = useAppStore();
 
   const [isTracking, setIsTracking] = useState(false);
@@ -71,10 +68,9 @@ export function ScreenTimeProvider({ children }: ScreenTimeProviderProps) {
   const [todayUsage, setTodayUsage] = useState(0);
   const [currentWarning, setCurrentWarning] = useState<ScreenTimeWarning | null>(null);
   const [showWarningModal, setShowWarningModal] = useState(false);
+  const [warningDay, setWarningDay] = useState<string | null>(null);
   // Track if we're paused due to being on an exempt screen (vs actually stopped)
   const [isPausedForExemptScreen, setIsPausedForExemptScreen] = useState(false);
-  // Queued warning that arrived during an immersive screen -shown on exit
-  const [pendingWarning, setPendingWarning] = useState<ScreenTimeWarning | null>(null);
   // Specific bridge activity ID of the last completed game (e.g. 'abc-animals')
   const lastCompletedActivityIdRef = useRef<string | null>(null);
 
@@ -97,25 +93,17 @@ export function ScreenTimeProvider({ children }: ScreenTimeProviderProps) {
     currentScreen?.toLowerCase().includes(screen.toLowerCase()) ?? false
   );
 
-  // Check if user is on an immersive screen where warnings should be deferred
-  const isOnImmersiveScreen = IMMERSIVE_SCREENS.some(screen =>
-    currentScreen?.toLowerCase() === screen.toLowerCase()
-  );
-
   useEffect(() => {
     if (currentScreen && currentScreen !== prevScreenRef.current) {
       prevScreenRef.current = currentScreen;
     }
   }, [currentScreen]);
 
-  // When leaving an immersive screen, show any pending warning
-  useEffect(() => {
-    if (!isOnImmersiveScreen && pendingWarning) {
-      setCurrentWarning(pendingWarning);
-      setShowWarningModal(true);
-      setPendingWarning(null);
-    }
-  }, [isOnImmersiveScreen, pendingWarning]);
+  const showWarning = useCallback((warning: ScreenTimeWarning) => {
+    setCurrentWarning(warning);
+    setWarningDay(localDateKey());
+    setShowWarningModal(true);
+  }, []);
 
   // Update today's usage periodically and check for daily reset.
   // The interval ONLY fires when the app is in the foreground -the AppState
@@ -147,13 +135,7 @@ export function ScreenTimeProvider({ children }: ScreenTimeProviderProps) {
   // Set up warning callback
   useEffect(() => {
     const handleWarning = (warning: ScreenTimeWarning) => {
-      // If user is on an immersive screen, queue the warning for later
-      if (IMMERSIVE_SCREENS.some(s => currentScreen?.toLowerCase() === s.toLowerCase())) {
-        setPendingWarning(warning);
-      } else {
-        setCurrentWarning(warning);
-        setShowWarningModal(true);
-      }
+      showWarning(warning);
 
       // Send notification if enabled (always -notifications appear outside the app)
       if (notificationsEnabled) {
@@ -167,7 +149,7 @@ export function ScreenTimeProvider({ children }: ScreenTimeProviderProps) {
     return () => {
       screenTimeService.removeWarningCallback(handleWarning);
     };
-  }, [notificationsEnabled, currentScreen]);
+  }, [notificationsEnabled, showWarning]);
 
   // Auto-start tracking when provider mounts (app opens) and screen time is enabled
   // BUT don't start if we're on an exempt screen (sleep/music)
@@ -286,11 +268,6 @@ export function ScreenTimeProvider({ children }: ScreenTimeProviderProps) {
     }
   }, [screenTimeEnabled, isTracking]);
 
-  const showWarning = useCallback((warning: ScreenTimeWarning) => {
-    setCurrentWarning(warning);
-    setShowWarningModal(true);
-  }, []);
-
   const refreshUsage = useCallback(async () => {
     if (screenTimeEnabled) {
       try {
@@ -322,12 +299,14 @@ export function ScreenTimeProvider({ children }: ScreenTimeProviderProps) {
     setLastCompletedActivityId: handleSetLastCompletedActivityId,
   };
 
+  const warningStillHolds = showWarningModal && warningDay === localDateKey();
+
   return (
     <ScreenTimeContext.Provider value={contextValue}>
       {children}
       
       <ScreenTimeOwlAlert
-        visible={showWarningModal && activeGuide === null}
+        visible={warningStillHolds && !activityInProgress && activeGuide === null}
         warning={currentWarning}
         onDismiss={handleDismiss}
       />

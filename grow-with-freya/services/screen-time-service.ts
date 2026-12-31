@@ -76,7 +76,7 @@ class ScreenTimeService {
   private currentSession: ScreenTimeSession | null = null;
   private warningCallbacks: ((warning: ScreenTimeWarning) => void)[] = [];
   private checkInterval: ReturnType<typeof setInterval> | null = null;
-  private lastWarningDate: string | null = null; // Track last warning date (YYYY-MM-DD format)
+  private lastWarningDates: Partial<Record<ScreenTimeWarning['type'], string>> = {};
 
   static getInstance(): ScreenTimeService {
     if (!ScreenTimeService.instance) {
@@ -241,15 +241,11 @@ class ScreenTimeService {
     const todayUsage = await this.getTodayUsage();
     const remainingTime = dailyLimit - todayUsage;
 
-    // Check if we already showed a warning today
     const today = localDateKey();
-    if (this.lastWarningDate === today) {
-      return null; // Don't show duplicate warnings on the same day
-    }
 
     // Approaching limit (5 minutes remaining)
-    if (remainingTime <= 5 * 60 && remainingTime > 0) {
-      this.lastWarningDate = today; // Mark that we showed a warning today
+    if (remainingTime <= 5 * 60 && remainingTime > 0 && this.lastWarningDates.approaching_limit !== today) {
+      this.lastWarningDates.approaching_limit = today;
       return {
         type: 'approaching_limit',
         remainingTime,
@@ -258,8 +254,8 @@ class ScreenTimeService {
     }
 
     // Limit reached
-    if (remainingTime <= 0) {
-      this.lastWarningDate = today; // Mark that we showed a warning today
+    if (remainingTime <= 0 && this.lastWarningDates.limit_reached !== today) {
+      this.lastWarningDates.limit_reached = today;
       return {
         type: 'limit_reached',
         remainingTime: 0,
@@ -279,7 +275,7 @@ class ScreenTimeService {
   }
 
   resetWarningDate(): void {
-    this.lastWarningDate = null;
+    this.lastWarningDates = {};
   }
 
   async resetTodayUsage(): Promise<void> {
@@ -352,8 +348,8 @@ class ScreenTimeService {
 
       if (lastResetDate !== today) {
         // It's a new day, reset daily-specific data
-        this.lastWarningDate = null; // Reset warning tracking for new day
         await AsyncStorage.setItem('last_daily_reset_date', today);
+        this.resetWarningDate();
       }
     } catch (error) {
       log.error('Failed to check/reset daily data:', error);

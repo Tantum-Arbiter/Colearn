@@ -30,6 +30,7 @@ const STORE_STATE = {
   childAgeInMonths: 36,
   notificationsEnabled: false,
   currentScreen: 'home',
+  activityInProgress: false,
 };
 
 function mockService() {
@@ -213,37 +214,69 @@ describe('ScreenTimeProvider lifecycle', () => {
       expect(notifier.sendScreenTimeWarning).toHaveBeenCalledWith('Time is up', 'limit_reached');
     });
 
-    it.each(['story-reader', 'game'])('holds a warning back while the child is inside a story or a game: %s', async (screen) => {
-      const reading = { ...STORE_STATE, currentScreen: screen, notificationsEnabled: true };
-      (useAppStore as unknown as jest.Mock).mockImplementation(() => reading);
-      (useAppStore as unknown as jest.Mock & { getState: jest.Mock }).getState = jest
-        .fn()
-        .mockReturnValue(reading);
+    const setStore = (state: Partial<typeof STORE_STATE>) => {
+      (useAppStore as unknown as jest.Mock).mockImplementation(() => ({ ...STORE_STATE, ...state }));
+    };
 
-      const tree = render(
-        <ScreenTimeProvider>
-          <Text>child</Text>
-        </ScreenTimeProvider>
-      );
+    const provider = () => (
+      <ScreenTimeProvider>
+        <Text>child</Text>
+      </ScreenTimeProvider>
+    );
+
+    const owlIsUp = (tree: ReturnType<typeof render>) => JSON.stringify(tree.toJSON()).includes('screen-time-owl-alert');
+
+    it('holds a warning back during an activity, still notifies, and shows it afterwards', async () => {
+      setStore({ activityInProgress: true, notificationsEnabled: true });
+      const tree = render(provider());
+      await waitFor(() => expect(service.onWarning).toHaveBeenCalled());
+
+      await emitWarning(LIMIT_WARNING);
+      const during = owlIsUp(tree);
+      setStore({ activityInProgress: false });
+      tree.rerender(provider());
+
+      expect(during).toBe(false);
+      expect(notifier.sendScreenTimeWarning).toHaveBeenCalledWith('Time is up', 'limit_reached');
+      expect(owlIsUp(tree)).toBe(true);
+    });
+
+    it('goes by the activity, not by a screen name left behind', async () => {
+      setStore({ activityInProgress: false, currentScreen: 'practise' });
+      const tree = render(provider());
       await waitFor(() => expect(service.onWarning).toHaveBeenCalled());
 
       await emitWarning(LIMIT_WARNING);
 
-      // queued, not shown -- but the notification still goes out
-      expect(notifier.sendScreenTimeWarning).toHaveBeenCalled();
-      expect(JSON.stringify(tree.toJSON())).not.toContain('Time is up');
+      expect(owlIsUp(tree)).toBe(true);
+    });
 
-      // leaving the immersive screen releases it
-      (useAppStore as unknown as jest.Mock).mockImplementation(() => STORE_STATE);
-      tree.rerender(
-        <ScreenTimeProvider>
-          <Text>child</Text>
-        </ScreenTimeProvider>
-      );
+    it('stays away when a tour it was waiting for ends inside an activity', async () => {
+      mockGuide.activeGuide = 'story_reader_tips';
+      const tree = render(provider());
+      await waitFor(() => expect(service.onWarning).toHaveBeenCalled());
+      await emitWarning(LIMIT_WARNING);
 
-      await waitFor(() =>
-        expect(JSON.stringify(tree.toJSON())).toContain('Time is up')
-      );
+      mockGuide.activeGuide = null;
+      setStore({ activityInProgress: true });
+      tree.rerender(provider());
+      const during = owlIsUp(tree);
+      setStore({ activityInProgress: false });
+      tree.rerender(provider());
+
+      expect(during).toBe(false);
+      expect(owlIsUp(tree)).toBe(true);
+    });
+
+    it('shows nothing after an activity when nothing came due', async () => {
+      setStore({ activityInProgress: true });
+      const tree = render(provider());
+      await waitFor(() => expect(service.onWarning).toHaveBeenCalled());
+
+      setStore({ activityInProgress: false });
+      tree.rerender(provider());
+
+      expect(owlIsUp(tree)).toBe(false);
     });
   });
 

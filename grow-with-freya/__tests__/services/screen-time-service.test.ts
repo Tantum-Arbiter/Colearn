@@ -507,6 +507,116 @@ describe('ScreenTimeService', () => {
     });
   });
 
+  describe('one warning of each kind a day', () => {
+    let underTest: ScreenTimeService;
+    const LIMIT_SECONDS = SCREEN_TIME_LIMITS.MONTHS_18_24;
+    const AGE_IN_MONTHS = 20;
+
+    const spendToday = (seconds: number) => {
+      const endTime = Date.now();
+      (AsyncStorage.getItem as jest.Mock).mockResolvedValue(
+        JSON.stringify([
+          {
+            id: 'today',
+            startTime: endTime - seconds * 1000,
+            endTime,
+            duration: seconds,
+            activity: 'story' as const,
+            date: localDateKey(endTime),
+          },
+        ])
+      );
+    };
+
+    const warningTypeAt = async (seconds: number) => {
+      spendToday(seconds);
+      return (await underTest.checkForWarnings(AGE_IN_MONTHS))?.type ?? null;
+    };
+
+    beforeEach(() => {
+      jest.useFakeTimers({ now: new Date(2026, 7, 13, 10, 0, 0) });
+      underTest = screenTimeService;
+      underTest.resetWarningDate();
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it.each([
+      ['one second before the last five minutes', LIMIT_SECONDS - 301, null],
+      ['with exactly five minutes left', LIMIT_SECONDS - 300, 'approaching_limit'],
+      ['with one second left', LIMIT_SECONDS - 1, 'approaching_limit'],
+      ['exactly at the limit', LIMIT_SECONDS, 'limit_reached'],
+      ['past the limit', LIMIT_SECONDS + 60, 'limit_reached'],
+    ])('%s (%s seconds used) the warning is %s', async (_when, seconds, expected) => {
+      expect(await warningTypeAt(seconds)).toBe(expected);
+    });
+
+    it('says the limit is reached on the same day it said it was near', async () => {
+      const heard = [await warningTypeAt(LIMIT_SECONDS - 300), await warningTypeAt(LIMIT_SECONDS)];
+
+      expect(heard).toEqual(['approaching_limit', 'limit_reached']);
+    });
+
+    it('says each of them only once in a day', async () => {
+      await warningTypeAt(LIMIT_SECONDS - 300);
+      const nearAgain = await warningTypeAt(LIMIT_SECONDS - 200);
+      await warningTypeAt(LIMIT_SECONDS);
+      const reachedAgain = await warningTypeAt(LIMIT_SECONDS + 30);
+
+      expect([nearAgain, reachedAgain]).toEqual([null, null]);
+    });
+
+    it('says both again the next day', async () => {
+      await warningTypeAt(LIMIT_SECONDS - 300);
+      await warningTypeAt(LIMIT_SECONDS);
+      jest.setSystemTime(new Date(2026, 7, 14, 10, 0, 0));
+
+      const heard = [await warningTypeAt(LIMIT_SECONDS - 300), await warningTypeAt(LIMIT_SECONDS)];
+
+      expect(heard).toEqual(['approaching_limit', 'limit_reached']);
+    });
+
+    it('says both again once the day has been reset', async () => {
+      await warningTypeAt(LIMIT_SECONDS - 300);
+      await warningTypeAt(LIMIT_SECONDS);
+      underTest.resetWarningDate();
+
+      const heard = [await warningTypeAt(LIMIT_SECONDS - 300), await warningTypeAt(LIMIT_SECONDS)];
+
+      expect(heard).toEqual(['approaching_limit', 'limit_reached']);
+    });
+
+    it('does not repeat itself when the phone cannot save that the day has been reset', async () => {
+      await warningTypeAt(LIMIT_SECONDS);
+      (AsyncStorage.setItem as jest.Mock).mockRejectedValue(new Error('disk full'));
+
+      await underTest.checkAndResetDailyData();
+
+      expect(await warningTypeAt(LIMIT_SECONDS + 60)).toBeNull();
+    });
+
+    it('sends both to a listener as the minutes run out in one sitting', async () => {
+      const heard: string[] = [];
+      const listener = (warning: { type: string }) => heard.push(warning.type);
+      spendToday(LIMIT_SECONDS - 310);
+      let stored = (await AsyncStorage.getItem('screen_time_sessions')) as string;
+      (AsyncStorage.getItem as jest.Mock).mockImplementation(async () => stored);
+      (AsyncStorage.setItem as jest.Mock).mockImplementation(async (_key: string, value: string) => {
+        stored = value;
+      });
+      underTest.onWarning(listener);
+
+      await underTest.startSession('story', AGE_IN_MONTHS);
+      await jest.advanceTimersByTimeAsync(7 * 60_000);
+      underTest.removeWarningCallback(listener);
+      await underTest.endSession();
+
+      expect(heard).toEqual(['approaching_limit', 'limit_reached']);
+    });
+  });
+
   describe('session replacement', () => {
     afterEach(() => {
       jest.useRealTimers();

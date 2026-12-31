@@ -204,7 +204,7 @@ export async function applyE2eState(state: E2eState, allowed: boolean): Promise<
       activity: 'story',
       date: noon.toLocaleDateString('en-CA'),
     }]));
-    // The app warns once a day and remembers it for as long as it is running.
+    // The app gives each warning once a day and remembers it for as long as it is running.
     ScreenTimeService.getInstance().resetWarningDate();
   }
 

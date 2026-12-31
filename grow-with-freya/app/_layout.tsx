@@ -74,6 +74,7 @@ import { initialize as initSubscriptions, identifySignedInAccount } from '@/serv
 import Constants from 'expo-constants';
 import { isE2eAllowed, sandboxBootRequest } from '@/services/e2e-state';
 import * as NativeSplashScreen from 'expo-splash-screen';
+import { useActivityInProgress } from '@/hooks/use-activity-in-progress';
 import { useE2eLinks } from '@/hooks/use-e2e-links';
 import { usePerformanceRun } from '@/hooks/use-performance-run';
 import ScreenTimeService from '@/services/screen-time-service';
@@ -181,6 +182,7 @@ function AppContent() {
     startTransition: openStoryCard,
     openStoryStraight,
     isTransitioning: bookMoving,
+    showModeSelection: storyCardResting,
     isExitAnimating: bookClosing,
   } = useStoryTransition();
 
@@ -274,6 +276,7 @@ function AppContent() {
   const [storyBeingRead, setStoryBeingRead] = useState<Story | null>(null);
   const [readerStartPage, setReaderStartPage] = useState<number | undefined>(undefined);
   const [showStoryReader, setShowStoryReader] = useState(false);
+  useActivityInProgress({ page: currentPage, readerOpen: showStoryReader, bookMoving, storyCardResting });
   // When false, EnhancedPageTransition sets positions instantly (overlay handles visual transition)
 
   // Track if sync is in progress to prevent premature navigation
