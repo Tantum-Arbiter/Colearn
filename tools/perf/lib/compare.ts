@@ -46,7 +46,11 @@ export function compareRuns(before: Summary[], after: Summary[]): ComparisonLine
   const kinds = [...new Set([...before, ...after].map(conditions))];
   if (kinds.length !== 1) throw new Error(`These runs are not alike, so comparing them would mislead: ${kinds.join(' / ')}`);
 
+  const launchKinds = new Set([...before, ...after].map((run) => run.start.launchKind ?? null));
+
   return (Object.keys(SMALLEST_REAL_CHANGE) as NumericMetric[]).map((metric) => {
+    if (metric === 'launchMs' && launchKinds.size !== 1) return { metric, before: null, after: null, verdict: 'not-measured' };
+
     const was = middle(before.map((run) => run.overall[metric]));
     const is = middle(after.map((run) => run.overall[metric]));
     if (was === null || is === null) return { metric, before: was, after: is, verdict: 'not-measured' };

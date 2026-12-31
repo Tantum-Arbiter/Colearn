@@ -199,6 +199,25 @@ describe('compareRuns', () => {
     assert.equal(compareRuns([run(300)], [run(200)]).find((line) => line.metric === 'memoryPeakMB')?.verdict, 'better');
   });
 
+  const launched = (launchMs: number, launchKind?: string) => run(200, { launchMs, ...(launchKind ? { launchKind } : {}) });
+  const launchLine = (before: ReturnType<typeof run>[], after: ReturnType<typeof run>[]) =>
+    compareRuns(before, after).find((line) => line.metric === 'launchMs');
+
+  it('compares launches that opened the same way', () => {
+    assert.equal(launchLine([launched(6200, 'full')], [launched(2300, 'full')])?.verdict, 'better');
+  });
+
+  for (const [name, before, after] of [
+    ['one side opened with the full animation', [launched(6200, 'full')], [launched(2300, 'quick')]],
+    ['one run of a side did', [launched(2300, 'quick')], [launched(6200, 'full'), launched(2300, 'quick')]],
+    ['one side is too old to say', [launched(6200)], [launched(2300, 'quick')]],
+  ] as const) {
+    it(`gives no verdict on launch time when ${name}, but still compares the rest`, () => {
+      assert.deepEqual(launchLine([...before], [...after]), { metric: 'launchMs', before: null, after: null, verdict: 'not-measured' });
+      assert.equal(compareRuns([...before], [...after]).find((line) => line.metric === 'memoryPeakMB')?.verdict, 'same');
+    });
+  }
+
   for (const [name, opening] of [
     ['a different device', { device: { ...start().device!, model: 'iPhone18,1' } }],
     ['a different scenario', { scenario: 'reader-loop' }],

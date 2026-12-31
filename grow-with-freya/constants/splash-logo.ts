@@ -205,6 +205,15 @@ export const SPLASH_TIMELINE = {
   reducedMotionFadeMs: 300,
 } as const;
 
+export type Opening = 'full' | 'quick';
+
+export const QUICK_REVEAL_MS = 300;
+
+export const OPENINGS: Record<Opening, { readyAtMs: number; exitAtMs: number }> = {
+  full: { readyAtMs: SPLASH_TIMELINE.exitAtMs - SPLASH_TIMELINE.mountAllowanceMs, exitAtMs: SPLASH_TIMELINE.exitAtMs },
+  quick: { readyAtMs: 350, exitAtMs: 1400 },
+};
+
 const SPINE_FADE = 0.1;
 const COVER_ARCH = 0.55;
 

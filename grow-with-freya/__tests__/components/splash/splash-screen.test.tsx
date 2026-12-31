@@ -5,12 +5,14 @@
  */
 
 import React from 'react';
+import { Platform, StyleSheet } from 'react-native';
+import { isRunningInExpoGo } from 'expo';
 import { act, render } from '@testing-library/react-native';
 import * as SplashScreen from 'expo-splash-screen';
-import { withDelay, withTiming } from 'react-native-reanimated';
+import { useAnimatedStyle, withDelay, withTiming } from 'react-native-reanimated';
 import { AppSplashScreen } from '@/components/splash-screen';
 import { AnimatedLogo } from '@/components/splash/animated-logo';
-import { SPLASH_TIMELINE } from '@/constants/splash-logo';
+import { OPENINGS, QUICK_REVEAL_MS, SPLASH_TIMELINE } from '@/constants/splash-logo';
 
 jest.mock('@/components/splash/splash-logo-art', () => ({
   SPLASH_LOGO_ART: {
@@ -36,8 +38,20 @@ jest.mock('@/store/app-store', () => ({
   useAppStore: () => ({ setAppReady: mockSetAppReady }),
 }));
 
+jest.mock('expo', () => ({ isRunningInExpoGo: jest.fn(() => false) }));
+
+const mockChooseOpening = jest.fn();
+const mockRememberFullOpening = jest.fn();
+
+jest.mock('@/services/launch-opening', () => ({
+  chooseOpening: () => mockChooseOpening(),
+  rememberFullOpening: (playedAt: Date) => mockRememberFullOpening(playedAt),
+}));
+
 const hideAsync = SplashScreen.hideAsync as jest.Mock;
+const setOptions = SplashScreen.setOptions as jest.Mock;
 const FRAMES_TO_DRAW_THE_PAGE_MS = 50;
+const FRAMES_BEFORE_THE_REVEAL_MS = 150;
 const A_PAGE_THAT_TAKES_AGES_TO_DRAW_MS = 5000;
 
 let fadeFinished: ((finished?: boolean) => void) | null = null;
@@ -86,7 +100,9 @@ describe('AppSplashScreen', () => {
   beforeEach(() => {
     jest.useFakeTimers();
     jest.clearAllMocks();
-    hideAsync.mockResolvedValue(undefined);
+    hideAsync.mockReset().mockResolvedValue(undefined);
+    mockChooseOpening.mockResolvedValue('full');
+    mockRememberFullOpening.mockResolvedValue(undefined);
     mockTimeOfDay.mockReturnValue('night');
     fadeFinished = null;
     (withTiming as jest.Mock).mockImplementation((value, config, callback) => {
@@ -101,8 +117,10 @@ describe('AppSplashScreen', () => {
     jest.useRealTimers();
   });
 
-  it('should hold the logo still until the native launch image has gone', () => {
+  it('should hold the logo still until the native launch image has gone', async () => {
+    hideAsync.mockReturnValue(new Promise(() => undefined));
     const underTest = render(<AppSplashScreen leaving={false} onGone={jest.fn()} />);
+    await settle();
 
     expect(underTest.UNSAFE_getByType(AnimatedLogo).props.playing).toBe(false);
     expect(skyOf(underTest).props.playing).toBe(false);
@@ -295,5 +313,191 @@ describe('AppSplashScreen', () => {
     await fadeEnds();
 
     expect(onGone).not.toHaveBeenCalled();
+  });
+
+  it('should have the sky up behind the launch image before it knows, so lifting it never shows an empty screen', () => {
+    const underTest = render(<AppSplashScreen leaving={false} onGone={jest.fn()} />);
+
+    expect(skyOf(underTest)).toBeDefined();
+  });
+
+  it('should keep the native launch image up until it knows which opening to play', async () => {
+    mockChooseOpening.mockReturnValue(new Promise(() => undefined));
+    const underTest = render(<AppSplashScreen leaving={false} onGone={jest.fn()} />);
+
+    await settle();
+    await advance(FRAMES_TO_DRAW_THE_PAGE_MS);
+
+    expect(hideAsync).not.toHaveBeenCalled();
+    expect(underTest.UNSAFE_queryAllByType(AnimatedLogo)).toHaveLength(0);
+  });
+
+  it('should note the day the full opening began, once it has played and not before', async () => {
+    const began = Date.now();
+    render(<AppSplashScreen leaving={false} onGone={jest.fn()} />);
+    await settle();
+
+    await advance(SPLASH_TIMELINE.logoCompleteMs);
+    const whileDrawing = mockRememberFullOpening.mock.calls.length;
+    await advance(READY_AT_MS - SPLASH_TIMELINE.logoCompleteMs);
+
+    expect(whileDrawing).toBe(0);
+    expect(mockRememberFullOpening).toHaveBeenCalledTimes(1);
+    expect(Math.abs(mockRememberFullOpening.mock.calls[0][0].getTime() - began)).toBeLessThan(500);
+  });
+
+  it('should lift the native launch image straight off the full opening, whose sky matches it', async () => {
+    render(<AppSplashScreen leaving={false} onGone={jest.fn()} />);
+
+    await settle();
+
+    expect(setOptions).not.toHaveBeenCalled();
+  });
+
+  describe('later the same day', () => {
+    const platform = Platform.OS;
+
+    beforeEach(() => {
+      Platform.OS = 'ios';
+      mockChooseOpening.mockResolvedValue('quick');
+    });
+
+    afterEach(() => {
+      Platform.OS = platform;
+    });
+
+    it('should have the finished logo, sky and tagline in place before the launch image fades', async () => {
+      const seen: { quick: unknown; sky: unknown; texts: string[] }[] = [];
+      const underTest = render(<AppSplashScreen leaving={false} onGone={jest.fn()} />);
+      hideAsync.mockImplementation(async () => {
+        seen.push({
+          quick: underTest.UNSAFE_getByType(AnimatedLogo).props.quick,
+          sky: skyOf(underTest).props.quick,
+          texts: textsOf(underTest),
+        });
+      });
+
+      await settle();
+      const beforeAFrame = hideAsync.mock.calls.length;
+      await advance(FRAMES_BEFORE_THE_REVEAL_MS);
+
+      expect(beforeAFrame).toBe(0);
+      expect(seen).toEqual([{ quick: true, sky: true, texts: expect.arrayContaining(['splash.tagline']) }]);
+      expect(setOptions).toHaveBeenCalledWith({ fade: true, duration: QUICK_REVEAL_MS });
+      expect(setOptions.mock.invocationCallOrder[0]).toBeLessThan(hideAsync.mock.invocationCallOrder[0]);
+    });
+
+    it('should wait for two frames, so the logo has been drawn before anything uncovers it', async () => {
+      const frames: (() => void)[] = [];
+      const request = jest.spyOn(global, 'requestAnimationFrame').mockImplementation((frame) => frames.push(() => frame(0)));
+      render(<AppSplashScreen leaving={false} onGone={jest.fn()} />);
+      await settle();
+
+      const liftedAfter: number[] = [];
+      for (let drawn = 1; drawn <= 2; drawn += 1) {
+        await act(async () => frames.shift()?.());
+        await settle();
+        liftedAfter.push(hideAsync.mock.calls.length);
+      }
+      request.mockRestore();
+
+      expect(liftedAfter).toEqual([0, 1]);
+    });
+
+    it.each<[string, () => void]>([
+      ['on Android, which already fades it', () => { Platform.OS = 'android'; }],
+      ['in Expo Go, which cannot', () => { (isRunningInExpoGo as jest.Mock).mockReturnValue(true); }],
+    ])('should not ask for a fade %s', async (_where, arrange) => {
+      arrange();
+      render(<AppSplashScreen leaving={false} onGone={jest.fn()} />);
+
+      await settle();
+      await advance(FRAMES_BEFORE_THE_REVEAL_MS);
+      (isRunningInExpoGo as jest.Mock).mockReturnValue(false);
+
+      expect(setOptions).not.toHaveBeenCalled();
+      expect(hideAsync).toHaveBeenCalledTimes(1);
+    });
+
+    it('should draw the tagline visible from the start, so no later redraw can blink it out', async () => {
+      (useAnimatedStyle as unknown as jest.Mock).mockImplementation((worklet: () => unknown) => worklet());
+      const underTest = render(<AppSplashScreen leaving={false} onGone={jest.fn()} />);
+      await settle();
+
+      const tagline = underTest.UNSAFE_queryAllByProps({ testID: 'splash-tagline' }).filter((node) => node.props.style)[0];
+      (useAnimatedStyle as unknown as jest.Mock).mockImplementation(() => ({}));
+
+      expect(StyleSheet.flatten(tagline.props.style).opacity ?? 1).toBe(1);
+    });
+
+    it('should not animate the tagline in', async () => {
+      render(<AppSplashScreen leaving={false} onGone={jest.fn()} />);
+
+      await settle();
+      await advance(FRAMES_BEFORE_THE_REVEAL_MS);
+
+      expect(withDelay).not.toHaveBeenCalledWith(SPLASH_TIMELINE.tagline.delayMs, expect.anything());
+    });
+
+    it('should open the app as soon as the logo is up', async () => {
+      render(<AppSplashScreen leaving={false} onGone={jest.fn()} />);
+      await settle();
+
+      await advance(OPENINGS.quick.readyAtMs - 50);
+      const early = mockSetAppReady.mock.calls.length;
+      await advance(FRAMES_BEFORE_THE_REVEAL_MS + 100);
+
+      expect(early).toBe(0);
+      expect(mockSetAppReady).toHaveBeenCalledTimes(1);
+      expect(mockSetAppReady).toHaveBeenCalledWith(true);
+    });
+
+    it('should show the logo until its own, shorter time is up', async () => {
+      const onGone = jest.fn();
+      const underTest = render(<AppSplashScreen leaving={false} onGone={onGone} />);
+      await settle();
+      await advance(FRAMES_BEFORE_THE_REVEAL_MS + OPENINGS.quick.readyAtMs);
+
+      underTest.rerender(<AppSplashScreen leaving onGone={onGone} />);
+      await settle();
+      await advance(FRAMES_BEFORE_THE_REVEAL_MS);
+      const waits = (withDelay as jest.Mock).mock.calls.filter(([, animation]) => animation === 0).map(([ms]) => ms as number);
+      await fadeEnds();
+
+      const left = OPENINGS.quick.exitAtMs - OPENINGS.quick.readyAtMs;
+      expect(waits).toHaveLength(1);
+      expect(waits[0]).toBeGreaterThan(left - 150);
+      expect(waits[0]).toBeLessThanOrEqual(left);
+      expect(onGone).toHaveBeenCalledTimes(1);
+    });
+
+    it('should leave the note of the day alone', async () => {
+      render(<AppSplashScreen leaving={false} onGone={jest.fn()} />);
+      await settle();
+      await advance(OPENINGS.quick.exitAtMs + 200);
+
+      expect(mockRememberFullOpening).not.toHaveBeenCalled();
+    });
+
+    it('should still open the app when the native launch image will not hide', async () => {
+      hideAsync.mockRejectedValueOnce(new Error('no native splash'));
+      render(<AppSplashScreen leaving={false} onGone={jest.fn()} />);
+
+      await settle();
+      await advance(FRAMES_BEFORE_THE_REVEAL_MS);
+
+      expect(mockSetAppReady).toHaveBeenCalledWith(true);
+    });
+
+    it('should not open the app after it has been torn down', async () => {
+      const underTest = render(<AppSplashScreen leaving={false} onGone={jest.fn()} />);
+      await settle();
+
+      underTest.unmount();
+      await advance(OPENINGS.quick.exitAtMs);
+
+      expect(mockSetAppReady).not.toHaveBeenCalled();
+      expect(hideAsync).not.toHaveBeenCalled();
+    });
   });
 });

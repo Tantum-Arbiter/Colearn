@@ -14,6 +14,8 @@ jest.mock('@/modules/device-performance', () => ({
   nativePerformance: jest.fn(),
 }));
 
+jest.mock('@/services/launch-opening', () => ({ openingPlayed: () => 'quick' }));
+
 jest.mock('expo', () => ({ requireOptionalNativeModule: () => null }));
 
 const LINK = 'growwithfreya://?perf=app-tour&perfMinutes=1&perfId=run-1';
@@ -69,7 +71,7 @@ describe('usePerformanceRun', () => {
 
     await pass(60_000);
 
-    expect(records[0]).toMatchObject({ type: 'start', sessionId: 'run-1', scenario: 'app-tour', minutes: 1, launchMs: 1850 });
+    expect(records[0]).toMatchObject({ type: 'start', sessionId: 'run-1', scenario: 'app-tour', minutes: 1, launchMs: 1850, launchKind: 'quick' });
     expect(props.actions.open).toHaveBeenCalledWith('stories');
     expect(records[records.length - 1]).toMatchObject({ type: 'end', reason: 'completed' });
     view.unmount();

@@ -11,6 +11,8 @@ import {
   NATIVE_SPLASH_IMAGE_WIDTH,
   SPLASH_LEAVES,
   SPLASH_LOGO_LAYERS,
+  OPENINGS,
+  QUICK_REVEAL_MS,
   SPLASH_TIMELINE,
   BOOK_HALVES,
   OUTLINE_STROKES,
@@ -828,5 +830,24 @@ describe('the native launch screen', () => {
 
     expect(underTest.imageWidth).toBe(NATIVE_SPLASH_IMAGE_WIDTH);
     expect(underTest.backgrounds).toEqual([NIGHT_DEEP, NIGHT_DEEP]);
+  });
+});
+
+describe('OPENINGS', () => {
+  it('should keep the full opening to its own timeline', () => {
+    expect(OPENINGS.full).toEqual({
+      readyAtMs: SPLASH_TIMELINE.exitAtMs - SPLASH_TIMELINE.mountAllowanceMs,
+      exitAtMs: SPLASH_TIMELINE.exitAtMs,
+    });
+  });
+
+  it('should show the whole logo for about a second on a quick opening, and be gone within two', () => {
+    expect(OPENINGS.quick.exitAtMs - QUICK_REVEAL_MS).toBeGreaterThanOrEqual(900);
+    expect(OPENINGS.quick.exitAtMs + SPLASH_TIMELINE.exitMs).toBeLessThanOrEqual(2000);
+  });
+
+  it('should not build the home page while the logo is still arriving, and leave it time before the fade', () => {
+    expect(OPENINGS.quick.readyAtMs).toBeGreaterThanOrEqual(QUICK_REVEAL_MS);
+    expect(OPENINGS.quick.exitAtMs - OPENINGS.quick.readyAtMs).toBeGreaterThanOrEqual(900);
   });
 });

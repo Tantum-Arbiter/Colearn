@@ -37,6 +37,7 @@ no `end` means the app died during the run.
 - **JS blocked** is how late a 100 ms timer fires on the JavaScript thread. Up to two frames late is ignored:
   React Native fires timers on a frame, so a healthy app is always a little late.
 - **Launch** runs from the process starting to the splash leaving home, so it includes the splash animation.
+  `launchKind` says how the app opened (`full` or `quick` here): `compare` gives no verdict on launch time when the kinds differ.
 - **Memory** is the footprint iOS judges the app by, and PSS on Android. Do not compare the two.
 - **CPU** is per core, so 200% is two busy cores.
 - **Heat** is the state the system reports. Neither platform gives an app a CPU temperature.

@@ -121,6 +121,7 @@ jest.mock('expo-linear-gradient', () => ({
 jest.mock('expo-splash-screen', () => ({
   preventAutoHideAsync: jest.fn(),
   hideAsync: jest.fn(),
+  setOptions: jest.fn(),
 }));
 
 jest.mock('expo-font', () => ({

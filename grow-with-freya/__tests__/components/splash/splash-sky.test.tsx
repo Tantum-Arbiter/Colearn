@@ -7,6 +7,8 @@
 import React from 'react';
 import { StyleSheet } from 'react-native';
 import { render, type RenderResult } from '@testing-library/react-native';
+import { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import { STAR_DRIFT } from '@/constants/splash-sky';
 import { SplashSky } from '@/components/splash/splash-sky';
 import { NightSky } from '@/components/home/night-sky';
 
@@ -48,5 +50,38 @@ describe('SplashSky', () => {
       .filter((name, index, all) => all.indexOf(name) === index);
 
     expect(order).toEqual(names);
+  });
+
+  it('should already have its stars where the home page has them on a quick opening, with nothing streaking past', () => {
+    (useAnimatedStyle as unknown as jest.Mock).mockImplementation((worklet: () => unknown) => worklet());
+    (useSharedValue as unknown as jest.Mock).mockImplementation((initial: number = 0) => React.useRef({ value: initial }).current);
+    const sky = (playing: boolean, quick: boolean) => (
+      <SplashSky width={WIDTH} height={HEIGHT} timeOfDay="night" playing={playing} reduceMotion={false} quick={quick} />
+    );
+    const drawn = (quick: boolean) => {
+      const view = render(sky(false, false));
+      view.rerender(sky(false, quick));
+      const before = rises(view);
+      view.rerender(sky(true, quick));
+
+      return { view, before };
+    };
+    function rises(view: RenderResult) {
+      return view.UNSAFE_root
+        .findAll((node) => Array.isArray(StyleSheet.flatten(node.props.style)?.transform))
+        .flatMap((node) => StyleSheet.flatten(node.props.style).transform as { translateY?: number }[])
+        .flatMap(({ translateY }) => (translateY === undefined ? [] : [translateY]));
+    }
+
+    const quick = drawn(true);
+    const full = drawn(false);
+    (useAnimatedStyle as unknown as jest.Mock).mockImplementation(() => ({}));
+    (useSharedValue as unknown as jest.Mock).mockImplementation((initial: number = 0) => ({ value: initial }));
+
+    expect(full.before).toContain(STAR_DRIFT.risePx);
+    expect(quick.before).not.toContain(STAR_DRIFT.risePx);
+    expect(byTestId(quick.view, 'star-field').length).toBeGreaterThan(0);
+    expect(byTestId(quick.view, 'splash-shooting-star')).toHaveLength(0);
+    expect(byTestId(full.view, 'splash-shooting-star').length).toBeGreaterThan(0);
   });
 });

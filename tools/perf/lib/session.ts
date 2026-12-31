@@ -8,6 +8,7 @@ export interface StartRecord {
   minutes: number;
   release: boolean;
   launchMs: number | null;
+  launchKind?: string | null;
   startedAt: string;
   device: {
     platform: 'ios' | 'android';

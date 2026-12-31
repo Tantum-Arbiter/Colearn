@@ -795,6 +795,22 @@ meant to overlap the two were reading flags inside the branch that had already g
 view behind everything is now the night navy (`ROOT_BACKGROUND`) rather than white, so an
 unpainted frame anywhere is dark, not a flash.
 
+- **The logo draws itself once a day** (operator decision 2026-12-31). Nearly all of the 6.2 s
+  opening was the drawing and its hold, so only the first opening of the device's own calendar day
+  plays it (`full`); every later one that day is `quick`: the finished logo, glow and tagline fade in,
+  stay for about a second and fade off home, 2.25 s from tap to home on an iPhone 11 (eight openings,
+  2.23-2.29 s). `services/launch-opening.ts` keeps the day in AsyncStorage
+  (`launch_full_opening_day`). It is written only once the logo has finished drawing, so an
+  opening cut short does not count, and it is the day the opening began. Any doubt (no note, an
+  unreadable one, storage slower than 300 ms, a clock put back) plays the full one. Reset App clears
+  it with everything else, so a reset device opens in full; signing out does not.
+  Both share `OPENINGS` in `constants/splash-logo.ts`. The sky is mounted from the first render and only
+  the logo waits for the choice: holding the sky back too showed a near-black screen as the launch
+  image lifted. A quick opening is drawn finished on its *first* render (shared values start at their
+  end, the tagline has no animated opacity) and waits two frames before the native launch image
+  cross-fades off it (`QUICK_REVEAL_MS` on iOS; Android always fades it, and asking again there is
+  not needed). Only timed on an iPhone 11 so far, not on Android. Do not set it finished with an animation or a later
+  assignment: that brings back the hand-back blink described below, since home mounts 350 ms in.
 - **The logo is cut, not redrawn.** `scripts/prepare-splash-logo.py` splits the flat
   `ui-elements/earlyroots-logo.png` into `assets/images/splash-logo/` (the book's two halves,
   roots, stem, three leaves, wordmark) plus `layout.json`, each layer's frame and leaf pivot as fractions
@@ -865,8 +881,8 @@ unpainted frame anywhere is dark, not a flash.
   2026-10-03) -- so the main menu cross-fades from a sky that matches it. Never fade the splash before the destination has mounted: behind it
   is `RootLayout`'s white backing.
 - **Reduce motion**: the finished logo fades in; no growth, sway, drift, motes or shooting
-  star.
-- **The finished logo holds for two seconds** (operator decision 2026-09-18).
+  star. A quick opening keeps still too.
+- **On the full opening the finished logo holds for two seconds** (operator decision 2026-09-18).
   `SPLASH_TIMELINE.exitAtMs` is derived, not typed in: `logoCompleteMs` (the latest entrance
   to finish) plus `holdMs`. Retiming any entrance moves the exit with it: the outline
   stage (operator request 2026-09-21) pushed every later entrance back by a second, and the

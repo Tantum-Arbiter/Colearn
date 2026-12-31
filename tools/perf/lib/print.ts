@@ -27,7 +27,7 @@ export function printSummary({ start, overall, screens, problems }: Summary): st
     ]),
     '',
     table([
-      ['launch to home', show(overall.launchMs, ' ms')],
+      ['launch to home', `${show(overall.launchMs, ' ms')}${start.launchKind ? ` (${start.launchKind})` : ''}`],
       ['memory growth', show(overall.memoryGrowthMBPer10Min, ' MB per 10 min')],
       ['battery', show(overall.batteryPercentPerHour, '% per hour')],
       ['hottest', `${overall.thermal.worst} at ${Math.round(overall.thermal.reachedAtMs / 60_000)} min`],

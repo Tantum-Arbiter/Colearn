@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, StyleSheet, Text, useWindowDimensions } from 'react-native';
+import { Platform, View, StyleSheet, Text, useWindowDimensions } from 'react-native';
+import { isRunningInExpoGo } from 'expo';
 import { useTranslation } from 'react-i18next';
 import Animated, {
   useSharedValue,
@@ -14,17 +15,22 @@ import * as Font from 'expo-font';
 
 import { useAppStore } from '@/store/app-store';
 import { DeviceInfoService } from '@/services/device-info-service';
+import { chooseOpening, rememberFullOpening } from '@/services/launch-opening';
 import { useAccessibility } from '@/hooks/use-accessibility';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { useTimeOfDay } from '@/hooks/use-time-of-day';
 import { NIGHT_VOID } from '@/constants/night-palette';
-import { SPLASH_TIMELINE, splashLogoSize } from '@/constants/splash-logo';
+import { OPENINGS, QUICK_REVEAL_MS, SPLASH_TIMELINE, splashLogoSize, type Opening } from '@/constants/splash-logo';
 import { taglineBottom } from '@/constants/splash-sky';
 import { AnimatedLogo } from '@/components/splash/animated-logo';
 import { SplashAura } from '@/components/splash/splash-aura';
 import { SplashSky } from '@/components/splash/splash-sky';
 
 SplashScreen.preventAutoHideAsync();
+
+function nextFrame(): Promise<void> {
+  return new Promise((resolve) => requestAnimationFrame(() => resolve()));
+}
 
 interface AppSplashScreenProps {
   /** The page the app opens on has mounted behind the splash; fade off it. */
@@ -39,6 +45,8 @@ export function AppSplashScreen({ leaving, onGone }: AppSplashScreenProps) {
   const timeOfDay = useTimeOfDay();
   const { scaledFontSize } = useAccessibility();
   const [playing, setPlaying] = useState(false);
+  const [opening, setOpening] = useState<Opening | null>(null);
+  const quick = opening === 'quick';
 
   const taglineOpacity = useSharedValue(0);
   const opacity = useSharedValue(1);
@@ -59,6 +67,22 @@ export function AppSplashScreen({ leaving, onGone }: AppSplashScreenProps) {
 
     async function prepare() {
       try {
+        const chosen = await chooseOpening();
+        if (!isMounted) {
+          return;
+        }
+        setOpening(chosen);
+
+        if (chosen === 'quick') {
+          await nextFrame();
+          await nextFrame();
+          if (!isMounted) {
+            return;
+          }
+          if (Platform.OS === 'ios' && !isRunningInExpoGo()) {
+            SplashScreen.setOptions({ fade: true, duration: QUICK_REVEAL_MS });
+          }
+        }
         await SplashScreen.hideAsync();
         await DeviceInfoService.initialize();
         await Font.loadAsync({});
@@ -67,18 +91,24 @@ export function AppSplashScreen({ leaving, onGone }: AppSplashScreenProps) {
           return;
         }
         setPlaying(true);
-        taglineOpacity.value = withDelay(
-          SPLASH_TIMELINE.tagline.delayMs,
-          withTiming(1, { duration: SPLASH_TIMELINE.tagline.durationMs, easing: Easing.out(Easing.cubic) })
-        );
+        if (chosen === 'full') {
+          taglineOpacity.value = withDelay(
+            SPLASH_TIMELINE.tagline.delayMs,
+            withTiming(1, { duration: SPLASH_TIMELINE.tagline.durationMs, easing: Easing.out(Easing.cubic) })
+          );
+        }
 
         const startedAt = Date.now();
+        const { readyAtMs, exitAtMs } = OPENINGS[chosen];
 
         await new Promise<void>(resolve => {
-          delayTimeoutRef.current = setTimeout(resolve, SPLASH_TIMELINE.exitAtMs - SPLASH_TIMELINE.mountAllowanceMs);
+          delayTimeoutRef.current = setTimeout(resolve, readyAtMs);
         });
 
-        holdEndsAtRef.current = startedAt + SPLASH_TIMELINE.exitAtMs;
+        holdEndsAtRef.current = startedAt + exitAtMs;
+        if (chosen === 'full') {
+          void rememberFullOpening(new Date(startedAt));
+        }
         setAppReady(true);
 
       } catch {
@@ -141,31 +171,37 @@ export function AppSplashScreen({ leaving, onGone }: AppSplashScreenProps) {
 
   return (
     <Animated.View testID="splash-screen" style={[styles.container, splashAnimatedStyle]}>
-      <SplashSky width={width} height={height} timeOfDay={timeOfDay} playing={playing} reduceMotion={reduceMotion} />
+      <SplashSky width={width} height={height} timeOfDay={timeOfDay} playing={playing} reduceMotion={reduceMotion} quick={quick} />
 
-      <View style={StyleSheet.absoluteFill} pointerEvents="none">
-        <SplashAura
-          logoLeft={logoLeft}
-          logoTop={logoTop}
-          logoSize={logoSize}
-          playing={playing}
-          reduceMotion={reduceMotion}
-        />
+      {opening !== null ? (
+        <View style={StyleSheet.absoluteFill} pointerEvents="none">
+          <SplashAura
+            logoLeft={logoLeft}
+            logoTop={logoTop}
+            logoSize={logoSize}
+            playing={playing}
+            reduceMotion={reduceMotion}
+            quick={quick}
+          />
 
-        <View style={[styles.logoContainer, { left: logoLeft, top: logoTop }]}>
-          <AnimatedLogo size={logoSize} playing={playing} reduceMotion={reduceMotion} />
+          <View style={[styles.logoContainer, { left: logoLeft, top: logoTop }]}>
+            <AnimatedLogo size={logoSize} playing={playing} reduceMotion={reduceMotion} quick={quick} />
+          </View>
+
+          <Animated.View
+            testID="splash-tagline"
+            style={[styles.taglineContainer, { bottom: taglineBottom(width, height) }, quick ? null : taglineAnimatedStyle]}
+          >
+            <Text style={[styles.taglineText, { fontSize: scaledFontSize(20), lineHeight: scaledFontSize(28) }]}>
+              {t('splash.tagline')}
+            </Text>
+          </Animated.View>
+
+          <View style={styles.versionContainer}>
+            <Text style={[styles.versionText, { fontSize: scaledFontSize(12) }]}>v{DeviceInfoService.getAppVersion()}</Text>
+          </View>
         </View>
-
-        <Animated.View style={[styles.taglineContainer, { bottom: taglineBottom(width, height) }, taglineAnimatedStyle]}>
-          <Text style={[styles.taglineText, { fontSize: scaledFontSize(20), lineHeight: scaledFontSize(28) }]}>
-            {t('splash.tagline')}
-          </Text>
-        </Animated.View>
-
-        <View style={styles.versionContainer}>
-          <Text style={[styles.versionText, { fontSize: scaledFontSize(12) }]}>v{DeviceInfoService.getAppVersion()}</Text>
-        </View>
-      </View>
+      ) : null}
     </Animated.View>
   );
 }

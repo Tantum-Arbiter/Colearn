@@ -50,6 +50,7 @@ jest.mock('@/components/splash/splash-logo-art', () => ({
 }));
 
 const SIZE = 280;
+const TABLET_SIZE = 380;
 const animatedStyle = useAnimatedStyle as unknown as jest.Mock;
 const animatedProps = useAnimatedProps as unknown as jest.Mock;
 const sharedValue = useSharedValue as unknown as jest.Mock;
@@ -360,6 +361,53 @@ describe('AnimatedLogo', () => {
 
       expect(before).toBeCloseTo(280 / 380, 6);
       expect(after).toBe(1);
+    });
+  });
+
+  describe('on a quick opening', () => {
+    it.each([
+      ['a phone', SIZE, false],
+      ['a phone with reduced motion', SIZE, true],
+      ['a tablet', TABLET_SIZE, false],
+    ])('should be the finished logo from its very first draw on %s', (_device, size, reduceMotion) => {
+      const stem = layerFrame('stem', size);
+
+      const underTest = render(<AnimatedLogo size={size} playing={false} reduceMotion={reduceMotion} quick />);
+
+      expect(flatStyle(layerNode(underTest, 'ink')).opacity).toBe(1);
+      expect(transformOf(flatStyle(layerNode(underTest, 'bookLeft')), 'scaleX')).toBeCloseTo(1, 6);
+      expect(flatStyle(layerNode(underTest, 'spine')).opacity).toBe(0);
+      expect(flatStyle(layerNode(underTest, 'stem')).height).toBeCloseTo(stem.height, 6);
+      expect(flatStyle(layerNode(underTest, 'roots')).opacity).toBe(1);
+      expect(flatStyle(layerNode(underTest, 'wordmark')).opacity).toBe(1);
+      expect(transformOf(flatStyle(layerNode(underTest, 'wordmark')), 'translateY')).toBe(0);
+      expect(transformOf(flatStyle(styledNode(underTest, 'splash-logo')), 'scale')).toBe(1);
+      SPLASH_LEAVES.forEach((leaf) => {
+        expect(transformOf(flatStyle(layerNode(underTest, leaf)), 'scale')).toBeCloseTo(1, 6);
+      });
+    });
+
+    it('should not draw pen strokes nobody will see', () => {
+      const underTest = render(<AnimatedLogo size={SIZE} playing reduceMotion={false} quick />);
+
+      expect(strokesOf(underTest)).toHaveLength(0);
+    });
+
+    it('should sway its leaves and move nothing else', () => {
+      render(<AnimatedLogo size={SIZE} playing reduceMotion={false} quick />);
+
+      expect(delay).not.toHaveBeenCalled();
+      expect(repeat).toHaveBeenCalledTimes(1);
+      timing.mock.calls.forEach(([, config]) => {
+        expect([SPLASH_TIMELINE.swayMs, SPLASH_TIMELINE.swayMs / 2]).toContain(config.duration);
+      });
+    });
+
+    it('should keep quite still when motion is reduced', () => {
+      render(<AnimatedLogo size={SIZE} playing reduceMotion quick />);
+
+      expect(timing).not.toHaveBeenCalled();
+      expect(repeat).not.toHaveBeenCalled();
     });
   });
 });

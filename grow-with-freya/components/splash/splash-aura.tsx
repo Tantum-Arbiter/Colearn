@@ -21,10 +21,11 @@ interface GlowProps {
   colour: string;
   playing: boolean;
   reduceMotion: boolean;
+  quick: boolean;
 }
 
-function Glow({ left, top, size, colour, playing, reduceMotion }: GlowProps) {
-  const glow = useSharedValue(0);
+function Glow({ left, top, size, colour, playing, reduceMotion, quick }: GlowProps) {
+  const glow = useSharedValue<number>(quick ? SPLASH_GLOW.restOpacity : 0);
   const gradientId = `splash-glow-${colour.replace('#', '')}`;
 
   useEffect(() => {
@@ -40,6 +41,14 @@ function Glow({ left, top, size, colour, playing, reduceMotion }: GlowProps) {
     }
     const breathe = { duration: SPLASH_GLOW.breatheMs, easing: Easing.inOut(Easing.sin) };
 
+    if (quick) {
+      glow.value = withRepeat(withTiming(SPLASH_GLOW.peakOpacity, breathe), -1, true);
+
+      return () => {
+        cancelAnimation(glow);
+      };
+    }
+
     glow.value = withSequence(
       withTiming(SPLASH_GLOW.peakOpacity, { duration: SPLASH_GLOW.bloomMs, easing: growEase }),
       withRepeat(withTiming(SPLASH_GLOW.restOpacity, breathe), -1, true)
@@ -48,7 +57,7 @@ function Glow({ left, top, size, colour, playing, reduceMotion }: GlowProps) {
     return () => {
       cancelAnimation(glow);
     };
-  }, [playing, reduceMotion, glow]);
+  }, [playing, reduceMotion, quick, glow]);
 
   const style = useAnimatedStyle(() => ({ opacity: glow.value }));
 
@@ -118,6 +127,7 @@ export interface SplashAuraProps {
   logoSize: number;
   playing: boolean;
   reduceMotion: boolean;
+  quick?: boolean;
   testID?: string;
 }
 
@@ -127,6 +137,7 @@ export const SplashAura = memo(function SplashAura({
   logoSize,
   playing,
   reduceMotion,
+  quick = false,
   testID = 'splash-aura',
 }: SplashAuraProps) {
   const glow = useMemo(() => glowFrame(logoLeft, logoTop, logoSize), [logoLeft, logoTop, logoSize]);
@@ -141,9 +152,10 @@ export const SplashAura = memo(function SplashAura({
         colour={SPLASH_GLOW.colour}
         playing={playing}
         reduceMotion={reduceMotion}
+        quick={quick}
       />
 
-      {playing && !reduceMotion
+      {playing && !reduceMotion && !quick
         ? motes.map((seed, index) => (
             <Mote key={`mote-${index}`} seed={seed} originLeft={logoLeft} originTop={logoTop} />
           ))

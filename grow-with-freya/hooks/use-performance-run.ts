@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 import * as Linking from 'expo-linking';
 import { PERFORMANCE_SCENARIOS } from '@/constants/performance-scenarios';
+import { openingPlayed } from '@/services/launch-opening';
 import {
   createPerfRecorder,
   nativePerformance,
@@ -28,6 +29,7 @@ export interface PerformanceRunOptions {
 
 export function usePerformanceRun({ allowed, ready, screen, actions }: PerformanceRunOptions): void {
   const launchMs = useRef<number | null>(null);
+  const launchKind = useRef<string | null>(null);
   const recorder = useRef<PerfRecorder | null>(null);
   const screenRef = useRef(screen);
 
@@ -47,7 +49,10 @@ export function usePerformanceRun({ allowed, ready, screen, actions }: Performan
     const native = nativePerformance();
     if (!native) return undefined;
     const ageMs = native.processAgeMs();
-    if (launchMs.current === null && ageMs !== null) launchMs.current = Math.round(ageMs);
+    if (launchMs.current === null && ageMs !== null) {
+      launchMs.current = Math.round(ageMs);
+      launchKind.current = openingPlayed();
+    }
 
     let live = true;
     let leftTheScreen = false;
@@ -62,7 +67,7 @@ export function usePerformanceRun({ allowed, ready, screen, actions }: Performan
       recorder.current = session;
       leftTheScreen = false;
       session.setScreen(screenRef.current);
-      await session.start({ ...request, release: !__DEV__, launchMs: launchMs.current });
+      await session.start({ ...request, release: !__DEV__, launchMs: launchMs.current, launchKind: launchKind.current });
       if (live && !leftTheScreen) {
         run = runPerfScenario({ steps: scenario.steps, durationMs: request.minutes * MINUTE_MS, onEvent: session.event });
       }

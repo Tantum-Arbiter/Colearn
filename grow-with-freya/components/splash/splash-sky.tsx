@@ -62,6 +62,7 @@ export interface SplashSkyProps {
   timeOfDay: TimeOfDay;
   playing: boolean;
   reduceMotion: boolean;
+  quick?: boolean;
   testID?: string;
 }
 
@@ -71,12 +72,13 @@ export const SplashSky = memo(function SplashSky({
   timeOfDay,
   playing,
   reduceMotion,
+  quick = false,
   testID = 'splash-sky',
 }: SplashSkyProps) {
   const theme = HOME_THEMES[timeOfDay];
   const drift = useSharedValue(0);
   const driftPx = STAR_DRIFT.risePx;
-  const lively = playing && !reduceMotion;
+  const lively = playing && !reduceMotion && !quick;
 
   useEffect(() => {
     if (!lively) {
@@ -91,6 +93,10 @@ export const SplashSky = memo(function SplashSky({
 
   const driftStyle = useAnimatedStyle(() => ({ transform: [{ translateY: driftPx * (1 - drift.value) }] }));
 
+  const stars = (
+    <StarField width={width} height={height} colour={theme.star} intensity={Number(theme.starOpacity)} active={playing} />
+  );
+
   return (
     <View testID={testID} style={StyleSheet.absoluteFill} pointerEvents="none">
       <LinearGradient
@@ -99,15 +105,7 @@ export const SplashSky = memo(function SplashSky({
         style={StyleSheet.absoluteFill}
       />
 
-      <Animated.View style={[StyleSheet.absoluteFill, driftStyle]}>
-        <StarField
-          width={width}
-          height={height}
-          colour={theme.star}
-          intensity={Number(theme.starOpacity)}
-          active={playing}
-        />
-      </Animated.View>
+      {quick ? stars : <Animated.View style={[StyleSheet.absoluteFill, driftStyle]}>{stars}</Animated.View>}
 
       {lively ? <ShootingStar width={width} height={height} /> : null}
 

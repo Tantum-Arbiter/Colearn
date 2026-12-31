@@ -11,6 +11,7 @@ export interface PerfRun {
   minutes: number;
   release: boolean;
   launchMs: number | null;
+  launchKind?: string | null;
 }
 
 export interface PerfRecorder {

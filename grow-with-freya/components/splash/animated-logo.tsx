@@ -108,11 +108,12 @@ function RootStrandLayer({ index, size, clock }: RootStrandLayerProps) {
 
 interface RootsProps {
   size: number;
+  quick: boolean;
   clock: SharedValue<number>;
   ink: SharedValue<number>;
 }
 
-function Roots({ size, clock, ink }: RootsProps) {
+function Roots({ size, clock, ink, quick }: RootsProps) {
   const frame = layerFrame('roots', size);
   const inked = useAnimatedStyle(() => ({ opacity: ink.value }));
   const drawn = useAnimatedStyle(() => ({ opacity: outlineOpacity(ink.value) }));
@@ -122,13 +123,15 @@ function Roots({ size, clock, ink }: RootsProps) {
       <Animated.View testID="splash-logo-roots" style={[styles.layer, frame, inked]}>
         <Image source={SPLASH_LOGO_ART.roots} style={styles.fill} fadeDuration={0} />
       </Animated.View>
-      <Animated.View testID="splash-logo-root-strands" style={[StyleSheet.absoluteFill, drawn]}>
-        <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-          {Array.from({ length: ROOT_STRAND_COUNT }, (_, index) => (
-            <RootStrandLayer key={index} index={index} size={size} clock={clock} />
-          ))}
-        </Svg>
-      </Animated.View>
+      {quick ? null : (
+        <Animated.View testID="splash-logo-root-strands" style={[StyleSheet.absoluteFill, drawn]}>
+          <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+            {Array.from({ length: ROOT_STRAND_COUNT }, (_, index) => (
+              <RootStrandLayer key={index} index={index} size={size} clock={clock} />
+            ))}
+          </Svg>
+        </Animated.View>
+      )}
     </>
   );
 }
@@ -214,12 +217,13 @@ function BookOutline({ size, drawn, ink }: BookOutlineProps) {
 
 interface BookProps {
   size: number;
+  quick: boolean;
   open: SharedValue<number>;
   drawn: SharedValue<number>;
   ink: SharedValue<number>;
 }
 
-function Book({ size, open, drawn, ink }: BookProps) {
+function Book({ size, open, drawn, ink, quick }: BookProps) {
   const spine = useAnimatedStyle(() => ({ opacity: spineOpacity(open.value) }));
   const inked = useAnimatedStyle(() => ({ opacity: ink.value }));
   const spineShape = spineFrame(size);
@@ -235,7 +239,7 @@ function Book({ size, open, drawn, ink }: BookProps) {
           <BookHalfLayer key={half} half={half} size={size} open={open} />
         ))}
       </Animated.View>
-      <BookOutline size={size} drawn={drawn} ink={ink} />
+      {quick ? null : <BookOutline size={size} drawn={drawn} ink={ink} />}
     </View>
   );
 }
@@ -279,23 +283,25 @@ export interface AnimatedLogoProps {
   size: number;
   playing: boolean;
   reduceMotion: boolean;
+  quick?: boolean;
   testID?: string;
 }
 
-export function AnimatedLogo({ size, playing, reduceMotion, testID = 'splash-logo' }: AnimatedLogoProps) {
+export function AnimatedLogo({ size, playing, reduceMotion, quick = false, testID = 'splash-logo' }: AnimatedLogoProps) {
   const introScale = logoIntroScale(size);
-  const scale = useSharedValue(introScale);
+  const start = quick ? 1 : 0;
+  const scale = useSharedValue(quick ? 1 : introScale);
   const plant = useSharedValue(1);
   const drawn = useSharedValue(0);
-  const ink = useSharedValue(0);
-  const book = useSharedValue(0);
-  const stem = useSharedValue(0);
+  const ink = useSharedValue(start);
+  const book = useSharedValue(start);
+  const stem = useSharedValue(start);
   const rootsClock = useSharedValue(0);
-  const rootsInk = useSharedValue(0);
-  const leafLeft = useSharedValue(0);
-  const leafRight = useSharedValue(0);
-  const leafTop = useSharedValue(0);
-  const wordmark = useSharedValue(0);
+  const rootsInk = useSharedValue(start);
+  const leafLeft = useSharedValue(start);
+  const leafRight = useSharedValue(start);
+  const leafTop = useSharedValue(start);
+  const wordmark = useSharedValue(start);
   const sway = useSharedValue(0);
 
   useEffect(() => {
@@ -306,6 +312,23 @@ export function AnimatedLogo({ size, playing, reduceMotion, testID = 'splash-log
     const moving = [scale, plant, drawn, ink, book, stem, rootsClock, rootsInk, leafLeft, leafRight, leafTop, wordmark, sway];
 
     moving.forEach(cancelAnimation);
+
+    const settle = Easing.inOut(Easing.sin);
+    const swaying = () =>
+      withSequence(
+        withTiming(1, { duration: SPLASH_TIMELINE.swayMs / 2, easing: settle }),
+        withRepeat(withTiming(-1, { duration: SPLASH_TIMELINE.swayMs, easing: settle }), -1, true)
+      );
+
+    if (quick) {
+      if (!reduceMotion) {
+        sway.value = swaying();
+      }
+
+      return () => {
+        cancelAnimation(sway);
+      };
+    }
 
     if (reduceMotion) {
       scale.value = 1;
@@ -327,7 +350,6 @@ export function AnimatedLogo({ size, playing, reduceMotion, testID = 'splash-log
     }
 
     const grow = { easing: growEase };
-    const settle = Easing.inOut(Easing.sin);
     const lastLeafOpenMs = Math.max(...SPLASH_LEAVES.map(leafUnfurlDelayMs)) + SPLASH_TIMELINE.leafUnfurlMs;
 
     plant.value = 1;
@@ -369,18 +391,12 @@ export function AnimatedLogo({ size, playing, reduceMotion, testID = 'splash-log
       SPLASH_TIMELINE.wordmark.delayMs,
       withTiming(1, { duration: SPLASH_TIMELINE.wordmark.durationMs, easing: Easing.out(Easing.cubic) })
     );
-    sway.value = withDelay(
-      lastLeafOpenMs,
-      withSequence(
-        withTiming(1, { duration: SPLASH_TIMELINE.swayMs / 2, easing: settle }),
-        withRepeat(withTiming(-1, { duration: SPLASH_TIMELINE.swayMs, easing: settle }), -1, true)
-      )
-    );
+    sway.value = withDelay(lastLeafOpenMs, swaying());
 
     return () => {
       moving.forEach(cancelAnimation);
     };
-  }, [playing, reduceMotion, scale, plant, drawn, ink, book, stem, rootsClock, rootsInk, leafLeft, leafRight, leafTop, wordmark, sway]);
+  }, [playing, reduceMotion, quick, scale, plant, drawn, ink, book, stem, rootsClock, rootsInk, leafLeft, leafRight, leafTop, wordmark, sway]);
 
   const wordmarkFrame = layerFrame('wordmark', size);
   const risePx = SPLASH_TIMELINE.wordmark.risePx;
@@ -394,10 +410,10 @@ export function AnimatedLogo({ size, playing, reduceMotion, testID = 'splash-log
 
   return (
     <Animated.View testID={testID} style={[{ width: size, height: size }, logoStyle]} pointerEvents="none">
-      <Book size={size} open={book} drawn={drawn} ink={ink} />
+      <Book size={size} open={book} drawn={drawn} ink={ink} quick={quick} />
 
       <Animated.View style={[StyleSheet.absoluteFill, plantStyle]}>
-        <Roots size={size} clock={rootsClock} ink={rootsInk} />
+        <Roots size={size} clock={rootsClock} ink={rootsInk} quick={quick} />
         <StemLayer size={size} progress={stem} />
         <LeafLayer leaf="leafLeft" size={size} unfurl={leafLeft} sway={sway} />
         <LeafLayer leaf="leafRight" size={size} unfurl={leafRight} sway={sway} />
