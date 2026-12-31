@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
+import { setSoundEnabled } from '@/utils/chime';
 
 interface Star {
   x: number;
@@ -122,6 +123,7 @@ export default function NightSkyCanvas() {
 
   useEffect(() => {
     soundOnRef.current = soundOn;
+    setSoundEnabled(soundOn);
   }, [soundOn]);
 
   useEffect(() => {
@@ -348,12 +350,7 @@ export default function NightSkyCanvas() {
     };
 
     const drawBase = (time: number) => {
-      const sky = ctx.createLinearGradient(0, 0, 0, H);
-      sky.addColorStop(0, '#171A3D');
-      sky.addColorStop(0.6, '#1E3A8A');
-      sky.addColorStop(1, '#2E5FBF');
-      ctx.fillStyle = sky;
-      ctx.fillRect(0, 0, W, H);
+      ctx.clearRect(0, 0, W, H);
 
       ctx.save();
       ctx.globalCompositeOperation = 'screen';
@@ -378,8 +375,9 @@ export default function NightSkyCanvas() {
       });
       ctx.globalAlpha = 1;
 
-      drawRibbon(time);
-      if (W >= 1024) pages.forEach((p) => drawPage(p, time));
+      const roomy = W / H < 2.6;
+      if (roomy) drawRibbon(time);
+      if (roomy && W >= 1024) pages.forEach((p) => drawPage(p, time));
     };
 
     const updateShooting = (time: number, dt: number) => {
@@ -512,14 +510,27 @@ export default function NightSkyCanvas() {
     section.addEventListener('pointerdown', onPointerDown);
     window.addEventListener('resize', resize);
 
+    let running = false;
+    const wake = () => {
+      if (running) return;
+      running = true;
+      rafId = requestAnimationFrame(frame);
+    };
+    const rest = () => {
+      running = false;
+      cancelAnimationFrame(rafId);
+    };
+    const inSight = new IntersectionObserver(([entry]) => (entry.isIntersecting ? wake() : rest()));
+
     resize();
     if (reduceMotion) {
       drawStatic();
     } else {
-      rafId = requestAnimationFrame(frame);
+      inSight.observe(section);
     }
 
     return () => {
+      inSight.disconnect();
       cancelAnimationFrame(rafId);
       section.removeEventListener('pointermove', onPointerMove);
       section.removeEventListener('pointerdown', onPointerDown);
@@ -531,16 +542,16 @@ export default function NightSkyCanvas() {
   return (
     <>
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" aria-hidden="true" />
-      <div className="absolute bottom-28 sm:bottom-32 left-1/2 -translate-x-1/2 z-10 pointer-events-none font-rounded text-sm text-white/75 bg-night-deep/45 border border-white/15 px-5 py-2 rounded-full backdrop-blur-sm whitespace-nowrap">
+      <div className="absolute bottom-28 sm:bottom-32 left-4 sm:left-1/2 sm:-translate-x-1/2 z-10 pointer-events-none font-rounded text-sm text-white/75 bg-night-deep/45 border border-white/15 px-5 py-2 rounded-full backdrop-blur-sm whitespace-nowrap lg:bottom-auto lg:left-auto lg:right-[calc(12*var(--u))] lg:top-[calc(50*var(--u))] lg:translate-x-0 lg:px-[calc(9*var(--u))] lg:py-[calc(3.5*var(--u))] lg:text-[length:calc(7.8*var(--u))]">
         {t.hero.skyHint}
       </div>
       <button
         type="button"
         onClick={() => setSoundOn((s) => !s)}
         aria-pressed={soundOn}
-        className="absolute bottom-28 sm:bottom-32 right-4 sm:right-8 z-10 pointer-events-auto inline-flex items-center gap-2 font-rounded text-sm text-white/85 bg-night-deep/55 border border-white/20 px-4 py-2 rounded-full backdrop-blur-sm hover:bg-night-deep/80 transition"
+        className="absolute bottom-28 sm:bottom-32 right-4 sm:right-8 z-10 pointer-events-auto inline-flex items-center gap-2 font-rounded text-sm text-white/85 bg-night-deep/55 border border-white/20 px-4 py-2 rounded-full backdrop-blur-sm hover:bg-night-deep/80 transition lg:bottom-auto lg:right-[calc(12*var(--u))] lg:top-[calc(72*var(--u))] lg:gap-[calc(4*var(--u))] lg:px-[calc(8*var(--u))] lg:py-[calc(3.5*var(--u))] lg:text-[length:calc(7.8*var(--u))]"
       >
-        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+        <svg className="w-4 h-4 lg:h-[calc(9*var(--u))] lg:w-[calc(9*var(--u))]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
           <path d="M11 5 6 9H2v6h4l5 4V5z" />
           {soundOn ? (
             <>

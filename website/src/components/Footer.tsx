@@ -1,166 +1,117 @@
 'use client';
 
-import Link from 'next/link';
+import Image from 'next/image';
+import Link from '@/components/PageLink';
+import { usePathname } from 'next/navigation';
+import { MouseEvent } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
+import { smoothScrollTo } from '@/utils/smoothScroll';
+import Wave from '@/components/Wave';
+import { waveMask, wavePath } from '@/utils/wave';
+import SceneLife from '@/components/scene/SceneLife';
+
+const LINK = 'text-white/85 hover:text-white';
+const RISE_BOX = { height: 1000, from: 134, to: 216 };
+const RISE = waveMask('crest', RISE_BOX);
 
 export default function Footer() {
   const { t } = useLanguage();
+  const pathname = usePathname();
+
+  const toTop = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (pathname !== '/') return;
+    event.preventDefault();
+    smoothScrollTo('hero');
+  };
+
+  const links = [
+    { label: t.header.educators, href: '/educators' },
+    { label: t.footer.contact, href: '/contact' },
+    { label: t.footer.privacyPolicy, href: '/privacy' },
+    { label: t.footer.terms, href: '/terms' },
+    { label: t.footer.deleteAccount, href: '/support/delete-account' },
+  ];
 
   return (
-    <footer className="bg-night text-white relative overflow-hidden">
-      {/* Space stars/dots scattered throughout */}
-      <div className="absolute inset-0 pointer-events-none">
-        {/* Top area stars */}
-        <div className="absolute top-[5%] left-[10%] w-1 h-1 bg-white rounded-full opacity-60" />
-        <div className="absolute top-[8%] left-[25%] w-1.5 h-1.5 bg-white rounded-full opacity-40" />
-        <div className="absolute top-[3%] left-[40%] w-1 h-1 bg-white rounded-full opacity-70" />
-        <div className="absolute top-[12%] left-[55%] w-2 h-2 bg-white rounded-full opacity-30" />
-        <div className="absolute top-[6%] left-[70%] w-1 h-1 bg-white rounded-full opacity-50" />
-        <div className="absolute top-[10%] left-[85%] w-1.5 h-1.5 bg-white rounded-full opacity-45" />
-        <div className="absolute top-[15%] left-[15%] w-1 h-1 bg-white rounded-full opacity-55" />
-        <div className="absolute top-[18%] left-[78%] w-1 h-1 bg-white rounded-full opacity-65" />
-        <div className="absolute top-[2%] left-[60%] w-1 h-1 bg-white rounded-full opacity-50" />
-        <div className="absolute top-[7%] left-[3%] w-1.5 h-1.5 bg-white rounded-full opacity-45" />
-        <div className="absolute top-[14%] left-[48%] w-1 h-1 bg-white rounded-full opacity-60" />
-        <div className="absolute top-[4%] left-[95%] w-1 h-1 bg-white rounded-full opacity-55" />
-
-        {/* Middle area stars */}
-        <div className="absolute top-[30%] left-[5%] w-1.5 h-1.5 bg-white rounded-full opacity-35" />
-        <div className="absolute top-[35%] left-[92%] w-1 h-1 bg-white rounded-full opacity-50" />
-        <div className="absolute top-[45%] left-[8%] w-1 h-1 bg-white rounded-full opacity-60" />
-        <div className="absolute top-[50%] left-[88%] w-2 h-2 bg-white rounded-full opacity-25" />
-        <div className="absolute top-[40%] left-[95%] w-1 h-1 bg-white rounded-full opacity-55" />
-        <div className="absolute top-[25%] left-[18%] w-1 h-1 bg-white rounded-full opacity-50" />
-        <div className="absolute top-[32%] left-[75%] w-1.5 h-1.5 bg-white rounded-full opacity-40" />
-        <div className="absolute top-[48%] left-[22%] w-1 h-1 bg-white rounded-full opacity-55" />
-        <div className="absolute top-[38%] left-[58%] w-1 h-1 bg-white rounded-full opacity-45" />
-        <div className="absolute top-[55%] left-[3%] w-1 h-1 bg-white rounded-full opacity-60" />
-        <div className="absolute top-[42%] left-[35%] w-1.5 h-1.5 bg-white rounded-full opacity-35" />
-        <div className="absolute top-[28%] left-[88%] w-1 h-1 bg-white rounded-full opacity-50" />
-
-        {/* Bottom area stars */}
-        <div className="absolute top-[70%] left-[12%] w-1 h-1 bg-white rounded-full opacity-45" />
-        <div className="absolute top-[75%] left-[30%] w-1.5 h-1.5 bg-white rounded-full opacity-40" />
-        <div className="absolute top-[80%] left-[50%] w-1 h-1 bg-white rounded-full opacity-60" />
-        <div className="absolute top-[85%] left-[65%] w-2 h-2 bg-white rounded-full opacity-30" />
-        <div className="absolute top-[78%] left-[82%] w-1 h-1 bg-white rounded-full opacity-50" />
-        <div className="absolute top-[90%] left-[20%] w-1 h-1 bg-white rounded-full opacity-55" />
-        <div className="absolute top-[88%] left-[90%] w-1.5 h-1.5 bg-white rounded-full opacity-35" />
-        <div className="absolute top-[65%] left-[6%] w-1 h-1 bg-white rounded-full opacity-50" />
-        <div className="absolute top-[72%] left-[45%] w-1 h-1 bg-white rounded-full opacity-55" />
-        <div className="absolute top-[82%] left-[8%] w-1.5 h-1.5 bg-white rounded-full opacity-40" />
-        <div className="absolute top-[92%] left-[55%] w-1 h-1 bg-white rounded-full opacity-60" />
-        <div className="absolute top-[68%] left-[92%] w-1 h-1 bg-white rounded-full opacity-45" />
-        <div className="absolute top-[95%] left-[75%] w-1 h-1 bg-white rounded-full opacity-50" />
-        <div className="absolute top-[86%] left-[38%] w-1 h-1 bg-white rounded-full opacity-55" />
+    <footer className="relative overflow-hidden bg-[#141A4F] text-white lg:z-[45] lg:h-[calc(140*var(--u))] lg:overflow-visible lg:bg-transparent">
+      <div
+        className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-[calc(160*var(--u))] [mask-size:100%_100%] [-webkit-mask-size:100%_100%] lg:block"
+        style={{ maskImage: RISE, WebkitMaskImage: RISE }}
+        data-footer-painting
+        data-wave={wavePath('bottom', 'crest', RISE_BOX)}
+      >
+        <Image src="/art/mock/footer.webp" alt="" fill sizes="(min-width: 1024px) 100vw, 1px" className="object-fill" />
+        <SceneLife
+          band={{ w: 1122, h: 160 }}
+          unit="--u"
+          items={[
+            { kind: 'glow', x: 130, y: 120, size: 34, tone: 'window' },
+            { kind: 'twinkle', x: 359.5, y: 65.5, size: 8 },
+            { kind: 'twinkle', x: 836.5, y: 68, size: 8 },
+            { kind: 'twinkle', x: 278, y: 72, size: 9 },
+            { kind: 'twinkle', x: 915.5, y: 73.5, size: 9 },
+            { kind: 'twinkle', x: 1003, y: 41, size: 5, tone: 'white' },
+            { kind: 'firefly', x: 182, y: 138, dx: 14, dy: -16 },
+            { kind: 'firefly', x: 205, y: 128, dx: -10, dy: -18 },
+            { kind: 'firefly', x: 962, y: 136, dx: 12, dy: -14 },
+            { kind: 'firefly', x: 1002, y: 126, dx: -14, dy: -12 },
+            { kind: 'firefly', x: 1080, y: 120, dx: 8, dy: -18 },
+          ]}
+        />
       </div>
-
-      {/* Moon image - centered at top of footer */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-[15%] w-32 h-32 sm:w-40 sm:h-40 lg:w-48 lg:h-48 pointer-events-none opacity-50">
-        <img
-          src="/moon-top.webp"
+      <Wave edge="top" shape="roll" className="text-poster-cream lg:hidden" />
+      <div
+        className="absolute inset-x-0 top-[72px] z-[4] px-6 text-center sm:top-[112px] lg:top-[calc(34*var(--u))] lg:px-0"
+        data-goodnight
+      >
+        <p className="font-rounded text-2xl font-semibold text-white drop-shadow-[0_2px_10px_rgba(10,16,56,0.55)] lg:text-[length:calc(17*var(--u))] lg:font-bold lg:leading-none">
+          {t.footer.goodnight}
+        </p>
+        <Link
+          href="/#hero"
+          onClick={toTop}
+          className="mt-4 inline-grid place-items-center rounded-full bg-[#FFD878] px-7 py-3 font-rounded font-semibold text-poster-navy shadow-soft hover:-translate-y-0.5 hover:bg-[#FFE39A] active:scale-95 lg:mt-[calc(9*var(--u))] lg:h-[calc(23*var(--u))] lg:px-[calc(20*var(--u))] lg:py-0 lg:text-[length:calc(9.6*var(--u))]"
+        >
+          {t.header.getTheApp}
+        </Link>
+      </div>
+      <div className="bg-gradient-to-b from-[#1F2D7C] to-[#27327F] pt-48 sm:pt-64 lg:hidden">
+        <Image
+          src="/art/mock/footer-phone.webp"
           alt=""
-          className="w-full h-full object-contain"
+          width={1260}
+          height={372}
+          sizes="100vw"
+          className="block h-auto w-full [mask-image:linear-gradient(to_bottom,transparent,black_30%)]"
         />
       </div>
 
-      {/* Bear image - centered at bottom of footer */}
-      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-[10%] w-32 h-32 sm:w-40 sm:h-40 lg:w-48 lg:h-48 pointer-events-none opacity-60">
-        <img
-          src="/bear-bottom.webp"
-          alt=""
-          className="w-full h-full object-contain"
-        />
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          {/* Brand */}
-          <div className="col-span-1 md:col-span-2">
-            <Link href="/" className="flex items-center gap-2 mb-4">
-              <img
-                src="/logo.png"
-                alt="Early Roots"
-                className="w-10 h-10 rounded-xl"
-              />
-              <span className="font-rounded font-semibold text-xl">Early Roots</span>
-            </Link>
-            <p className="text-white/70 max-w-sm">
-              {t.footer.tagline}
-            </p>
-          </div>
-
-          {/* Links */}
-          <div>
-            <h3 className="font-rounded font-semibold mb-4">{t.footer.product}</h3>
-            <ul className="space-y-2">
-              <li>
-                <Link href="/#features" className="text-white/70 hover:text-white transition">
-                  {t.footer.features}
+      <div className="relative z-[4] -mt-10 flex flex-col items-center justify-between gap-4 bg-gradient-to-t from-[#141A4F] via-[#141A4F] to-transparent px-6 pb-7 pt-14 text-sm lg:absolute lg:inset-x-0 lg:bottom-0 lg:mt-0 lg:flex-row lg:items-center lg:gap-0 lg:from-[#0C1038]/90 lg:via-[#0C1038]/55 lg:px-[calc(110*var(--u))] lg:pb-[calc(8*var(--u))] lg:pt-[calc(30*var(--u))] lg:text-[length:calc(8.2*var(--u))] lg:leading-none">
+        <Link href="/" className="flex items-center gap-2 lg:gap-[calc(5*var(--u))]">
+          <Image
+            src="/art/logo-mark.webp"
+            alt=""
+            width={32}
+            height={32}
+            className="h-8 w-8 lg:h-[calc(14*var(--u))] lg:w-[calc(14*var(--u))]"
+          />
+          <span className="font-rounded text-base font-semibold lg:text-[length:calc(9*var(--u))]">Early Roots</span>
+        </Link>
+        <nav aria-label={t.footer.legal}>
+          <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2 lg:gap-x-[calc(20*var(--u))]">
+            {links.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className={LINK}>
+                  {item.label}
                 </Link>
               </li>
-              <li>
-                <Link href="/#pricing" className="text-white/70 hover:text-white transition">
-                  {t.footer.pricing}
-                </Link>
-              </li>
-              <li>
-                <Link href="/#about" className="text-white/70 hover:text-white transition">
-                  {t.footer.howItWorks}
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Support */}
-          <div>
-            <h3 className="font-rounded font-semibold mb-4">{t.footer.legal}</h3>
-            <ul className="space-y-2">
-              <li>
-                <Link href="/contact" className="text-white/70 hover:text-white transition">
-                  {t.footer.contact}
-                </Link>
-              </li>
-              <li>
-                <Link href="/privacy" className="text-white/70 hover:text-white transition">
-                  {t.footer.privacyPolicy}
-                </Link>
-              </li>
-              <li>
-                <Link href="/terms" className="text-white/70 hover:text-white transition">
-                  {t.footer.terms}
-                </Link>
-              </li>
-              <li>
-                <Link href="/support/delete-account" className="text-white/70 hover:text-white transition">
-                  {t.footer.deleteAccount}
-                </Link>
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        {/* Bottom */}
-        <div className="mt-12 pt-8 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-white/50 text-sm">
-            © {new Date().getFullYear()} Early Roots. All rights reserved.
-          </p>
-          <div className="flex gap-4">
-            {/* Social Icons */}
-            <a href="#" className="text-white/50 hover:text-white transition" aria-label="Instagram">
-              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z" />
-              </svg>
-            </a>
-            <a href="#" className="text-white/50 hover:text-white transition" aria-label="Facebook">
-              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-              </svg>
-            </a>
-          </div>
-        </div>
+            ))}
+          </ul>
+        </nav>
+        <p className="text-white/60">
+          © {new Date().getFullYear()} Early Roots. {t.footer.rights}
+        </p>
       </div>
     </footer>
   );
 }
-

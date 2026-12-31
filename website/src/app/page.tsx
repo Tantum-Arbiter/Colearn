@@ -1,24 +1,27 @@
 import Hero from '@/components/Hero';
-import Features from '@/components/Features';
-import About from '@/components/ParentGuidance';
-import ResearchBacked from '@/components/ResearchBacked';
-import Pricing from '@/components/Pricing';
-import Testimonials from '@/components/Testimonials';
-import FAQ from '@/components/FAQ';
-import CTA from '@/components/CTA';
+import FeatureStrip from '@/components/FeatureStrip';
+import Stories from '@/components/Stories';
+import Learn from '@/components/Learn';
+import Music from '@/components/Music';
+import Island from '@/components/Island';
+import AppTour from '@/components/AppTour';
+import ScreenTime from '@/components/ScreenTime';
+import GrownUps from '@/components/GrownUps';
+import Questions from '@/components/Questions';
 
 export default function Home() {
   return (
     <>
       <Hero />
-      <Features />
-      <About />
-      <ResearchBacked />
-      <Pricing />
-      <Testimonials />
-      <FAQ />
-      <CTA />
+      <FeatureStrip />
+      <Stories />
+      <Learn />
+      <Music />
+      <Island />
+      <AppTour />
+      <ScreenTime />
+      <GrownUps />
+      <Questions />
     </>
   );
 }
-

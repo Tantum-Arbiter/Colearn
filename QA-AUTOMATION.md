@@ -106,6 +106,34 @@ npm run test:e2e:ui    # watch them run
 Playwright starts the dev server itself. Point it at a deployed environment instead with
 `PLAYWRIGHT_BASE_URL=https://earlyroots.co.uk npm run test:e2e`.
 
+With no Playwright browser downloaded, `PLAYWRIGHT_CHANNEL=chrome npm run test:e2e` drives the
+installed Chrome instead.
+
+Three files. `educators.spec.ts` holds the educators page to what the app can do today (no usage
+figures, named testimonials or school features that do not exist), checks its product cards step and
+show real screens, and that the school form only opens an email. Of the other two, `pages.spec.ts` covers every page (it answers, names itself, fits a phone, and the legal
+pages say what they must). `home.spec.ts` covers the home page's promises: every link leads
+somewhere, each store badge leads to its real listing or says the app is coming soon, nothing the page asks for is missing,
+there is no pricing band or Plans link, the trial is the five days the app gives, no retired claim has
+crept back, pictures are sized for their space, motion rests off screen and under Reduce Motion, a tap on the
+hero sky or on an instrument still makes a sound, the sound switch silences both, and on a wide
+screen the page keeps the design's proportions at any width. It also holds the hero's story to the
+app's own page turn (one painted surface with no holes, 32 strips, about 2.1 seconds, a cross-fade
+under Reduce Motion), the living hero (the lantern sways where it is painted, fireflies drift, the
+scene leans to the pointer, all still under Reduce Motion), the five lessons a story can teach, and
+the screen-time section: guidance by age (shared moments only for under-twos), the parent's view whose trend follows the 7, 14 and 30-day range, and the app's owl landing, speaking the app's own alert and ideas, and simply being there with Reduce Motion. A further check holds that every divider separates two different colours. The hero tablet is held to its showcase: Lantern Bridge page 9, the choice on page 10 and page 11 with no page number shown at rest or mid-turn, two seconds on each, a slide to the growing-together page whose words fit in every language, the first pages of Little Fox Meets a Friend, and back round, all cross-fading under Reduce Motion. The first screen is held to arriving in one go: while one picture is kept back nothing of the hero or the sections after it shows, a picture that never comes delays it by 2.5 seconds at most, it still shows without scripts, and it fades in as one unless Reduce Motion is on. Every join between two bands is held to one drawn wave, edge to edge and flush with its band, with no straight pieces; the night paintings are checked to have no transparent edge of their own; and the footer night is checked to rise in a wave in front of the fox's hill. `site.spec.ts` covers the whole site: the eight message files carry the same keys with no empty
+strings and the same placeholders; choosing each language changes the page, sets `<html lang>` and is
+remembered (also when restored from an earlier visit); the language picker announces its state; header
+links reach their sections (also from the educators page) and the phone menu closes behind you; the logo
+leads home; questions open and close by mouse and keyboard; store links open in a new tab with
+`noopener noreferrer`; the school form refuses to open an email without a name and a valid address;
+every page loads with no console errors or warnings, one main heading and no skipped heading levels,
+a name for every button, link and field, and nothing fetched from another site; the home and educators
+pages never scroll sideways at 320 to 1920 px; and `robots.txt`, the sitemap and the sharing tags are
+right. `units.spec.ts` checks the owl rig, page-turn and wave arithmetic directly (desktop project only): each wave shape stays in its box, really rises and falls, has no jumps, and draws the same line whichever side it fills. `pages.spec.ts` also checks that the footer is the painting
+with its links laid over it, that it says goodnight and its Get the app button carries the visitor back to the top of the home page (from any page), and that the goodnight line sits clear of the wave above and the links below. `home.spec.ts` further checks the six-stop app tour, whose sixth stop is a real screen-time recording under eight seconds long that plays only while it is the chosen stop; the story reader recording in Stories, shown uncropped with its menu opening; the line about more ways to encourage learning; and the three ages side by side. The sixth stop's recording is held to playing once, resting on its last frame without the tour moving on, and playing again only on return; the screen-time band to wearing the operator's night painting whole and unstretched with its painted cream wave trimmed off, a breathing moon, and star and firefly canvases that rest off screen and hold still under Reduce Motion, nothing laid over or blurring its moon, land or cloud, and no added clouds or mist; the owl's ledge to sitting flush with the phone's screen edge; and the Numbers lesson to its abacus icon. The screen-time band's phone scene is held to its order (calm menu bar, close-up, ring red, pull back, then the owl, whose ledge stays hidden until its cue), to replaying from the calm menu bar when the owl is sent away, to being one still under Reduce Motion, to keeping owl, bubble and menu bar inside the phone with the owl above the bar, and to standing beside the unchanged example week on wide screens. `site.spec.ts` checks that the navigation bar and footer wear the Early Roots mark rather than the old roundel, that the logo scrolls the home page smoothly back to its top, that the one switch between the app and educators marks where you are, glides its marker, goes to the top of its own view, marks neither side on other pages and heads the phone menu, and `educators.spec.ts` that the educators page is held until its pictures are ready and then arrives with its heading, words and buttons rising one after another (as the home page does), that a first crossing to the other view arrives the same way, that both simply appear under Reduce Motion, and that going to and from the educators page
+crosses over rather than cuts.
+
 ---
 
 ## Starting from a known state

@@ -108,3 +108,73 @@ test('every image is either described or marked as decoration', async ({ page })
 
   expect(undescribed).toEqual([]);
 });
+
+test('the footer is the closing painting: it says goodnight, offers the app, and lays its links over the night', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/');
+  const footer = page.locator('footer');
+  await footer.scrollIntoViewIfNeeded();
+
+  await expect(footer.locator('[data-goodnight] p')).toHaveText('Goodnight. See you tomorrow.');
+  await expect(footer.locator('[data-goodnight] a')).toHaveText('Get the app');
+  await expect(footer.locator('a[href*="apps.apple.com"], a[href*="play.google.com"]')).toHaveCount(0);
+
+  if (testInfo.project.name !== 'desktop') return;
+  const painting = await footer.locator('img[src*="mock%2Ffooter.webp"]').boundingBox();
+  const link = await footer.locator('a[href="/privacy"]').boundingBox();
+  const whole = await footer.boundingBox();
+
+  expect(link!.y).toBeGreaterThan(painting!.y);
+  expect(link!.y + link!.height).toBeLessThanOrEqual(painting!.y + painting!.height);
+  expect(Math.abs(whole!.y + whole!.height - (painting!.y + painting!.height))).toBeLessThanOrEqual(1);
+  expect(painting!.height).toBeGreaterThanOrEqual(whole!.height);
+});
+
+test('Get the app at the foot of the home page carries you back to the top, where the stores are', async ({ page }) => {
+  await page.goto('/');
+  const button = page.locator('footer [data-goodnight] a');
+  await button.scrollIntoViewIfNeeded();
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(500);
+
+  await button.click();
+
+  await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 5000 }).toBeLessThan(5);
+  await expect(page.locator('#hero').getByText('Google Play', { exact: true })).toBeInViewport();
+});
+
+test('Get the app at the foot of any other page leads to the top of the home page', async ({ page }) => {
+  await page.goto('/educators');
+  const button = page.locator('footer [data-goodnight] a');
+  await button.scrollIntoViewIfNeeded();
+  await button.click();
+
+  await expect(page).toHaveURL(/\/(#hero)?$/);
+  await expect(page.locator('#hero h1')).toBeInViewport();
+});
+
+test('goodnight sits in the night sky, clear of the wave above and the links below', async ({ page }) => {
+  await page.goto('/');
+  const footer = page.locator('footer');
+  await footer.scrollIntoViewIfNeeded();
+
+  const words = (await footer.locator('[data-goodnight] p').boundingBox())!;
+  const button = (await footer.locator('[data-goodnight] a').boundingBox())!;
+  const links = (await footer.locator('a[href="/privacy"]').boundingBox())!;
+  const whole = (await footer.boundingBox())!;
+
+  expect(words.y).toBeGreaterThan(whole.y + 20);
+  expect(button.y).toBeGreaterThanOrEqual(words.y + words.height);
+  expect(button.y + button.height).toBeLessThan(links.y);
+  expect(button.height).toBeGreaterThanOrEqual(24);
+});
+
+for (const path of ['/privacy', '/terms', '/contact', '/support/delete-account']) {
+  test(`${path} is marked as English, whatever language the visitor chose`, async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('locale', 'fr'));
+    await page.goto(path);
+
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+    await expect(page.locator('main[lang="en"] h1')).toBeVisible();
+  });
+}

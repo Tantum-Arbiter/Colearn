@@ -11,18 +11,9 @@ export const smoothScrollTo = (sectionId: string, offset: number = 80) => {
 
     window.scrollTo({
       top: offsetPosition,
-      behavior: 'smooth',
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
     });
   }
-};
-
-export const handleSmoothScroll = (
-  e: React.MouseEvent<HTMLAnchorElement>,
-  sectionId: string,
-  offset: number = 80
-) => {
-  e.preventDefault();
-  smoothScrollTo(sectionId, offset);
 };
 
 /**
@@ -33,15 +24,3 @@ export interface NavItem {
   href: string;
   sectionId: string | null;
 }
-
-/**
- * Default navigation items
- */
-export const defaultNavItems: NavItem[] = [
-  { label: 'Home', href: '/', sectionId: 'hero' },
-  { label: 'Features', href: '/#features', sectionId: 'features' },
-  { label: 'About', href: '/#about', sectionId: 'about' },
-  { label: 'Research', href: '/#research', sectionId: 'research' },
-  { label: 'Pricing', href: '/#pricing', sectionId: 'pricing' },
-];
-

@@ -76,6 +76,8 @@ esm/
 *.avi
 *.mov
 *.webm
+!website/public/screens/*.mp4
+!website/public/screens/*.webm
 
 # Allow audio assets to be tracked
 !**/assets/**/*.wav

@@ -3,7 +3,7 @@ title: "Asset and licence register — Early Roots app"
 type: register
 status: started — the two island pictures (§5 tablets, §5a phones) are the only rows for something in the build; the plan's lock art (§6) is no longer drawn; the Otter Raft rows are for a game undone 2026-09-30
 covers: PHASE-4-PROD-READINESS.md §9.9 B (asset and licence register; generated art has a licence trail)
-updated: 2026-11-12
+updated: 2026-12-31
 ---
 
 # Asset and licence register
@@ -36,6 +36,7 @@ marked **⚠️ UNVERIFIED**.
 | The Lantern Bridge's pages 6 to 11, drawn again on 2026-11-12 so that only page 5 happens on the bridge, and page 11 to fix Toby's paws | Registered below, §5n — rendered by the operator's ai-tools story factory through ChatGPT; terms ⚠️ UNVERIFIED. The book's other pages and covers are not yet registered |
 | The Lantern Bridge without its old tin page, and pages 3, 4 and 6 to 9 drawn again (2026-11-14) | Registered below, §5o — rendered by the operator's ai-tools story factory through ChatGPT; terms ⚠️ UNVERIFIED |
 | The Lantern Bridge told again from page 6: a bag of lanterns on the last post, pages 7 to 14 and page 10's choice pages drawn (2026-11-16) | Registered below, §5p — rendered by the operator's ai-tools story factory through ChatGPT; terms ⚠️ UNVERIFIED |
+| The website's home and educators pages: paintings cut from the operator's mocks, a night painting, copies of app art and captured app screens (2026-11-27) | Registered below, §8 — origin and licence of the mocks and the painting ⚠️ UNVERIFIED |
 | The lock on the island's learning-plan checkpoints | Registered below, §6 — the supplied picture is not drawn since 2026-10-03 (a padlock drawn in code replaced it); the file remains, origin ⚠️ UNVERIFIED |
 | Everything else — avatars, story illustrations, instrument art, music, fonts, voices (the feelings game's art and the spelling game's art left with those games on 2026-10-16; the nine bear and animal faces the badges draw stay in `assets/images/emotions/`) | **Not registered.** Origin is not recorded anywhere in the repository — ⚠️ UNVERIFIED |
 
@@ -506,3 +507,20 @@ in this feature.
 |---|---|
 | The dotted trail and the checkpoint discs | Drawn in code (`components/island/plan-trail.tsx`, `plan-checkpoint.tsx`) from the operator's style guide (a picture of a white dotted path over the island, not shipped). Made for the app |
 
+## 8. The website (home and educators pages, 2026-11-26 to 27)
+
+| Files (under `website/`) | Where from | What was changed |
+|---|---|---|
+| `public/art/mock/`, except `moonlit.webp` | Cut from the operator's full-page mock of the home page (1122×1402, 2026-11-26) | Words and cards painted out, skies redrawn from a fitted gradient, enlarged to 3840 wide |
+| `public/art/educators/` | Cut from the operator's two mocks of the educators page (2026-11-26) | As above |
+| `public/art/mock/moonlit.webp` | The operator's own night painting (2172×724, 2026-11-27) | Trimmed and its top edge faded by `tools/fit_night_painting.py` |
+| `public/art/medallions/`, `public/art/owl/` and the other pictures in `public/art/` | Web-sized copies of the app's art in `grow-with-freya/assets/` | Resized or cropped |
+| `public/art/logo-mark.webp`, `src/app/icon.png`, `src/app/apple-icon.png`, `src/app/opengraph-image.png` | Built from the app's logo layers (`grow-with-freya/assets/images/splash-logo/`) | Layers combined |
+| `public/screens/` | Captured from the app in the simulator, with example data and no real child | Cropped; page numbers and, on some copies, the reader's buttons painted out |
+
+| Question | Answer |
+|---|---|
+| Who made the three mocks and the night painting, and with what | ⚠️ UNVERIFIED — they arrived with no record of their origin; the operator to say which service and account, or which artist |
+| Terms for commercial use, and who owns them | ⚠️ UNVERIFIED — depends on the answer above |
+| The app's own art, used here for marketing | ⚠️ UNVERIFIED — as its rows above; permission to use it in the app may not cover advertising |
+| Quality | The mock paintings are enlarged from small mocks, so they are soft up close |

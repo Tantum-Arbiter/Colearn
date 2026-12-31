@@ -1,6 +1,6 @@
 export default function PrivacyPage() {
   return (
-    <main className="pt-24 pb-16">
+    <main lang="en" className="pt-24 pb-16">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <h1 className="font-rounded text-4xl font-bold text-brand-text mb-4">Privacy Policy</h1>
         <p className="text-gray-500 mb-8">
