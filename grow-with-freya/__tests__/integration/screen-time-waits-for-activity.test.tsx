@@ -1,11 +1,13 @@
 import React from 'react';
 import { act, render, type RenderAPI } from '@testing-library/react-native';
 import { Dimensions } from 'react-native';
+import * as StoreReview from 'expo-store-review';
 import { ALL_STORIES } from '@/data/stories';
 import ScreenTimeService, { type ScreenTimeWarning } from '@/services/screen-time-service';
 import { useAppStore } from '@/store/app-store';
 
 const mockBook = { id: '' };
+const mockPagesHidden: boolean[] = [];
 
 jest.unmock('@/contexts/story-transition-context');
 jest.unmock('@/store/app-store');
@@ -54,7 +56,10 @@ jest.mock('@/contexts/island-voyage-context', () => ({
   useIslandVoyageController: () => ({ phase: 'home', settleHome: () => undefined, comeBack: () => undefined, depart: () => undefined }),
 }));
 jest.mock('@/contexts/page-window-context', () => ({
-  PageWindowProvider: ({ children }: { children: React.ReactNode }) => children,
+  PageWindowProvider: ({ covered, children }: { covered: boolean; children: React.ReactNode }) => {
+    mockPagesHidden.push(covered);
+    return children;
+  },
 }));
 jest.mock('@/components/ui/document-title', () => ({ DocumentTitle: () => null }));
 jest.mock('@/components/ui/enhanced-page-transition', () => {
@@ -120,7 +125,7 @@ jest.mock('@/components/stories/story-book-reader', () => {
       const { startExitAnimation, returnToModeSelection } = useStoryTransition();
       return (
         <>
-          <Pressable testID="reader-exit" onPress={() => { startExitAnimation(() => setTimeout(onExit, 50), 1); }} />
+          <Pressable testID="reader-exit" onPress={() => { startExitAnimation(onExit, 1); }} />
           <Pressable testID="reader-back-to-card" onPress={() => returnToModeSelection(() => undefined, 1)} />
         </>
       );
@@ -165,6 +170,7 @@ const APPROACHING: ScreenTimeWarning = { type: 'approaching_limit', remainingTim
 const REACHED: ScreenTimeWarning = { type: 'limit_reached', remainingTime: 0, message: 'Time is up' };
 const NEXT_CHECK_MS = 30_000;
 const OWL = 'screen-time-owl-alert';
+const RATING_DELAY_MS = 1_500;
 
 describe('the screen-time owl waits for the family to finish', () => {
   let checkForWarnings: jest.SpyInstance;
@@ -172,6 +178,9 @@ describe('the screen-time owl waits for the family to finish', () => {
   beforeEach(() => {
     jest.useFakeTimers({ now: new Date(2026, 7, 13, 10, 0, 0) });
     mockBook.id = ALL_STORIES[0].id;
+    mockPagesHidden.length = 0;
+    jest.mocked(StoreReview.requestReview).mockClear();
+    jest.mocked(StoreReview.isAvailableAsync).mockResolvedValue(true);
     jest.spyOn(Dimensions, 'get').mockReturnValue({ width: 1180, height: 820, scale: 2, fontScale: 1 });
     checkForWarnings = jest.spyOn(ScreenTimeService.getInstance(), 'checkForWarnings').mockResolvedValue(null);
     useAppStore.setState({
@@ -328,5 +337,85 @@ describe('the screen-time owl waits for the family to finish', () => {
 
     expect(says(app, REACHED.message)).toBe(true);
     expect(says(app, APPROACHING.message)).toBe(false);
+  });
+
+  it('keeps the pages in view from the moment a book starts to close', async () => {
+    const app = await openApp();
+    await press(app, 'menu-continue-book');
+    await pass(10_000);
+    const whileReading = mockPagesHidden.at(-1);
+    await press(app, 'reader-exit');
+    mockPagesHidden.length = 0;
+
+    await pass(10_000);
+
+    expect(whileReading).toBe(true);
+    expect(shows(app, 'reader-exit')).toBe(false);
+    expect(mockPagesHidden.length).toBeGreaterThan(0);
+    expect(mockPagesHidden).not.toContain(true);
+  });
+
+  describe('asking for a rating after a book', () => {
+    const readBefore = (totalStoriesRead: number, lastRatingPromptBookCount = 0) =>
+      act(() => useAppStore.setState({ totalStoriesRead, lastRatingPromptBookCount }));
+
+    it.each([
+      ['two books for the first time', 2, 0, 1],
+      ['one book', 1, 0, 0],
+      ['three more since it last asked', 5, 2, 1],
+      ['two more since it last asked', 4, 2, 0],
+    ])('after %s', async (_history, total, last, asked) => {
+      const app = await openApp();
+      await press(app, 'island-story');
+      readBefore(total, last);
+
+      await press(app, 'reader-exit');
+      await pass(RATING_DELAY_MS);
+
+      expect(StoreReview.requestReview).toHaveBeenCalledTimes(asked);
+      expect(useAppStore.getState().lastRatingPromptBookCount).toBe(asked ? total : last);
+    });
+
+    it.each([
+      ['held back until the book closed', async (app: RenderAPI) => {
+        await comesDue(REACHED);
+        await press(app, 'reader-exit');
+      }],
+      ['due just after the book closed', async (app: RenderAPI) => {
+        await pass(NEXT_CHECK_MS - 1_000);
+        checkForWarnings.mockResolvedValueOnce(REACHED);
+        await press(app, 'reader-exit');
+        expect(shows(app, OWL)).toBe(false);
+        await pass(1_000);
+      }],
+    ])('leaves it for another book when the owl has news %s', async (_when, close) => {
+      const app = await openApp();
+      await press(app, 'island-story');
+      readBefore(2);
+
+      await close(app);
+      await pass(RATING_DELAY_MS);
+
+      expect(shows(app, OWL)).toBe(true);
+      expect(StoreReview.requestReview).not.toHaveBeenCalled();
+      expect(useAppStore.getState().lastRatingPromptBookCount).toBe(0);
+    });
+
+    it('asks after the next book once the owl has been sent away', async () => {
+      const app = await openApp();
+      await press(app, 'island-story');
+      readBefore(2);
+      await comesDue(REACHED);
+      await press(app, 'reader-exit');
+      await pass(RATING_DELAY_MS);
+      const [owl] = app.UNSAFE_root.findAll((node) => typeof node.props.onDismiss === 'function' && node.props.visible === true);
+      act(() => owl.props.onDismiss());
+
+      await press(app, 'island-story');
+      await press(app, 'reader-exit');
+      await pass(RATING_DELAY_MS);
+
+      expect(StoreReview.requestReview).toHaveBeenCalledTimes(1);
+    });
   });
 });

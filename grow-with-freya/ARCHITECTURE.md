@@ -2005,7 +2005,7 @@ counts, earned badges.
 The store is persisted at `version: 1`. `migrateAppState` moves a version-0 store forward by
 counting as finished every book with `completedCount > 0`.
 
-**Not persisted**: `isAppReady`, `hasHydrated`, `activityInProgress`, loading states, navigation state.
+**Not persisted**: `isAppReady`, `hasHydrated`, `activityInProgress`, `screenTimeWarningUp`, loading states, navigation state.
 
 The store hydrates on app launch. `hasHydrated` gates the UI to prevent rendering before
 persisted state is loaded.
@@ -2128,6 +2128,9 @@ hold it. The provider used to go by
 `currentScreen`, which the reader and the island's music never set and leaving a song never cleared,
 so an alert could land on a story or never come at all. The notification, where a family has turned
 them on, still goes out at once.
+
+The provider keeps the store's `screenTimeWarningUp` true while a warning is held or showing. The
+app store's rating request, 1.5 seconds after a book closes, is left for another book while it is.
 
 In the parents' dashboard, the trend chart colours each day against that limit
 (`constants/usage-trend-bars.ts`): a day that went past it is amber -- the same `#F59E0B` the rest

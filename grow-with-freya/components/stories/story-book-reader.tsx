@@ -1085,12 +1085,7 @@ export function StoryBookReader({
       // The shrink animation will happen, then we rotate, then cover closes and returns to tile
       // This prevents the weird visual effect of rotating before shrinking
       // Note: Don't await here - we want to fade out the reader while animation starts
-      const exitPromise = startExitAnimation(() => {
-        // After the animation completes, call onExit
-        setTimeout(() => {
-          onExit();
-        }, 50);
-      }, currentPageIndex);
+      const exitPromise = startExitAnimation(onExit, currentPageIndex);
 
       // Wait for the overlay to fully render and initialize (the book at full screen)
       // The story reader stays on top during this time, hiding any initialization

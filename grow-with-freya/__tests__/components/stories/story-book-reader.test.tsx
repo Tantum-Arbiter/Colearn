@@ -527,6 +527,30 @@ describe('StoryBookReader: two lines at a time', () => {
     }
   });
 
+  it('leaves in the same moment the book has finished closing', async () => {
+    const { CHROME_EXIT_MS } = require('@/components/stories/story-book-reader');
+    const transition = jest.requireMock('@/contexts/story-transition-context');
+    const startExitAnimation = jest.fn((_onComplete: () => void) => new Promise(() => {}));
+    transition.useStoryTransition.mockReturnValue({ isTransitioning: false, transitionStory: null, transitionLayout: null, completeTransition: jest.fn(), startExitAnimation });
+    const onExit = jest.fn();
+    const view = render(<StoryBookReader story={stones} onExit={onExit} skipCoverPage skipInitialFadeIn />);
+    try {
+      await act(async () => {
+        press(view, 'story-exit-button');
+      });
+      await act(async () => { jest.advanceTimersByTime(CHROME_EXIT_MS); });
+      const beforeItClosed = onExit.mock.calls.length;
+
+      act(() => startExitAnimation.mock.calls[0][0]());
+
+      expect(beforeItClosed).toBe(0);
+      expect(onExit).toHaveBeenCalledTimes(1);
+    } finally {
+      transition.useStoryTransition.mockReturnValue({ isTransitioning: false, transitionStory: null, transitionLayout: null, completeTransition: jest.fn() });
+      view.unmount();
+    }
+  });
+
   it('record mode keeps the whole page text, scrollable, with no ring', () => {
     const view = render(<StoryBookReader story={stones} initialMode="record" onExit={jest.fn()} skipCoverPage skipInitialFadeIn />);
 

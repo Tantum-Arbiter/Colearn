@@ -61,6 +61,7 @@ export function ScreenTimeProvider({ children }: ScreenTimeProviderProps) {
     notificationsEnabled,
     currentScreen,
     activityInProgress,
+    setScreenTimeWarningUp,
   } = useAppStore();
 
   const [isTracking, setIsTracking] = useState(false);
@@ -300,6 +301,10 @@ export function ScreenTimeProvider({ children }: ScreenTimeProviderProps) {
   };
 
   const warningStillHolds = showWarningModal && warningDay === localDateKey();
+
+  useEffect(() => {
+    setScreenTimeWarningUp(warningStillHolds);
+  }, [warningStillHolds, setScreenTimeWarningUp]);
 
   return (
     <ScreenTimeContext.Provider value={contextValue}>

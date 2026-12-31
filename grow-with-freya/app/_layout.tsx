@@ -804,6 +804,7 @@ function AppContent() {
     if (shouldPrompt) {
       // Small delay so the transition back to stories is settled before the OS prompt appears
       setTimeout(async () => {
+        if (useAppStore.getState().screenTimeWarningUp) return;
         try {
           const isAvailable = await StoreReview.isAvailableAsync();
           if (isAvailable) {

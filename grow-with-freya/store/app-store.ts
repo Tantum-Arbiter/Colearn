@@ -106,6 +106,7 @@ export interface AppState {
   // UI state
   currentScreen: string;
   activityInProgress: boolean;
+  screenTimeWarningUp: boolean;
   isLoading: boolean;
   /** The dev-only game sandbox: a laptop server whose concept the reader plays. Never persisted. */
   sandboxRequest: SandboxRequest | null;
@@ -195,6 +196,7 @@ export interface AppState {
   setChildAge: (ageInMonths: number) => void;
   setCurrentScreen: (screen: string) => void;
   setActivityInProgress: (inProgress: boolean) => void;
+  setScreenTimeWarningUp: (up: boolean) => void;
   setLoading: (loading: boolean) => void;
   setSandboxRequest: (request: SandboxRequest | null) => void;
   requestReturnToMainMenu: () => void;
@@ -274,6 +276,7 @@ export const useAppStore = create<AppState>()(
       childAgeInMonths: 24, // Default to 24 months (2 years)
       currentScreen: 'splash',
       activityInProgress: false,
+      screenTimeWarningUp: false,
       isLoading: false,
       sandboxRequest: null,
       shouldReturnToMainMenu: false,
@@ -351,6 +354,7 @@ export const useAppStore = create<AppState>()(
       setChildAge: (ageInMonths) => set({ childAgeInMonths: ageInMonths }),
       setCurrentScreen: (screen) => set({ currentScreen: screen }),
       setActivityInProgress: (inProgress) => set({ activityInProgress: inProgress }),
+      setScreenTimeWarningUp: (up) => set({ screenTimeWarningUp: up }),
       setLoading: (loading) => set({ isLoading: loading }),
       setSandboxRequest: (request) => set({ sandboxRequest: request }),
       setScreenTimeEnabled: (enabled) => set({ screenTimeEnabled: enabled }),
