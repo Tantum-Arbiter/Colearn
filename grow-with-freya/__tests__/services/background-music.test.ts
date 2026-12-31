@@ -55,7 +55,7 @@ describe('BackgroundMusicService', () => {
       await backgroundMusic.initialize();
 
       expect(setAudioModeAsync).toHaveBeenCalledWith(
-        expect.objectContaining({ interruptionMode: 'doNotMix', playsInSilentMode: true })
+        expect.objectContaining({ interruptionMode: 'doNotMix', playsInSilentMode: true, shouldPlayInBackground: false })
       );
       expect(createAudioPlayer).toHaveBeenCalled();
       expect(player.loop).toBe(true);
@@ -327,6 +327,147 @@ describe('BackgroundMusicService', () => {
       await backgroundMusic.fadeOut(100);
 
       expect(player.pause).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('when the app leaves the screen', () => {
+    const plays = () => player.play.mock.calls.length;
+
+    beforeEach(async () => {
+      await backgroundMusic.appReturned();
+      await backgroundMusic.stop();
+      player.play.mockClear();
+    });
+
+    it('falls silent, and carries on when the family comes back', async () => {
+      await backgroundMusic.play();
+      player.play.mockClear();
+
+      await backgroundMusic.appLeft();
+      const whileAway = { paused: player.pause.mock.calls.length > 0, playing: backgroundMusic.getIsPlaying(), plays: plays() };
+      await backgroundMusic.appReturned();
+
+      expect(whileAway).toEqual({ paused: true, playing: false, plays: 0 });
+      expect(plays()).toBe(1);
+      expect(backgroundMusic.getIsPlaying()).toBe(true);
+    });
+
+    it('stays silent on return when nothing was playing', async () => {
+      await backgroundMusic.initialize();
+
+      await backgroundMusic.appLeft();
+      await backgroundMusic.appReturned();
+
+      expect(plays()).toBe(0);
+    });
+
+    it('waits for the family to come back when it is asked to start while they are away', async () => {
+      await backgroundMusic.appLeft();
+
+      await backgroundMusic.play();
+      const whileAway = plays();
+      await backgroundMusic.appReturned();
+
+      expect(whileAway).toBe(0);
+      expect(plays()).toBe(1);
+    });
+
+    it.each<[string, () => Promise<void>]>([
+      ['muted', () => backgroundMusic.mute()],
+      ['paused', () => backgroundMusic.pause()],
+      ['stopped', () => backgroundMusic.stop()],
+    ])('does not come back when it was %s while they were away', async (_how, silence) => {
+      await backgroundMusic.play();
+      player.play.mockClear();
+      await backgroundMusic.appLeft();
+
+      await silence();
+      await backgroundMusic.appReturned();
+
+      expect(plays()).toBe(0);
+    });
+
+    it('is not started again by a second return', async () => {
+      await backgroundMusic.play();
+      await backgroundMusic.appLeft();
+      await backgroundMusic.appReturned();
+      await backgroundMusic.stop();
+      player.play.mockClear();
+
+      await backgroundMusic.appReturned();
+
+      expect(plays()).toBe(0);
+    });
+
+    it('is not started again after the phone itself silenced it, for a call say', async () => {
+      await backgroundMusic.cleanup();
+      await backgroundMusic.play();
+      await backgroundMusic.appLeft();
+      await backgroundMusic.appReturned();
+      const reportStatus = player.addListener.mock.calls[0][1] as (status: { playing: boolean }) => void;
+      reportStatus({ playing: false });
+      player.play.mockClear();
+
+      await backgroundMusic.appLeft();
+      await backgroundMusic.appReturned();
+
+      expect(plays()).toBe(0);
+    });
+
+    describe('and the phone restarts the player by itself on return', () => {
+      const phoneStartsIt = () => {
+        const reportStatus = player.addListener.mock.calls[0][1] as (status: { playing: boolean }) => void;
+        player.pause.mockClear();
+        reportStatus({ playing: true });
+      };
+
+      beforeEach(async () => {
+        await backgroundMusic.cleanup();
+        await backgroundMusic.play();
+      });
+
+      it.each<[string, () => Promise<void>]>([
+        ['muted', () => backgroundMusic.mute()],
+        ['paused', () => backgroundMusic.pause()],
+        ['stopped', () => backgroundMusic.stop()],
+      ])('silences it again when the family had %s it', async (_how, silence) => {
+        await silence();
+        await backgroundMusic.appLeft();
+
+        phoneStartsIt();
+        const straightAway = player.pause.mock.calls.length;
+        await backgroundMusic.appReturned();
+
+        expect(straightAway).toBe(1);
+        expect(backgroundMusic.getIsPlaying()).toBe(false);
+      });
+
+      it('leaves it be when it was playing as they left', async () => {
+        await backgroundMusic.appLeft();
+
+        phoneStartsIt();
+        await backgroundMusic.appReturned();
+
+        expect(player.pause).not.toHaveBeenCalled();
+        expect(backgroundMusic.getIsPlaying()).toBe(true);
+      });
+
+      it('leaves it be after a call has ended, which the family did not ask to silence', async () => {
+        phoneStartsIt();
+
+        expect(player.pause).not.toHaveBeenCalled();
+      });
+    });
+
+    it('still comes back when leaving is reported twice', async () => {
+      await backgroundMusic.play();
+      player.play.mockClear();
+
+      await backgroundMusic.appLeft();
+      await backgroundMusic.appLeft();
+      await backgroundMusic.appReturned();
+
+      expect(plays()).toBe(1);
     });
   });
 });

@@ -67,7 +67,7 @@ describe('useBreathDetector audio mode', () => {
 
     expect(mockSetAudioModeAsync).toHaveBeenCalledWith(expect.objectContaining({
       allowsRecording: false,
-      shouldPlayInBackground: true,
+      shouldPlayInBackground: false,
       shouldRouteThroughEarpiece: false,
     }));
     expect(mockRecorder.stop).toHaveBeenCalledTimes(1);

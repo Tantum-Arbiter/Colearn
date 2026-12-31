@@ -29,6 +29,9 @@ class BackgroundMusicService {
   private volumeChangeCallbacks: ((volume: number) => void)[] = []; // Callbacks for volume changes
   private isMuted: boolean = false; // Track if user has muted the music
   private statusListener: { remove: () => void } | null = null;
+  private isAway: boolean = false;
+  private playOnReturn: boolean = false;
+  private isWanted: boolean = false;
 
   async initialize(): Promise<void> {
     // Prevent multiple initializations
@@ -61,7 +64,7 @@ class BackgroundMusicService {
       await setAudioModeAsync({
         allowsRecording: false,
         playsInSilentMode: true,
-        shouldPlayInBackground: true,
+        shouldPlayInBackground: false,
         interruptionMode: 'doNotMix', // Exclusive audio - prevents multiple audio sources
         shouldRouteThroughEarpiece: false,
       });
@@ -100,6 +103,12 @@ class BackgroundMusicService {
     // Clear muted flag when explicitly playing
     this.isMuted = false;
 
+    if (this.isAway) {
+      this.playOnReturn = true;
+      return;
+    }
+    this.isWanted = true;
+
     // Auto-reinitialize if the music was cleaned up
     if (!this.isLoaded || !this.player) {
       DEBUG_LOGS && console.log('Background music not loaded - reinitializing...');
@@ -137,7 +146,27 @@ class BackgroundMusicService {
     }
   }
 
+  async appLeft(): Promise<void> {
+    const playOnReturn = this.playOnReturn || this.isPlaying;
+    this.isAway = true;
+    if (this.isPlaying) {
+      await this.pause();
+    }
+    this.playOnReturn = playOnReturn;
+  }
+
+  async appReturned(): Promise<void> {
+    const playOnReturn = this.playOnReturn;
+    this.isAway = false;
+    this.playOnReturn = false;
+    if (playOnReturn) {
+      await this.play();
+    }
+  }
+
   async pause(): Promise<void> {
+    this.playOnReturn = false;
+    this.isWanted = false;
     if (!this.isLoaded || !this.player) {
       DEBUG_LOGS && console.log('Background music not loaded, cannot pause');
       return;
@@ -169,6 +198,8 @@ class BackgroundMusicService {
   }
 
   async stop(): Promise<void> {
+    this.playOnReturn = false;
+    this.isWanted = false;
     if (!this.isLoaded || !this.player) {
       return;
     }
@@ -430,6 +461,11 @@ class BackgroundMusicService {
 
   private onPlaybackStatusUpdate = (status: AudioStatus) => {
     try {
+      if (status.playing && !this.isWanted && !this.playOnReturn) {
+        this.player?.pause();
+        return;
+      }
+
       // Only update isPlaying if it's different from current state
       // This prevents race conditions where manual pause/play calls get overridden
       if (this.isPlaying !== status.playing) {

@@ -904,6 +904,20 @@ unpainted frame anywhere is dark, not a flash.
   splash-gone at 5.9 s (outline, hold, hand-off beat and fade) so the hold is the only thing that
   made it longer.
 
+## Sound only while the app is open
+
+Operator decision 2026-12-31: nothing from the app is heard once it is off screen, on either
+platform. Every `setAudioModeAsync` call sets `shouldPlayInBackground: false`, so `expo-audio` pauses
+every player when the app leaves and resumes them on return; the mode is app-wide, so one call left at
+`true` undoes the rest (`__tests__/config/background-audio.test.ts` holds them all). The app no longer
+asks for background audio either (`enableBackgroundPlayback: false` in `app.config.js`), which needs a
+new native build to take effect. `useBackgroundMusic` also tells the music service when the app leaves
+and returns (`appLeft`, `appReturned`), so music due to start while it is away waits. That goes by
+`background`, not `inactive`: Control Centre passing over the app does not stop the music. iOS remembers
+what was playing when a speaker drops out and starts it again on the next return, muted or not, so the
+service pauses the music again whenever it plays without having been asked to. A recorded voice due to
+start while the app is away waits too (`untilOnScreen`).
+
 ## Home (returning-user dashboard)
 
 `components/home/` is what a family sees first. It is a personal story world, not a

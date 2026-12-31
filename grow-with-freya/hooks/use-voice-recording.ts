@@ -120,7 +120,7 @@ export function useVoiceRecording(): UseVoiceRecordingReturn {
       await setAudioModeAsync({
         allowsRecording: false,
         playsInSilentMode: true,
-        shouldPlayInBackground: true,
+        shouldPlayInBackground: false,
       });
 
       log.debug('Recording stopped');

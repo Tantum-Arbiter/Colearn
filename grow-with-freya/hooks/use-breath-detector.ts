@@ -57,7 +57,7 @@ export interface BreathDetectorResult {
 const PLAYBACK_AUDIO_MODE = {
   allowsRecording: false,
   playsInSilentMode: true,
-  shouldPlayInBackground: true,
+  shouldPlayInBackground: false,
   interruptionMode: 'doNotMix' as const,
   shouldRouteThroughEarpiece: false,
 };

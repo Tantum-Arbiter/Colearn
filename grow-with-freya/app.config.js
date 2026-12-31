@@ -105,7 +105,8 @@ export default {
       [
         'expo-audio',
         {
-          microphonePermission: 'Allow $(PRODUCT_NAME) to access your microphone to record story narrations.'
+          microphonePermission: 'Allow $(PRODUCT_NAME) to access your microphone to record story narrations.',
+          enableBackgroundPlayback: false
         }
       ],
       [

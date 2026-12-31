@@ -5,6 +5,7 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Paths, Directory, File } from 'expo-file-system';
 import { Logger } from '@/utils/logger';
+import { untilOnScreen } from '@/utils/on-screen';
 
 const log = Logger.create('VoiceRecording');
 
@@ -188,6 +189,7 @@ class VoiceRecordingService {
 
   async playRecording(uri: string): Promise<AudioPlayer | null> {
     try {
+      await untilOnScreen();
       const player = createAudioPlayer({ uri });
       player.play();
       return player;

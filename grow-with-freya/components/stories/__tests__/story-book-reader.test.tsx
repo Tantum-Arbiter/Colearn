@@ -97,6 +97,8 @@ jest.mock('expo-haptics', () => ({
 
 jest.mock('@/contexts/global-sound-context', () => ({
   useGlobalSound: () => ({
+    volume: 0.5,
+    setVolume: jest.fn(),
     playSound: jest.fn(),
     stopSound: jest.fn(),
   }),

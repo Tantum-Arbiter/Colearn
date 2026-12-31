@@ -95,28 +95,12 @@ export function useBackgroundMusic(): BackgroundMusicState & BackgroundMusicCont
     };
   }, [isPlaying, volume, isMuted]);
 
-  // Track if music was playing before backgrounding (for resume on Android)
-  const wasPlayingBeforeBackground = useRef(false);
-
-  // Handle app state changes (pause music when app goes to background on Android)
   useEffect(() => {
-    const handleAppStateChange = async (nextAppState: AppStateStatus) => {
-      if (nextAppState === 'background' || nextAppState === 'inactive') {
-        // On Android, pause music when app goes to background to avoid interrupting user
-        if (Platform.OS === 'android') {
-          wasPlayingBeforeBackground.current = backgroundMusic.getIsPlaying();
-          if (wasPlayingBeforeBackground.current) {
-            log.debug('Pausing for background');
-            await backgroundMusic.pause();
-          }
-        }
+    const handleAppStateChange = (nextAppState: AppStateStatus) => {
+      if (nextAppState === 'background') {
+        void backgroundMusic.appLeft();
       } else if (nextAppState === 'active') {
-        // On Android, resume music when app becomes active if it was playing before
-        if (Platform.OS === 'android' && wasPlayingBeforeBackground.current) {
-          log.debug('Resuming from background');
-          await backgroundMusic.play();
-          wasPlayingBeforeBackground.current = false;
-        }
+        void backgroundMusic.appReturned();
       }
     };
 
