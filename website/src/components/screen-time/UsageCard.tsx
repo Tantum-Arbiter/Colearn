@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
+import { watchSight } from '@/utils/watchSight';
 
 const LIMIT = 60;
 const TODAY = 42;
@@ -42,18 +43,18 @@ export default function UsageCard({ className = '' }: { className?: string }) {
       setGrown(true);
       return;
     }
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
+    const stopWatching = watchSight(
+      element,
+      (visible) => {
+        if (visible) {
           setGrown(true);
-          observer.disconnect();
+          stopWatching();
         }
       },
       { threshold: 0.3 }
     );
-    observer.observe(element);
 
-    return () => observer.disconnect();
+    return stopWatching;
   }, []);
 
   const days = MINUTES.slice(-range);

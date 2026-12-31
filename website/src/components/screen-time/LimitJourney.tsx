@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import OwlAlert from '@/components/screen-time/OwlAlert';
+import { watchSight } from '@/utils/watchSight';
 
 type Beat = 'calm' | 'zoom' | 'red' | 'back' | 'owl';
 
@@ -31,17 +32,17 @@ export default function LimitJourney({ className = '' }: { className?: string })
     }
     const element = scene.current;
     if (!element) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
+    const stopWatching = watchSight(
+      element,
+      (visible) => {
+        if (!visible) return;
         setSeen(true);
-        observer.disconnect();
+        stopWatching();
       },
       { threshold: 0.35 }
     );
-    observer.observe(element);
 
-    return () => observer.disconnect();
+    return stopWatching;
   }, []);
 
   useEffect(() => {

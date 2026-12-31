@@ -16,6 +16,7 @@ import {
   sheetPoint,
   stripTint,
 } from '@/utils/pageTurn';
+import { watchSight } from '@/utils/watchSight';
 
 const WIDTH = 1600;
 const HEIGHT = 1103;
@@ -251,12 +252,10 @@ export default function StoryFlip({ label, sizes }: { label: string; sizes: stri
     const element = book.current;
     if (!element) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setStill(true);
-    const observer = new IntersectionObserver(([entry]) => {
-      inSight.current = entry.isIntersecting;
-    });
-    observer.observe(element);
 
-    return () => observer.disconnect();
+    return watchSight(element, (visible) => {
+      inSight.current = visible;
+    });
   }, []);
 
   useEffect(() => {

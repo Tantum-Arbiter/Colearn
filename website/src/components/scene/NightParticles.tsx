@@ -15,6 +15,7 @@ import {
   streakAt,
   twinkle,
 } from '@/utils/nightParticles';
+import { watchSight } from '@/utils/watchSight';
 
 const MAX_DENSITY = 2;
 const TURN = Math.PI * 2;
@@ -148,12 +149,11 @@ export default function NightParticles({ kind, className = '' }: { kind: Particl
     sized.observe(element);
     fit();
 
-    const seen = new IntersectionObserver(([entry]) => {
-      inSight = entry.isIntersecting;
+    const stopWatching = watchSight(element, (visible) => {
+      inSight = visible;
       if (inSight) wake();
       else element.dataset.running = 'false';
     });
-    seen.observe(element);
     const shown = () => wake();
     document.addEventListener('visibilitychange', shown);
 
@@ -173,7 +173,7 @@ export default function NightParticles({ kind, className = '' }: { kind: Particl
     return () => {
       cancelAnimationFrame(frame);
       sized.disconnect();
-      seen.disconnect();
+      stopWatching();
       document.removeEventListener('visibilitychange', shown);
       host?.removeEventListener('pointermove', follow);
       host?.removeEventListener('pointerleave', forget);

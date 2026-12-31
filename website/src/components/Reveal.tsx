@@ -1,6 +1,7 @@
 'use client';
 
 import { ReactNode, useEffect, useRef, useState } from 'react';
+import { watchSight } from '@/utils/watchSight';
 
 type Stage = 'still' | 'waiting' | 'shown';
 
@@ -23,17 +24,17 @@ export default function Reveal({
     if (element.getBoundingClientRect().top < window.innerHeight * 0.9) return;
 
     setStage('waiting');
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
+    const stopWatching = watchSight(
+      element,
+      (visible) => {
+        if (!visible) return;
         setStage('shown');
-        observer.disconnect();
+        stopWatching();
       },
       { rootMargin: '0px 0px -10% 0px' }
     );
-    observer.observe(element);
 
-    return () => observer.disconnect();
+    return stopWatching;
   }, []);
 
   return (

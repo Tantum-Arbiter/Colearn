@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { watchSight } from '@/utils/watchSight';
 
 export default function AppClip({
   name,
@@ -31,16 +32,15 @@ export default function AppClip({
       return;
     }
     element.currentTime = 0;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) element.pause();
+
+    return watchSight(
+      element,
+      (visible) => {
+        if (!visible) element.pause();
         else if (!(once && element.ended)) element.play().catch(() => undefined);
       },
       { threshold: 0.4 }
     );
-    observer.observe(element);
-
-    return () => observer.disconnect();
   }, [active]);
 
   return (

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import Reveal from '@/components/Reveal';
 import SectionHeading from '@/components/SectionHeading';
+import { watchSight } from '@/utils/watchSight';
 
 const TRAIL =
   'M640 480 C590 505 535 515 480 505 C425 495 370 460 320 480 C270 500 320 580 400 585 C450 588 495 592 540 600 C585 608 625 625 660 645 C692 663 722 678 745 695';
@@ -48,19 +49,18 @@ export default function Island() {
       waiting = true;
       requestAnimationFrame(follow);
     };
-    const inSight = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
+    const stopWatching = watchSight(element, (visible) => {
+      if (visible) {
         window.addEventListener('scroll', onScroll, { passive: true });
         onScroll();
       } else {
         window.removeEventListener('scroll', onScroll);
       }
     });
-    inSight.observe(element);
     follow();
 
     return () => {
-      inSight.disconnect();
+      stopWatching();
       window.removeEventListener('scroll', onScroll);
     };
   }, []);

@@ -1,3 +1,5 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import {
   OWL_CANVAS,
@@ -13,6 +15,7 @@ import {
 } from '../src/utils/owl';
 import { PAGE_TURN, cornerPose, easeInOutCubic, foldState } from '../src/utils/pageTurn';
 import { SHOWCASE, SHOWCASE_FRAMES, crossing, restFor } from '../src/utils/storyShowcase';
+import { watchSight } from '../src/utils/watchSight';
 import { WAVE_BOX, WAVE_SHAPES, waveLevel, wavePath, type WaveShape } from '../src/utils/wave';
 
 test.beforeEach(({}, testInfo) => {
@@ -253,5 +256,50 @@ test.describe('the story showcase', () => {
 
   test('no page carries a page number', () => {
     expect(SHOWCASE_FRAMES.every((frame) => !('counter' in frame))).toBe(true);
+  });
+});
+
+test.describe('knowing what is on screen', () => {
+  const cases = [
+    { updates: [true], told: true },
+    { updates: [false], told: false },
+    { updates: [false, true], told: true },
+    { updates: [true, false], told: false },
+    { updates: [false, true, false, true], told: true },
+  ];
+  for (const { updates, told } of cases) {
+    test(`updates arriving together as ${updates.join(', ')} are told once, as ${told}`, () => {
+      const original = globalThis.IntersectionObserver;
+      let deliver: (entries: { isIntersecting: boolean }[]) => void = () => {};
+      let stopped = 0;
+      globalThis.IntersectionObserver = class {
+        constructor(callback: (entries: { isIntersecting: boolean }[]) => void) {
+          deliver = callback;
+        }
+        observe() {}
+        disconnect() {
+          stopped += 1;
+        }
+      } as unknown as typeof IntersectionObserver;
+      try {
+        const heard: boolean[] = [];
+        const stop = watchSight({} as Element, (inSight) => heard.push(inSight));
+        deliver(updates.map((isIntersecting) => ({ isIntersecting })));
+        expect(heard).toEqual([told]);
+        stop();
+        expect(stopped).toBe(1);
+      } finally {
+        globalThis.IntersectionObserver = original;
+      }
+    });
+  }
+
+  test('every part of the site watches the screen through watchSight', () => {
+    const root = join(__dirname, '..', 'src');
+    const direct = readdirSync(root, { recursive: true, encoding: 'utf8' })
+      .filter((file) => /\.tsx?$/.test(file))
+      .filter((file) => readFileSync(join(root, file), 'utf8').includes('new IntersectionObserver'));
+
+    expect(direct).toEqual([join('utils', 'watchSight.ts')]);
   });
 });

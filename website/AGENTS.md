@@ -312,6 +312,10 @@ proportions at any width; below 1024px it stacks.
   meadow on another that lean towards a nearby pointer (`scene/NightParticles.tsx`,
   `utils/nightParticles.ts`). No mist, no added clouds, no redraw: each was tried and rejected.
   Canvases run only while on screen; with reduced motion everything is drawn once and holds still.
+- **Anything that reacts to being scrolled into view goes through `src/utils/watchSight.ts`.** A busy
+  device can deliver several updates at once, oldest first; reading only the first left whole sections
+  invisible and the owl's scene unstarted. Never read `entries[0]` or `([entry])` from an
+  `IntersectionObserver`.
 - **Pictures that never finished loading** were a fault in Next.js 15: when the first visitor to need a
   picture left mid-load, it stayed stuck for everyone until the server restarted. Fixed in 16.5.3; do not
   go back below it.

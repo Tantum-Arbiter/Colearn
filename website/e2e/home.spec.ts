@@ -973,27 +973,43 @@ const watchJourney = (page: Page) =>
 test('the app\'s own moment plays in order: the menu bar, a close look as the ring turns red, then the owl inside the phone', async ({
   page,
 }) => {
+  test.slow();
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await watchJourney(page);
   await page.goto('/');
   const scene = page.locator('#screen-time [data-journey]');
-  await scene.evaluate((node) => node.scrollIntoView({ block: 'center' }));
+  await scene.evaluate((node) => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect(scene).toBeInViewport({ ratio: 0.9, timeout: 10_000 });
 
-  await expect(scene).toHaveAttribute('data-beat', 'red', { timeout: 8_000 });
-  await page.waitForTimeout(950);
   const close = await scene.evaluate((node) => {
-    const camera = node.querySelector('[data-camera]') as HTMLElement;
-    const red = node.querySelector('[data-ring="red"]') as HTMLElement;
-    const screen = (node.querySelector('[data-screen]') as HTMLElement).getBoundingClientRect();
-    const spot = (node.querySelector('[data-ring-spot]') as HTMLElement).getBoundingClientRect();
-    return {
-      zoom: new DOMMatrix(getComputedStyle(camera).transform).a,
-      red: Number(getComputedStyle(red).opacity),
-      inside:
-        spot.left > screen.left && spot.right < screen.right && spot.top > screen.top && spot.bottom < screen.bottom,
-      share: spot.width / screen.width,
-      perch: getComputedStyle(node.querySelector('[data-owl]') as HTMLElement).opacity,
+    const measure = () => {
+      const camera = node.querySelector('[data-camera]') as HTMLElement;
+      const red = node.querySelector('[data-ring="red"]') as HTMLElement;
+      const screen = (node.querySelector('[data-screen]') as HTMLElement).getBoundingClientRect();
+      const spot = (node.querySelector('[data-ring-spot]') as HTMLElement).getBoundingClientRect();
+      return {
+        zoom: new DOMMatrix(getComputedStyle(camera).transform).a,
+        red: Number(getComputedStyle(red).opacity),
+        inside:
+          spot.left > screen.left && spot.right < screen.right && spot.top > screen.top && spot.bottom < screen.bottom,
+        share: spot.width / screen.width,
+        perch: getComputedStyle(node.querySelector('[data-owl]') as HTMLElement).opacity,
+      };
     };
+    return new Promise<ReturnType<typeof measure>>((resolve, reject) => {
+      const giveUp = setTimeout(() => reject(new Error('the ring never turned red')), 20_000);
+      let atTheEndOfRed: ReturnType<typeof measure> | null = null;
+      const look = () => {
+        if ((node as HTMLElement).dataset.beat === 'red') atTheEndOfRed = measure();
+        else if (atTheEndOfRed) {
+          clearTimeout(giveUp);
+          resolve(atTheEndOfRed);
+          return;
+        }
+        requestAnimationFrame(look);
+      };
+      look();
+    });
   });
   expect(close.perch).toBe('0');
   expect(close.zoom).toBeGreaterThan(1.8);
@@ -1001,9 +1017,9 @@ test('the app\'s own moment plays in order: the menu bar, a close look as the ri
   expect(close.inside).toBe(true);
   expect(close.share).toBeGreaterThan(0.2);
 
-  await expect(scene).toHaveAttribute('data-beat', 'owl', { timeout: 8_000 });
+  await expect(scene).toHaveAttribute('data-beat', 'owl', { timeout: 20_000 });
   const owl = scene.locator('[data-owl]');
-  await expect(owl).toHaveAttribute('data-phase', 'idle', { timeout: 6_000 });
+  await expect(owl).toHaveAttribute('data-phase', 'idle', { timeout: 20_000 });
   const record = await page.evaluate(
     () => (window as unknown as { __journey: { beats: string[]; owlBefore: string[] } }).__journey
   );
@@ -1019,18 +1035,28 @@ test('when the owl is sent away the moment plays again from the calm menu bar', 
   await watchJourney(page);
   await page.goto('/');
   const scene = page.locator('#screen-time [data-journey]');
-  await scene.evaluate((node) => node.scrollIntoView({ block: 'center' }));
+  await scene.evaluate((node) => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect(scene).toBeInViewport({ ratio: 0.9, timeout: 10_000 });
   await expect(scene.locator('[data-owl]')).toHaveAttribute('data-phase', 'idle', { timeout: 45_000 });
 
+  await scene.evaluate((node) => {
+    const seen = window as unknown as { ringWhileCalm: number[] };
+    seen.ringWhileCalm = [];
+    const ring = node.querySelector('[data-ring="red"]') as HTMLElement;
+    const look = () => {
+      const beat = (node as HTMLElement).dataset.beat;
+      if (beat === 'calm') seen.ringWhileCalm.push(Number(getComputedStyle(ring).opacity));
+      requestAnimationFrame(look);
+    };
+    look();
+  });
   await scene.getByRole('button', { name: 'Skip' }).click();
 
-  await expect(scene).toHaveAttribute('data-beat', 'calm', { timeout: 20_000 });
   await expect
-    .poll(() => scene.locator('[data-ring="red"]').evaluate((node) => Number(getComputedStyle(node).opacity)), { timeout: 3_000 })
-    .toBeLessThan(0.5);
-  await expect(scene).toHaveAttribute('data-beat', 'owl', { timeout: 45_000 });
-  const beats = await page.evaluate(() => (window as unknown as { __journey: { beats: string[] } }).__journey.beats);
-  expect(beats).toEqual(['calm', 'zoom', 'red', 'back', 'owl', 'calm', 'zoom', 'red', 'back', 'owl']);
+    .poll(() => page.evaluate(() => (window as unknown as { __journey: { beats: string[] } }).__journey.beats), { timeout: 60_000 })
+    .toEqual(['calm', 'zoom', 'red', 'back', 'owl', 'calm', 'zoom', 'red', 'back', 'owl']);
+  const faintest = await page.evaluate(() => Math.min(...(window as unknown as { ringWhileCalm: number[] }).ringWhileCalm));
+  expect(faintest).toBeLessThan(0.5);
 });
 
 test('with motion turned down the moment is one still: ring red, owl and words in place, no zoom', async ({ page }) => {
@@ -1106,6 +1132,61 @@ test('on a wide screen the phone stands beside the parent\'s view, and the three
   expect(phone.x + phone.width).toBeLessThanOrEqual(page.viewportSize()!.width);
   await expect(page.locator('#screen-time [data-usage]')).toContainText('42m');
   await expect(page.locator('#screen-time')).toContainText('An example week for a three-year-old, with a one-hour limit.');
+});
+
+test('a busy device that hears of a scroll late still shows every section, plays the scene and rests the sky', async ({
+  page,
+}) => {
+  test.slow();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() => {
+    const Native = window.IntersectionObserver;
+    window.IntersectionObserver = class extends Native {
+      constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+        const wasSeen = new WeakSet<Element>();
+        super((entries, observer) => {
+          const late = entries.flatMap((entry) => {
+            const changed = entry.isIntersecting || wasSeen.has(entry.target);
+            if (entry.isIntersecting) wasSeen.add(entry.target);
+            else wasSeen.delete(entry.target);
+            if (!changed) return [entry];
+            const older = {
+              target: entry.target,
+              time: entry.time - 16,
+              isIntersecting: !entry.isIntersecting,
+              intersectionRatio: entry.isIntersecting ? 0 : 1,
+              boundingClientRect: entry.boundingClientRect,
+              intersectionRect: entry.intersectionRect,
+              rootBounds: entry.rootBounds,
+            } as IntersectionObserverEntry;
+            return [older, entry];
+          });
+          callback(late, observer);
+        }, options);
+      }
+    };
+  });
+  await page.goto('/');
+  await expect(page.locator('#hero')).toHaveAttribute('data-ready', 'true', { timeout: 10_000 });
+  await expect(page.locator('.reveal-waiting').first()).toBeAttached();
+  const bands = page.locator('main section');
+  for (let index = 0; index < (await bands.count()); index += 1) {
+    const band = bands.nth(index);
+    const height = await band.evaluate((node) => node.getBoundingClientRect().height);
+    for (let down = 0; down < height; down += 400) {
+      await band.evaluate((node, y) => window.scrollTo({ top: node.getBoundingClientRect().top + window.scrollY + y, behavior: 'instant' }), down);
+      await page.waitForTimeout(120);
+    }
+  }
+  await expect(page.locator('.reveal-waiting')).toHaveCount(0);
+
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  const sky = page.locator('#screen-time canvas').first();
+  await expect(sky).toHaveAttribute('data-running', 'false');
+  const scene = page.locator('#screen-time [data-journey]');
+  await scene.evaluate((node) => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect(scene.locator('[data-owl]')).toHaveAttribute('data-phase', 'idle', { timeout: 20_000 });
+  await expect(sky).toHaveAttribute('data-running', 'true');
 });
 
 test('the owl keeps its buttons out of reach until it has arrived', async ({ page }) => {

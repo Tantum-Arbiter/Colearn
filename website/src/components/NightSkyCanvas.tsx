@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { setSoundEnabled } from '@/utils/chime';
+import { watchSight } from '@/utils/watchSight';
 
 interface Star {
   x: number;
@@ -520,17 +521,17 @@ export default function NightSkyCanvas() {
       running = false;
       cancelAnimationFrame(rafId);
     };
-    const inSight = new IntersectionObserver(([entry]) => (entry.isIntersecting ? wake() : rest()));
+    let stopWatching = () => {};
 
     resize();
     if (reduceMotion) {
       drawStatic();
     } else {
-      inSight.observe(section);
+      stopWatching = watchSight(section, (visible) => (visible ? wake() : rest()));
     }
 
     return () => {
-      inSight.disconnect();
+      stopWatching();
       cancelAnimationFrame(rafId);
       section.removeEventListener('pointermove', onPointerMove);
       section.removeEventListener('pointerdown', onPointerDown);

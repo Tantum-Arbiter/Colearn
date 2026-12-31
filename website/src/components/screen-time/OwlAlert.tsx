@@ -25,6 +25,7 @@ import {
   wingOrigin,
   wingRotation,
 } from '@/utils/owl';
+import { watchSight } from '@/utils/watchSight';
 
 const TIP_KEYS = [
   'atHome',
@@ -170,17 +171,16 @@ export default function OwlAlert({
     }
     const element = stage.current;
     if (!element) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        inSight.current = entry.isIntersecting;
-        if (entry.isIntersecting) wake.current?.();
-        if (entry.isIntersecting && !reduce && phaseNow.current === 'away' && !leaving.current && !holdNow.current) arrive();
+
+    return watchSight(
+      element,
+      (visible) => {
+        inSight.current = visible;
+        if (visible) wake.current?.();
+        if (visible && !reduce && phaseNow.current === 'away' && !leaving.current && !holdNow.current) arrive();
       },
       { threshold: 0.35 }
     );
-    observer.observe(element);
-
-    return () => observer.disconnect();
   }, [arrive]);
 
   useEffect(() => {

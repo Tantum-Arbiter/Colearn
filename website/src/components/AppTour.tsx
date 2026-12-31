@@ -7,6 +7,7 @@ import Reveal from '@/components/Reveal';
 import SectionHeading from '@/components/SectionHeading';
 import Wave from '@/components/Wave';
 import AppClip from '@/components/AppClip';
+import { watchSight } from '@/utils/watchSight';
 
 const LINGER = 4500;
 const CLIP = 'screen-time-alert';
@@ -38,12 +39,10 @@ export default function AppTour() {
   useEffect(() => {
     const element = tour.current;
     if (!element) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      inSight.current = entry.isIntersecting;
-    });
-    observer.observe(element);
 
-    return () => observer.disconnect();
+    return watchSight(element, (visible) => {
+      inSight.current = visible;
+    });
   }, []);
 
   useEffect(() => {

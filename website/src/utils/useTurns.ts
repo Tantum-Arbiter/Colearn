@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { watchSight } from '@/utils/watchSight';
 
 export function useTurns<T extends HTMLElement>(count: number, lingerMs: number) {
   const [showing, setShowing] = useState(0);
@@ -11,12 +12,10 @@ export function useTurns<T extends HTMLElement>(count: number, lingerMs: number)
   useEffect(() => {
     const element = stage.current;
     if (!element) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      inSight.current = entry.isIntersecting;
-    });
-    observer.observe(element);
 
-    return () => observer.disconnect();
+    return watchSight(element, (visible) => {
+      inSight.current = visible;
+    });
   }, []);
 
   useEffect(() => {
