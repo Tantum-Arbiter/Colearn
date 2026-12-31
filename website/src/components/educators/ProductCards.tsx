@@ -19,6 +19,12 @@ const ISLAND_STOPS = [
 const ARROW =
   'absolute top-[38%] z-10 hidden h-12 w-12 place-items-center rounded-full bg-white text-poster-navy shadow-card hover:scale-110 active:scale-95 sm:grid lg:top-[calc(128*var(--v))] lg:h-[calc(47*var(--v))] lg:w-[calc(47*var(--v))]';
 
+function restOf(strip: HTMLElement, card: HTMLElement) {
+  const centred = card.offsetLeft - strip.offsetLeft + card.offsetWidth / 2 - strip.clientWidth / 2;
+
+  return Math.min(Math.max(centred, 0), strip.scrollWidth - strip.clientWidth);
+}
+
 export default function ProductCards() {
   const { t } = useLanguage();
   const [active, setActive] = useState(0);
@@ -69,17 +75,16 @@ export default function ProductCards() {
     const strip = row.current;
     const card = strip?.children[next] as HTMLElement | undefined;
     const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-    if (strip && card) strip.scrollTo({ left: card.offsetLeft - strip.offsetLeft - 16, behavior });
+    if (strip && card) strip.scrollTo({ left: restOf(strip, card), behavior });
   };
 
   const follow = () => {
     const strip = row.current;
     if (!strip || strip.scrollWidth <= strip.clientWidth) return;
-    const centre = strip.scrollLeft + strip.clientWidth / 2;
     const nearest = Array.from(strip.children).reduce(
       (best, child, index) => {
         const card = child as HTMLElement;
-        const distance = Math.abs(card.offsetLeft - strip.offsetLeft + card.offsetWidth / 2 - centre);
+        const distance = Math.abs(restOf(strip, card) - strip.scrollLeft);
         return distance < best.distance ? { index, distance } : best;
       },
       { index: 0, distance: Number.POSITIVE_INFINITY }

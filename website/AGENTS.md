@@ -1,7 +1,7 @@
 # Agent Operating Rules — `website` (Marketing / Legal Site)
 
 > Read this **after** the root `../AGENTS.md`.
-> This is the **Next.js 15** marketing + legal site at `earlyroots.co.uk`.
+> This is the **Next.js 16** marketing + legal site at `earlyroots.co.uk`.
 > Separate from the mobile app — different stack, different locales, different release cadence.
 
 ---
@@ -112,11 +112,8 @@ npm install
 # Dev server
 npm run dev                # http://localhost:3000
 
-# Production build (use this as the type-check + lint gate)
+# Production build (use this as the type-check gate)
 npm run build
-
-# Lint
-npm run lint               # next lint
 
 # Start built site
 npm run start
@@ -315,9 +312,9 @@ proportions at any width; below 1024px it stacks.
   meadow on another that lean towards a nearby pointer (`scene/NightParticles.tsx`,
   `utils/nightParticles.ts`). No mist, no added clouds, no redraw: each was tried and rejected.
   Canvases run only while on screen; with reduced motion everything is drawn once and holds still.
-- **The dev image optimiser can wedge.** After deleting `.next/cache/images` under a running server, or
-  under a cold parallel test run, single sizes can hang for browser requests while answering plain ones.
-  Stop the server, delete `.next`, start it, and load each page once at the test widths before a full run.
+- **Pictures that never finished loading** were a fault in Next.js 15: when the first visitor to need a
+  picture left mid-load, it stayed stuck for everyone until the server restarted. Fixed in 16.5.3; do not
+  go back below it.
 - **One switch swaps the two halves of the site** (`Header`, `data-view-switch`): "The app" and
   "Educators" side by side with a navy marker under the one you are on, in place of the old Educators
   link and Get the app button. Changing sides crosses the page over while the marker glides across (it
@@ -334,3 +331,21 @@ proportions at any width; below 1024px it stacks.
 - **Store links** live in one place, `src/utils/storeLinks.ts`. A store whose link is `null` shows its badge
   as "Coming soon" with nothing to press. Both are `null`: on 2026-12-31 neither store had a public listing.
   Set the real address once the listing opens; the tests then hold the badge to it.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

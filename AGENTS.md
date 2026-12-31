@@ -35,7 +35,7 @@ colearn/
 │   └── README.md             # API reference, all endpoints
 ├── func-tests/               # E2E tests — Cucumber + WireMock vs gateway-service · see AGENTS.md
 ├── nft/                      # Load / performance tests — Gatling 3 / Scala      · see AGENTS.md
-├── website/                  # Marketing + legal site — Next.js 15 (earlyroots.co.uk) · see AGENTS.md
+├── website/                  # Marketing + legal site — Next.js 16 (earlyroots.co.uk) · see AGENTS.md
 ├── scripts/                  # CMS pipeline, uploads, Firestore schema, i18n      · see AGENTS.md
 ├── game-sandbox/             # Dev-only story-game sandbox: concepts + server for the app's sandbox · see AGENTS.md
 ├── tools/perf/               # On-device performance runs, budgets and comparisons · see README.md

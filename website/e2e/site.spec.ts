@@ -283,6 +283,28 @@ test.describe('finding your way', () => {
     await expect(first).toHaveAttribute('open', '');
   });
 
+  test('a footer link opens the next page at its top, without scrolling up through it', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/');
+    await page.evaluate(() => {
+      const seen = window as unknown as { restingPlaces: number[] };
+      seen.restingPlaces = [];
+      const look = () => {
+        if (location.pathname === '/privacy' && document.querySelector('main[lang="en"]')) seen.restingPlaces.push(Math.round(scrollY));
+        requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+    });
+    await page.locator('footer a[href="/privacy"]').click();
+    await expect(page.locator('main[lang="en"] h1')).toBeVisible();
+    await page.waitForTimeout(1200);
+
+    const places = await page.evaluate(() => (window as unknown as { restingPlaces: number[] }).restingPlaces);
+    expect(places.at(-1)).toBe(0);
+    expect(new Set(places).size).toBeLessThanOrEqual(2);
+  });
+
   test('every store link opens in a new tab and tells the store nothing about the page', async ({ page }) => {
     await page.goto('/');
     const links = await page
@@ -356,8 +378,10 @@ test.describe('every page, every screen', () => {
     test(`${path} gives every button, link and field a name a screen reader can say`, async ({ page }) => {
       await page.goto(path);
       const nameless = await page.evaluate(() => {
+        const words = (node: Element) =>
+          (getComputedStyle(node).visibility === 'hidden' ? node.textContent : (node as HTMLElement).innerText)?.trim();
         const named = (node: Element) => {
-          const label = node.getAttribute('aria-label') || node.getAttribute('title') || (node as HTMLElement).innerText?.trim();
+          const label = node.getAttribute('aria-label') || node.getAttribute('title') || words(node);
           const labelledBy = node.getAttribute('aria-labelledby');
           const field = node as HTMLInputElement;
           const wrapped = field.labels && field.labels.length > 0;

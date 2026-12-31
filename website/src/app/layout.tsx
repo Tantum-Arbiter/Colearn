@@ -46,7 +46,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${fredoka.variable} ${nunito.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${fredoka.variable} ${nunito.variable}`}>
       <body className="min-h-screen flex flex-col">
         <LanguageProvider>
           <PageArrival />

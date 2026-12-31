@@ -515,24 +515,38 @@ test('the page turns the way it does in the app: a leaf of thirty-two strips cur
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() => {
+    const seen = window as unknown as { turn: { at: number; progress: number; strips: string }[] };
+    seen.turn = [];
+    let landed = false;
+    const look = (now: number) => {
+      const leaf = document.querySelector<HTMLElement>('#hero [data-turning]');
+      if (leaf?.dataset.progress && !landed) {
+        seen.turn.push({ at: now, progress: Number(leaf.dataset.progress), strips: leaf.dataset.strips ?? '' });
+      }
+      if (!leaf && seen.turn.length > 0) landed = true;
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
   await page.goto('/');
 
   const story = page.locator('#hero [data-page]');
-  const leaf = page.locator('#hero [data-turning]');
-  await expect(leaf).toHaveCount(1, { timeout: 6_000 });
-  const lifted = Date.now();
-  await expect(leaf).toHaveAttribute('data-strips', '32');
+  await expect(page.locator('#hero [data-turning]')).toHaveCount(1, { timeout: 6_000 });
+  await expect(story).toHaveAttribute('data-page', 'lantern-10', { timeout: 8_000 });
 
-  await page.waitForTimeout(1_050);
-  const midway = Number(await leaf.getAttribute('data-progress'));
-  expect(midway).toBeGreaterThan(0.3);
-  expect(midway).toBeLessThan(0.75);
+  const turn = await page.evaluate(
+    () => (window as unknown as { turn: { at: number; progress: number; strips: string }[] }).turn
+  );
+  const [first, last] = [turn[0], turn.at(-1)!];
+  const wholeTurnMs = (last.at - first.at) / (last.progress - first.progress);
+  const steps = turn.slice(1).map((moment, index) => moment.progress - turn[index].progress);
 
-  await expect(leaf).toHaveCount(0, { timeout: 4_000 });
-  const took = Date.now() - lifted;
-  expect(took).toBeGreaterThan(1_800);
-  expect(took).toBeLessThan(3_200);
-  await expect(story).toHaveAttribute('data-page', 'lantern-10');
+  expect(new Set(turn.map((moment) => moment.strips))).toEqual(new Set(['32']));
+  expect(last.progress - first.progress).toBeGreaterThan(0.5);
+  expect(wholeTurnMs).toBeGreaterThan(1_900);
+  expect(wholeTurnMs).toBeLessThan(2_300);
+  expect(Math.min(...steps)).toBeGreaterThanOrEqual(0);
 });
 
 test('the turning page is painted on one surface, whole from edge to edge, so it cannot tear', async ({ page }) => {

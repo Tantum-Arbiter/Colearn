@@ -43,6 +43,25 @@ test('the product cards step forward and back', async ({ page }) => {
   await expect(dots.nth(0)).toHaveAttribute('aria-current', 'false');
 });
 
+test('on a tablet every dot brings its own card into view, and swiping to either end lights that end', async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/educators');
+  const dots = page.locator('#inside button[aria-current]');
+  const strip = page.locator('#inside ul');
+
+  for (const index of [1, 2, 3, 0]) {
+    await dots.nth(index).click();
+    await page.waitForTimeout(300);
+    await expect(dots.nth(index)).toHaveAttribute('aria-current', 'true');
+    await expect(strip.locator('li').nth(index)).toBeInViewport({ ratio: 0.95 });
+  }
+  await strip.evaluate((row) => row.scrollTo({ left: row.scrollWidth, behavior: 'instant' }));
+  await expect(dots.nth(3)).toHaveAttribute('aria-current', 'true');
+  await strip.evaluate((row) => row.scrollTo({ left: 0, behavior: 'instant' }));
+  await expect(dots.nth(0)).toHaveAttribute('aria-current', 'true');
+});
+
 test('each product card shows a real screen or painting', async ({ page }) => {
   await page.goto('/educators');
 
