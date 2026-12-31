@@ -112,31 +112,33 @@ firebase:
 
 # CORS Configuration
 cors:
-  allowed-origins:
-    - https://colearnwithfreya.co.uk
-    - https://www.colearnwithfreya.co.uk
-    - https://app.colearnwithfreya.co.uk
-    - https://assets.colearnwithfreya.co.uk
-    # Note: For local testing against production, temporarily add your device IP here
-    # Example: - exp://192.168.1.100:19000
-  allowed-methods:
-    - GET
-    - POST
-    - PUT
-    - PATCH
-    - DELETE
-    - OPTIONS
-  allowed-headers:
-    - Authorization
-    - Content-Type
-    - X-Requested-With
-    - X-Device-ID
-    - X-Session-ID
-    - X-App-Version
-    - X-Platform
-    - X-Timestamp
-    - X-Nonce
-    - X-Signature
+  allowed-origins: >-
+    https://earlyroots.co.uk,
+    https://www.earlyroots.co.uk,
+    https://api.earlyroots.co.uk,
+    https://assets.earlyroots.co.uk,
+    https://colearnwithfreya.co.uk,
+    https://www.colearnwithfreya.co.uk,
+    https://app.colearnwithfreya.co.uk,
+    https://assets.colearnwithfreya.co.uk
+  allowed-methods: GET,POST,PUT,PATCH,DELETE,OPTIONS
+  allowed-headers: >-
+    Authorization,
+    Content-Type,
+    X-Requested-With,
+    X-Device-ID,
+    X-Device-Type,
+    X-Device-Brand,
+    X-Device-Manufacturer,
+    X-OS-Version,
+    X-Client-Platform,
+    X-Client-Version,
+    X-Session-ID,
+    X-App-Version,
+    X-Platform,
+    X-Timestamp,
+    X-Nonce,
+    X-Signature
   allow-credentials: true
   max-age: 3600
 
@@ -211,7 +213,7 @@ app:
   security:
     cloudflare:
       require-validation: true
-      allowed-direct-paths: /health,/actuator/health
+      allowed-direct-paths: /health,/actuator/health,/auth/status
 
 # Audit Logging Configuration
 audit:

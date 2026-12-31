@@ -73,22 +73,19 @@ gcs:
   signed-url-duration-minutes: 60
 
 cors:
-  allowed-origins:
-    - https://colearnwithfreya.co.uk
-    - https://www.colearnwithfreya.co.uk
-    - https://app.colearnwithfreya.co.uk
-    - https://assets.colearnwithfreya.co.uk
-    - http://localhost:*
-    - exp://localhost:*
-  allowed-methods:
-    - GET
-    - POST
-    - PUT
-    - PATCH
-    - DELETE
-    - OPTIONS
-  allowed-headers:
-    - "*"
+  allowed-origins: >-
+    https://earlyroots.co.uk,
+    https://www.earlyroots.co.uk,
+    https://api.earlyroots.co.uk,
+    https://assets.earlyroots.co.uk,
+    https://colearnwithfreya.co.uk,
+    https://www.colearnwithfreya.co.uk,
+    https://app.colearnwithfreya.co.uk,
+    https://assets.colearnwithfreya.co.uk,
+    http://localhost:*,
+    exp://localhost:*
+  allowed-methods: GET,POST,PUT,PATCH,DELETE,OPTIONS
+  allowed-headers: "*"
   allow-credentials: true
   max-age: 3600
 
