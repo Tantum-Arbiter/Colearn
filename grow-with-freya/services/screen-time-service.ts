@@ -77,6 +77,7 @@ class ScreenTimeService {
   private warningCallbacks: ((warning: ScreenTimeWarning) => void)[] = [];
   private checkInterval: ReturnType<typeof setInterval> | null = null;
   private lastWarningDates: Partial<Record<ScreenTimeWarning['type'], string>> = {};
+  private monitoredAgeInMonths = 24;
 
   static getInstance(): ScreenTimeService {
     if (!ScreenTimeService.instance) {
@@ -111,6 +112,10 @@ class ScreenTimeService {
 
     // Start monitoring for warnings with child age
     this.startWarningMonitor(childAgeInMonths);
+  }
+
+  updateChildAge(ageInMonths: number): void {
+    this.monitoredAgeInMonths = ageInMonths;
   }
 
   async endSession(): Promise<void> {
@@ -493,12 +498,13 @@ class ScreenTimeService {
 
   private startWarningMonitor(childAgeInMonths: number = 24): void {
     this.stopWarningMonitor();
+    this.monitoredAgeInMonths = childAgeInMonths;
 
     // Check every 30 seconds
     this.checkInterval = setInterval(async () => {
       await this.checkpointSession();
 
-      const warning = await this.checkForWarnings(childAgeInMonths);
+      const warning = await this.checkForWarnings(this.monitoredAgeInMonths);
       if (warning) {
         this.warningCallbacks.forEach(callback => callback(warning));
       }

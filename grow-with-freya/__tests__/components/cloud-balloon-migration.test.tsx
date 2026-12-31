@@ -54,6 +54,7 @@ describe('Cloud/Balloon Migration Tests', () => {
       setLoading: jest.fn(),
       setShowLoginAfterOnboarding: jest.fn(),
       requestReturnToMainMenu: jest.fn(),
+      setScreenTimeWarningUp: jest.fn(),
       clearReturnToMainMenu: jest.fn(),
       // these cloud animations belong to the legacy menu, not the home scene
       useHomeScene: false,

@@ -21,6 +21,7 @@ jest.mock('react-native-safe-area-context', () => ({
 jest.mock('@/store/app-store', () => {
   const state = {
     requestReturnToMainMenu: jest.fn(),
+    setScreenTimeWarningUp: jest.fn(),
     setShowLoginAfterOnboarding: jest.fn(),
     getEffectiveTier: () => 'free',
     storyViewMode: 'grid',

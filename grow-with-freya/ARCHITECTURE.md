@@ -2129,6 +2129,8 @@ hold it. The provider used to go by
 so an alert could land on a story or never come at all. The notification, where a family has turned
 them on, still goes out at once.
 
+The monitor follows the child's current age (`updateChildAge`), because a session can open before the
+saved age has loaded, and a parent can change it while the app is open.
 The provider keeps the store's `screenTimeWarningUp` true while a warning is held or showing. The
 app store's rating request, 1.5 seconds after a book closes, is left for another book while it is.
 

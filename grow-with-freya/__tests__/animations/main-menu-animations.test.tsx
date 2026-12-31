@@ -35,6 +35,7 @@ jest.mock('@/store/app-store', () => {
     setLoading: jest.fn(),
     setShowLoginAfterOnboarding: jest.fn(),
     requestReturnToMainMenu: jest.fn(),
+    setScreenTimeWarningUp: jest.fn(),
     clearReturnToMainMenu: jest.fn(),
     updateBackgroundAnimationState: jest.fn(),
     useHomeScene: false,

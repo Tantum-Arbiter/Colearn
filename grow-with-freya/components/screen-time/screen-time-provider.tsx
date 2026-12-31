@@ -169,6 +169,10 @@ export function ScreenTimeProvider({ children }: ScreenTimeProviderProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [screenTimeEnabled]);
 
+  useEffect(() => {
+    screenTimeService.updateChildAge(childAgeInMonths);
+  }, [childAgeInMonths, screenTimeService]);
+
   // Handle app state changes -end session on background, restart on foreground.
   // Uses refs instead of React state so the handler never has a stale closure.
   // The dependency array is intentionally empty -the handler reads current

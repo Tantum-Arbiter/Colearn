@@ -123,6 +123,7 @@ describe('home scene navigation', () => {
       lastHomeVisitAt: null,
       lastStoryCompletedAt: null,
       childAgeInMonths: 36,
+      setScreenTimeWarningUp: jest.fn(),
       recordHomeVisit: jest.fn(),
       recordAchievementUnlocks: jest.fn(),
     });
@@ -255,6 +256,7 @@ describe('the home tour and the bar', () => {
       readingStreak: 0,
       achievementUnlockedAt: {},
       childAgeInMonths: 36,
+      setScreenTimeWarningUp: jest.fn(),
       recordHomeVisit: jest.fn(),
       recordAchievementUnlocks: jest.fn(),
     });

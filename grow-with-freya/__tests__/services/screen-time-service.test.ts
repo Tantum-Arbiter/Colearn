@@ -507,6 +507,36 @@ describe('ScreenTimeService', () => {
     });
   });
 
+  describe('a child age that changes while a session is open', () => {
+    let underTest: ScreenTimeService;
+
+    beforeEach(() => {
+      jest.useFakeTimers({ now: new Date(2026, 7, 13, 10, 0, 0) });
+      underTest = new (ScreenTimeService as unknown as { new (): ScreenTimeService })();
+      jest.spyOn(underTest, 'getTodayUsage').mockResolvedValue(20 * 60);
+    });
+
+    afterEach(async () => {
+      await underTest.endSession();
+      jest.useRealTimers();
+    });
+
+    it.each([
+      { from: 24, to: 20, warned: ['limit_reached'] },
+      { from: 20, to: 24, warned: [] },
+      { from: 24, to: 36, warned: [] },
+    ])('checks against the age of $to months once it moves from $from', async ({ from, to, warned }) => {
+      const heard: string[] = [];
+      underTest.onWarning((warning) => heard.push(warning.type));
+      await underTest.startSession('story', from);
+
+      underTest.updateChildAge(to);
+      await jest.advanceTimersByTimeAsync(30_000);
+
+      expect(heard).toEqual(warned);
+    });
+  });
+
   describe('one warning of each kind a day', () => {
     let underTest: ScreenTimeService;
     const LIMIT_SECONDS = SCREEN_TIME_LIMITS.MONTHS_18_24;

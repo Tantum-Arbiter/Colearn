@@ -13,6 +13,7 @@ jest.mock('@/data/stories', () => ({
 
 const mockAppState = {
   requestReturnToMainMenu: jest.fn(),
+  setScreenTimeWarningUp: jest.fn(),
   setShowLoginAfterOnboarding: jest.fn(),
   getEffectiveTier: () => 'free' as const,
   readStoryIds: [] as string[],

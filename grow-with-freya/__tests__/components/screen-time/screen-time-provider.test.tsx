@@ -31,12 +31,14 @@ const STORE_STATE = {
   notificationsEnabled: false,
   currentScreen: 'home',
   activityInProgress: false,
+  setScreenTimeWarningUp: jest.fn(),
 };
 
 function mockService() {
   const instance = {
     startSession: jest.fn().mockResolvedValue(undefined),
     endSession: jest.fn().mockResolvedValue(undefined),
+    updateChildAge: jest.fn(),
     getTodayUsage: jest.fn().mockResolvedValue(0),
     checkAndResetDailyData: jest.fn().mockResolvedValue(undefined),
     onWarning: jest.fn(),
@@ -90,6 +92,21 @@ describe('ScreenTimeProvider lifecycle', () => {
     renderProvider();
 
     await waitFor(() => expect(service.startSession).toHaveBeenCalled());
+  });
+
+  it('passes on the saved child age when it loads after the session opened', async () => {
+    const view = renderProvider();
+    await waitFor(() => expect(service.startSession).toHaveBeenCalledWith('story', 36));
+
+    (useAppStore as unknown as jest.Mock).mockImplementation(() => ({ ...STORE_STATE, childAgeInMonths: 20 }));
+    view.rerender(
+      <ScreenTimeProvider>
+        <Text>child</Text>
+      </ScreenTimeProvider>
+    );
+
+    expect(service.updateChildAge).toHaveBeenLastCalledWith(20);
+    expect(service.startSession).toHaveBeenCalledTimes(1);
   });
 
   it('closes the session when the app goes to the background so background time is never counted', async () => {
