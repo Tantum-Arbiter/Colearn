@@ -169,3 +169,21 @@ which looks at the whole run, calls the change noise: read the library's own lin
 worse. The same earlier build peaked anywhere from 321 to 403 MB on that phone on this day, the difference is there
 from the library's first opening and does not grow, and the three runs after (391, 356, 337) lie inside that range, so
 nothing here shows the change costs memory, or that it does not. Peak memory needs more than three runs to compare.
+
+### Forty-five minutes on battery, 31 December 2026
+
+`app-tour --minutes 45` on the iPhone 11, unplugged, started over Wi-Fi with the phone cool and full, commit
+88b5c063. One run. It completed 38 rounds and passed every budget.
+
+| | Result |
+|---|---|
+| Hottest state | nominal throughout |
+| Battery | 100% to 95%, the step coming at 25 min |
+| Hitch, whole run | 4.1 ms/s; between 3.7 and 4.4 in every five minutes, with no drift |
+| Worst frame | 105 ms, in the reader |
+| CPU | 32%, steady |
+| Memory | peak 336 MB; the five-minute average rose from 307 to 323 MB between minutes 5 and 45 |
+
+This iPhone reports its battery in steps of 5%, so the 6.7% per hour the tool prints is not that exact: the
+run used less than 10%, which is under about 13% per hour. The tour does not cover games, instruments or
+voice recording. The Samsung has not been run.
