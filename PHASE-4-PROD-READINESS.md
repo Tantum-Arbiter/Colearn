@@ -1272,6 +1272,18 @@ Visual style:
 > tooling. The weekly Security Scan gates on `grow-with-freya/audit-allowlist.json`, which records
 > exactly this. **Never run `npm audit fix --force` on this project.**
 
+### Update (2026-12-31)
+
+The scan stopped on four packages. iOS and Android exports with `--source-maps` (3,243 and 3,347 modules; the
+controls below present) contain none of them.
+
+| Package | Severity | Route | Outcome |
+|---|---|---|---|
+| `cross-spawn` 7.0.6 | **critical**, Windows only | `eslint`, `jest`, `@expo/cli`, `expo-updates` | updated to 7.1.2, in range |
+| `ws` 7.5.13 and 8.20.0 | high | `react-native`'s dev tools, `metro`, `jsdom` | updated to 7.5.16 and 8.23.4, in range |
+| `domutils` 3.2.2 | high | `react-native-svg` and `svgo` → `css-select` 5 | accepted as tooling: fixed only from 4.1.0, ESM-only and outside `css-select` 5's range. Re-check if the app ever imports `react-native-svg/css` |
+| `css-select` 5.2.2 | high | roll-up of `domutils` | accepted with it |
+
 ### Verified finding (2026-11-02, Expo SDK 57, React Native 0.86)
 
 iOS and Android exports with `--source-maps` (iOS 3,111 modules across 104 npm packages, Android

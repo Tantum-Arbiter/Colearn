@@ -57,6 +57,12 @@
       "reason": "expo > @expo/cli validates its own config with it; absent from both source maps. The @expo/cli audit entry is this and other tooling rolled up: the one @expo/cli module that ships is the Metro require shim."
     },
     {
+      "package": "domutils",
+      "shipped": false,
+      "verified": "2026-12-31",
+      "reason": "react-native-svg > css-select parses stylesheets inside SVG files with it, only through react-native-svg/css, which the app never imports, and svgo > css-select uses it at build time; absent from both source maps. Fixed from 4.1.0, which is ESM-only, while css-select 5 asks for domutils 3 and react-native-svg 15 and svgo 3 ask for css-select 5; npm's own fix is react-native-svg 10, a downgrade. The css-select audit entry is this one rolled up."
+    },
+    {
       "package": "decode-uri-component",
       "advisory": "GHSA-qr28-fpjm-wq7f",
       "shipped": true,
